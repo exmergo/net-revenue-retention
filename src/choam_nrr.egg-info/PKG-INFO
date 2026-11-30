@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: choam-nrr
+Version: 0.1.0
+Summary: Net revenue retention on messy SaaS data, built and kept healthy with Dex: dbt, MetricFlow and DuckDB
+Author: Exmergo
+License-Expression: Apache-2.0
+Project-URL: Homepage, https://github.com/exmergo/net-revenue-retention
+Project-URL: Issues, https://github.com/exmergo/net-revenue-retention/issues
+Keywords: net-revenue-retention,nrr,saas-metrics,dbt,metricflow,duckdb,semantic-layer,dex
+Requires-Python: <3.13,>=3.11
+Description-Content-Type: text/markdown
+License-File: LICENSE
+License-File: NOTICE
+Requires-Dist: exmergo-dex-core[duckdb,semantic]==1.19.2
+Requires-Dist: pyyaml<7,>=6
+Dynamic: license-file

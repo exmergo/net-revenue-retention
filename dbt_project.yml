@@ -1,0 +1,21 @@
+name: choam_nrr
+version: 1.0.0
+config-version: 2
+profile: choam_nrr
+model-paths:
+- models
+seed-paths:
+- seeds
+test-paths:
+- data_tests
+clean-targets:
+- target
+- dbt_packages
+models:
+  choam_nrr:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

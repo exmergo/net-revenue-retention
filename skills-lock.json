@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "skills": {
+    "explore": {
+      "source": "exmergo/dex",
+      "commit": "984452bee30cb4e7b4b33e014ae36d7ebdc7b558",
+      "sourceType": "github",
+      "skillPath": "skills/explore/SKILL.md",
+      "computedHash": "4c9f25a8d3c09e0c57c2965502beaace63e7817f19e9019da05375363060f6c5"
+    },
+    "maintain": {
+      "source": "exmergo/dex",
+      "commit": "984452bee30cb4e7b4b33e014ae36d7ebdc7b558",
+      "sourceType": "github",
+      "skillPath": "skills/maintain/SKILL.md",
+      "computedHash": "4fb5b8ca6bd8ae89405085463c61467008d9a21b943d5d481d76be003ef4fd11"
+    },
+    "transform": {
+      "source": "exmergo/dex",
+      "commit": "984452bee30cb4e7b4b33e014ae36d7ebdc7b558",
+      "sourceType": "github",
+      "skillPath": "skills/transform/SKILL.md",
+      "computedHash": "3bcc8710a3558c58417fc5056bfe71ac26e50a1f10bcd45122e59ea09bf62755"
+    }
+  }
+}

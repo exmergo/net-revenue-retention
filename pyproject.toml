@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools==79.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "choam-nrr"
+version = "0.1.0"
+description = "Net revenue retention on messy SaaS data, built and kept healthy with Dex: dbt, MetricFlow and DuckDB"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = "Apache-2.0"
+authors = [{ name = "Exmergo" }]
+keywords = ["net-revenue-retention", "nrr", "saas-metrics", "dbt", "metricflow", "duckdb", "semantic-layer", "dex"]
+dependencies = [
+  "exmergo-dex-core[duckdb,semantic]==1.19.2",
+  "pyyaml>=6,<7",
+]
+
+[project.urls]
+Homepage = "https://github.com/exmergo/net-revenue-retention"
+Issues = "https://github.com/exmergo/net-revenue-retention/issues"
+
+[project.scripts]
+choam-nrr = "choam_nrr.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.11,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".venv", "target", "dbt_packages", "warehouse"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

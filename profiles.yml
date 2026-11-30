@@ -1,0 +1,10 @@
+choam_nrr:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('CHOAM_NRR_WAREHOUSE', 'warehouse/analytics.duckdb') }}"
+      schema: main
+      threads: 1
+      settings:
+        TimeZone: UTC

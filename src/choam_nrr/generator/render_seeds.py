@@ -1,0 +1,63 @@
+"""Reviewed seeds: account overrides and the plan catalogue."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from . import clock
+from . import config as C
+from .io import write_csv
+from .model import World
+from .simulate import rng_for
+
+
+def render(world: World, root: Path, seed: int) -> dict[str, int]:
+    rng = rng_for(seed, "render-seeds")
+    reviewers = ["revops@choam.ai", "finance@choam.ai"]
+    rows = []
+    for o in sorted(world.overrides, key=lambda o: (o["source"], o["source_key"])):
+        reviewed = clock.first_day(rng.randint(6, clock.N_MONTHS - 1)).isoformat()
+        rows.append(
+            [
+                o["source"],
+                o["source_key"],
+                o["hubspot_company_id"],
+                o["reason"],
+                rng.choice(reviewers),
+                reviewed,
+            ]
+        )
+    n = write_csv(
+        root / "seeds" / "account_overrides.csv",
+        ["source", "source_key", "hubspot_company_id", "reason", "reviewed_by", "reviewed_at"],
+        rows,
+    )
+    cat = []
+    for p in sorted(world.prices, key=lambda p: p.id):
+        cat.append(
+            [
+                p.id,
+                p.tier,
+                p.component,
+                p.interval or "",
+                p.currency,
+                p.unit_amount,
+                C.INCLUDED_CREDITS[p.tier] if p.component == "platform" else "",
+                p.unit_amount if p.component == "overage" else "",
+            ]
+        )
+    m = write_csv(
+        root / "seeds" / "plan_catalog.csv",
+        [
+            "price_id",
+            "tier",
+            "component",
+            "billing_interval",
+            "currency",
+            "unit_amount",
+            "included_credits_per_month",
+            "overage_per_1k_credits",
+        ],
+        cat,
+    )
+    return {"seed_account_overrides": n, "seed_plan_catalog": m}

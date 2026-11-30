@@ -1,0 +1,4 @@
+{"created":1717207200,"duration":"repeating","duration_in_months":3,"id":"DP100-3M","name":"Design partner (3 months free)","object":"coupon","percent_off":100,"valid":true}
+{"created":1717207200,"duration":"repeating","duration_in_months":6,"id":"DP100-6M","name":"Design partner (6 months free)","object":"coupon","percent_off":100,"valid":true}
+{"created":1717207200,"duration":"forever","duration_in_months":null,"id":"LAUNCH20","name":"Launch 20% forever","object":"coupon","percent_off":20,"valid":true}
+{"created":1717207200,"duration":"forever","duration_in_months":null,"id":"PARTNER10","name":"Partner 10% forever","object":"coupon","percent_off":10,"valid":true}

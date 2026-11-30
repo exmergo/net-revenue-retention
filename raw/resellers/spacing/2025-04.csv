@@ -1,0 +1,11 @@
+period,end_customer,sku,qty,net_usd,statement_version
+2025-04,Arrakis Labs Corp.,PLT-SIETCH,1,84.15,1
+2025-04,Arrakis Labs Corp.,SEAT-SIETCH,3,73.95,1
+2025-04,Arrakis Labs Corp.,CRD,35898,27.03,1
+2025-04,Quaal Software LLC,PLT-LANDSRAAD,1,424.15,1
+2025-04,Quaal Software LLC,SEAT-LANDSRAAD,11,364.65,1
+2025-04,Quaal Software LLC,CRD,160186,92.08,1
+2025-04,Richese Systems,PLT-LANDSRAAD,1,424.15,1
+2025-04,Richese Systems,SEAT-LANDSRAAD,11,364.65,1
+2025-04,Vertree Cloud llc,PLT-LANDSRAAD,1,424.15,1
+2025-04,Vertree Cloud llc,SEAT-LANDSRAAD,4,132.60,1

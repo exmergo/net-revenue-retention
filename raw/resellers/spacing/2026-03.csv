@@ -1,0 +1,31 @@
+period,end_customer,sku,qty,net_usd,statement_version
+2026-03,Arrakis Labs,PLT-SIETCH,1,84.15,1
+2026-03,Arrakis Labs,SEAT-SIETCH,4,98.60,1
+2026-03,Arrakis Labs,CRD,52867,51.80,1
+2026-03,Balut Health Llc,PLT-SIETCH,1,84.15,1
+2026-03,Balut Health Llc,SEAT-SIETCH,4,98.60,1
+2026-03,Balut Health Llc,CRD,42074,37.53,1
+2026-03,Bellos Health Inc. (Neukunde),PLT-SIETCH,1,84.15,1
+2026-03,Bellos Health Inc. (Neukunde),SEAT-SIETCH,2,49.30,1
+2026-03,Ecaz Works,PLT-LANDSRAAD,1,424.15,1
+2026-03,Ecaz Works,SEAT-LANDSRAAD,6,198.90,1
+2026-03,Ishia Networks Corp.,PLT-LANDSRAAD,1,424.15,1
+2026-03,Ishia Networks Corp.,SEAT-LANDSRAAD,9,298.35,1
+2026-03,Ishia Networks Corp.,CRD,144074,49.07,1
+2026-03,Kaitain Aerospace LLC,PLT-SIETCH,1,84.15,1
+2026-03,Kaitain Aerospace LLC,SEAT-SIETCH,4,98.60,1
+2026-03,Kaitain Aerospace LLC,CRD,30466,17.79,1
+2026-03,Kirana Software,PLT-LANDSRAAD,1,424.15,1
+2026-03,Kirana Software,SEAT-LANDSRAAD,7,232.05,1
+2026-03,Kirana Software,CRD,107666,11.73,1
+2026-03,Quaal Health Incorporated,PLT-SIETCH,1,84.15,1
+2026-03,Quaal Health Incorporated,SEAT-SIETCH,4,98.60,1
+2026-03,Quaal Health Incorporated,CRD,32869,21.88,1
+2026-03,Rhisso Health Llc,PLT-LANDSRAAD,1,424.15,1
+2026-03,Rhisso Health Llc,SEAT-LANDSRAAD,10,331.50,1
+2026-03,Rhisso Health Llc,CRD,107479,11.44,1
+2026-03,Vertree Cloud LLC,PLT-LANDSRAAD,1,424.15,1
+2026-03,Vertree Cloud LLC,SEAT-LANDSRAAD,5,165.75,1
+2026-03,Zanovar Security inc.,PLT-LANDSRAAD,1,424.15,1
+2026-03,Zanovar Security inc.,SEAT-LANDSRAAD,7,232.05,1
+2026-03,Zanovar Security inc.,CRD,117685,27.06,1

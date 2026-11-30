@@ -1,0 +1,482 @@
+"""Reference implementation of every #1 metric over the clean world: the source of truth.json.
+
+The naive -> governed bridge is a chain of nine views, each changing exactly one thing:
+
+    0 naive        Stripe customer grain, subscription items only, coupons applied, trials 0,
+                   month-end spot FX, test accounts included
+    1 excl_test    test / internal customers removed
+    2 company      duplicate Stripe customers merged (grain: canonical HubSpot company)
+    3 parent       rolled up to the parent account
+    4 dunning      cancel + re-subscribe within 30 days carries the cancelled ARR
+    5 manual       sales-led manual invoices included
+    6 usage        rated usage, trailing 3 complete months x4, included
+    7 reseller     reseller statements, net of margin, included (reported currency)
+    8 governed     constant currency at base-month (M-12) rates
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from decimal import Decimal
+
+from . import clock
+from .model import World
+from .policy import (
+    Spine,
+    dunning_carries,
+    latest_reseller_lines,
+    manual_arr_micro,
+    month_end_rates,
+    normalize_segment,
+    rate_usage,
+    subscription_arr_micro,
+    to_usd,
+)
+
+N = clock.N_MONTHS
+ME = [clock.month_end(i) for i in range(N)]
+ZERO = Decimal("0.00")
+
+VIEWS = [
+    # name, include_test, grain, dunning, manual, usage, reseller, constant_fx
+    ("naive", True, "customer", False, False, False, False, False),
+    ("excl_test", False, "customer", False, False, False, False, False),
+    ("company", False, "company", False, False, False, False, False),
+    ("parent", False, "parent", False, False, False, False, False),
+    ("dunning", False, "parent", True, False, False, False, False),
+    ("manual", False, "parent", True, True, False, False, False),
+    ("usage", False, "parent", True, True, True, False, False),
+    ("reseller", False, "parent", True, True, True, True, False),
+    ("governed", False, "parent", True, True, True, True, True),
+]
+STEP_LABELS = {
+    "excl_test": "Test/internal customers removed",
+    "company": "Duplicate Stripe customers merged",
+    "parent": "Parent rollup",
+    "dunning": "Dunning continuity",
+    "manual": "Sales-led manual invoices included",
+    "usage": "Usage T3Mx4 included",
+    "reseller": "Reseller revenue, net of margin",
+    "governed": "Constant currency",
+}
+
+
+def _zeros():
+    return [0] * N
+
+
+class Ledger:
+    """Per-customer and per-parent monthly atoms, aggregated into each bridge view."""
+
+    def __init__(self, world: World):
+        self.world = world
+        self.spine = Spine(world)
+        self.rates = month_end_rates(world)
+        prices = {p.id: p for p in world.prices}
+        pct_of = {c.id: c.percent_off for c in world.coupons}
+        subs_by_cust = defaultdict(list)
+        for s in world.subscriptions:
+            subs_by_cust[s.customer_id].append(s)
+        self.subs_by_cust = subs_by_cust
+        self.customers = world.customers
+        self.cust_company = {}
+        self.cust_parent = {}
+        for c in world.customers:
+            self.cust_company[c.id] = self.spine.company_of_customer(c)
+            self.cust_parent[c.id] = self.spine.parent_of_customer(c)
+        self.sub = defaultdict(_zeros)
+        self.carry = defaultdict(_zeros)
+        self.manual = defaultdict(_zeros)
+        for cid, subs in subs_by_cust.items():
+            for s in subs:
+                for i in range(clock.month_of(s.created), N):
+                    v = subscription_arr_micro(s, ME[i], prices, pct_of)
+                    if v:
+                        self.sub[cid][i] += v
+            for s1, gap_start, gap_end in dunning_carries(subs):
+                value = subscription_arr_micro(s1, gap_start - 1, prices, pct_of)
+                for i in range(N):
+                    if gap_start <= ME[i] < gap_end:
+                        self.carry[cid][i] += value
+        for ln in world.manual_lines:
+            for i in range(N):
+                v = manual_arr_micro(ln, ME[i])
+                if v:
+                    self.manual[ln.customer_id][i] += v
+        self.usage = defaultdict(_zeros)
+        for (cid, i), amount in rate_usage(world).items():
+            self.usage[cid][i] += amount
+        # Reseller statements, resolved to parents, net of margin.
+        self.res_committed = defaultdict(lambda: defaultdict(_zeros))  # parent -> cur -> micro
+        self.res_usage = defaultdict(lambda: defaultdict(_zeros))  # parent -> cur -> minor
+        self.res_first: dict[str, tuple[int, str]] = {}
+        from . import config as C
+
+        for ln in latest_reseller_lines(world.reseller_lines):
+            parent = self.spine.parent_of_reseller_name(ln.reseller, ln.raw_name)
+            cur = C.RESELLERS[ln.reseller]["currency"]
+            if ln.product == "credits":
+                self.res_usage[parent][cur][ln.period] += ln.net
+            else:
+                self.res_committed[parent][cur][ln.period] += ln.net * 12 * 100
+            first = self.res_first.get(parent)
+            if first is None or (ln.period, ln.reseller) < first:
+                self.res_first[parent] = (ln.period, ln.reseller)
+        self._views: dict[str, dict] = {}
+
+    # -- aggregation ---------------------------------------------------------------------
+    def view(self, name: str):
+        if name in self._views:
+            return self._views[name]
+        spec = next(v for v in VIEWS if v[0] == name)
+        _, include_test, grain, dunning, manual, usage, reseller, _const = spec
+        committed = defaultdict(lambda: defaultdict(_zeros))  # key -> cur -> [micro]
+        used = defaultdict(lambda: defaultdict(_zeros))  # key -> cur -> [minor/month]
+        for c in self.customers:
+            if c.is_test and not include_test:
+                continue
+            if grain == "customer":
+                key = c.id
+            elif grain == "company":
+                key = self.cust_company[c.id]
+            else:
+                key = self.cust_parent[c.id]
+            if key is None:
+                continue
+            cur = c.currency
+            for i in range(N):
+                v = self.sub[c.id][i]
+                if dunning:
+                    v += self.carry[c.id][i]
+                if manual:
+                    v += self.manual[c.id][i]
+                if v:
+                    committed[key][cur][i] += v
+                if usage and self.usage[c.id][i]:
+                    used[key][cur][i] += self.usage[c.id][i]
+        if reseller:
+            for parent, by_cur in self.res_committed.items():
+                for cur, vals in by_cur.items():
+                    for i, v in enumerate(vals):
+                        committed[parent][cur][i] += v
+            for parent, by_cur in self.res_usage.items():
+                for cur, vals in by_cur.items():
+                    for i, v in enumerate(vals):
+                        used[parent][cur][i] += v
+        keys = set(committed) | set(used)
+        out = {"committed": committed, "usage": used, "keys": sorted(keys, key=str)}
+        self._views[name] = out
+        return out
+
+    def arr(self, view, key, m: int, rates) -> tuple[Decimal, Decimal]:
+        """(committed, usage) ARR in USD for one key at month-end m, at the given rates."""
+        if m < 0:
+            return ZERO, ZERO
+        com = {cur: vals[m] for cur, vals in view["committed"].get(key, {}).items()}
+        use = {}
+        for cur, vals in view["usage"].get(key, {}).items():
+            use[cur] = 4 * sum(vals[j] for j in range(max(0, m - 2), m + 1))
+        return to_usd(com, rates, 10_000), to_usd(use, rates, 100)
+
+    # -- retention -----------------------------------------------------------------------
+    def retention(self, name: str, m: int, keys_filter=None, constant: bool | None = None):
+        spec = next(v for v in VIEWS if v[0] == name)
+        constant = spec[7] if constant is None else constant
+        view = self.view(name)
+        rb = self.rates[m - 12]
+        rm = rb if constant else self.rates[m]
+        rows = []
+        for key in view["keys"]:
+            if keys_filter is not None and not keys_filter(key):
+                continue
+            bc, bu = self.arr(view, key, m - 12, rb)
+            base = bc + bu
+            if base <= 0:
+                continue
+            cc, cu = self.arr(view, key, m, rm)
+            rows.append((key, bc, bu, cc, cu))
+        return rows
+
+
+def _ratio(num: Decimal, den: Decimal) -> float | None:
+    if den == 0:
+        return None
+    return round(float(num / den), 6)
+
+
+def summarize(rows) -> dict:
+    base = sum((r[1] + r[2] for r in rows), ZERO)
+    cur = sum((r[3] + r[4] for r in rows), ZERO)
+    base_c = sum((r[1] for r in rows), ZERO)
+    cur_c = sum((r[3] for r in rows), ZERO)
+    capped = sum((min(r[3] + r[4], r[1] + r[2]) for r in rows), ZERO)
+    retained = sum(1 for r in rows if r[3] + r[4] > 0)
+    return {
+        "base_arr": str(base),
+        "current_arr": str(cur),
+        "capped_arr": str(capped),
+        "base_arr_committed": str(base_c),
+        "current_arr_committed": str(cur_c),
+        "nrr": _ratio(cur, base),
+        "nrr_committed": _ratio(cur_c, base_c),
+        "grr": _ratio(capped, base),
+        "eligible_parents": len(rows),
+        "retained_parents": retained,
+        "logo_retention": _ratio(Decimal(retained), Decimal(len(rows))) if rows else None,
+    }
+
+
+def headline(world: World, months=(clock.HEADLINE,)) -> dict:
+    """The calibration targets (fast path: only the months asked for)."""
+    led = Ledger(world)
+    out = {}
+    for m in months:
+        gov = summarize(led.retention("governed", m))
+        naive = summarize(led.retention("naive", m))
+        motions = {}
+        for motion in ("design_partner", "free_trial", "direct", "reseller"):
+            keys = {k for k, p in world.parents.items() if p.motion == motion}
+            motions[motion] = summarize(led.retention("governed", m, lambda k, ks=keys: k in ks))
+        bridge = {v[0]: summarize(led.retention(v[0], m))["nrr"] for v in VIEWS}
+        out[m] = {
+            "governed": gov,
+            "naive": naive,
+            "motions": motions,
+            "bridge": bridge,
+            "arr": str(total_arr(led, m)),
+        }
+    return out
+
+
+def total_arr(led: Ledger, m: int, constant: bool = False) -> Decimal:
+    view = led.view("governed")
+    rates = led.rates[m - 12] if constant else led.rates[m]
+    return sum((sum(led.arr(view, k, m, rates), ZERO) for k in view["keys"]), ZERO)
+
+
+# ---------------------------------------------------------------- truth -------------------
+
+
+def derive_motion(world: World, led: Ledger, parent: str, first_paid: int) -> str:
+    dp_parents = {led.spine.by_name_parent(row["company"]) for row in world.design_partner_rows}
+    if parent in dp_parents:
+        return "design_partner"
+    if any(vals[first_paid] for vals in led.res_committed.get(parent, {}).values()):
+        return "reseller"
+    if parent.startswith("UNMAPPED-"):
+        return "reseller"
+    subs = [
+        s
+        for c in world.customers
+        if led.cust_parent[c.id] == parent
+        for s in led.subs_by_cust[c.id]
+    ]
+    if subs and min(subs, key=lambda s: (s.created, s.id)).trial_start is not None:
+        return "free_trial"
+    return "direct"
+
+
+def build_truth(world: World) -> dict:
+    led = Ledger(world)
+    view = led.view("governed")
+    rates = led.rates
+    parents_out = {}
+    first_paid = {}
+    channel = {}
+    for key in view["keys"]:
+        months = {}
+        fp = None
+        last_active = None
+        for i in range(N):
+            c_rep, u_rep = led.arr(view, key, i, rates[i])
+            if i >= 12:
+                c_con, u_con = led.arr(view, key, i, rates[i - 12])
+            else:
+                c_con = u_con = None
+            if c_rep + u_rep > 0:
+                fp = i if fp is None else fp
+                last_active = i
+            if c_rep or u_rep or (c_con or u_con):
+                months[clock.label(i)] = {
+                    "committed": str(c_rep),
+                    "usage": str(u_rep),
+                    "total": str(c_rep + u_rep),
+                    "committed_constant": None if c_con is None else str(c_con),
+                    "usage_constant": None if u_con is None else str(u_con),
+                    "total_constant": None if c_con is None else str(c_con + u_con),
+                }
+        if fp is None:
+            continue
+        first_paid[key] = fp
+        res_active = any(vals[last_active] for vals in led.res_committed.get(key, {}).values())
+        channel[key] = "reseller" if res_active else "direct"
+        info = world.parents[key]
+        derived = derive_motion(world, led, key, fp)
+        if derived != info.motion:
+            raise AssertionError(f"motion rule disagrees for {key}: {derived} vs {info.motion}")
+        top = led.spine.companies.get(int(key)) if key.isdigit() else None
+        parents_out[key] = {
+            "name": info.name,
+            "motion": info.motion,
+            "channel": channel[key],
+            "reseller": led.res_first[key][1] if key in led.res_first else None,
+            "segment": normalize_segment(top.segment_raw) if top else "Unknown",
+            "country": info.country,
+            "first_paid_month": clock.label(fp),
+            "hero": info.hero,
+            "stripe_customers": sorted(
+                c.id for c in world.customers if led.cust_parent[c.id] == key
+            ),
+            "months": months,
+        }
+
+    def group(attr):
+        out = {}
+        for value in sorted({p[attr] for p in parents_out.values() if p[attr]}):
+            keys = {k for k, p in parents_out.items() if p[attr] == value}
+            out[value] = {
+                clock.label(m): summarize(led.retention("governed", m, lambda k, ks=keys: k in ks))
+                for m in range(12, N)
+            }
+        return out
+
+    series = {}
+    bridge = {}
+    for m in range(12, N):
+        gov = summarize(led.retention("governed", m))
+        rep = summarize(led.retention("reseller", m))
+        naive = summarize(led.retention("naive", m))
+        all_parents = sorted(
+            ((sum(led.arr(view, k, m, rates[m]), ZERO), k) for k in view["keys"]), reverse=True
+        )
+        total = sum((a for a, _ in all_parents), ZERO)
+        top5 = sum((a for a, _ in all_parents[:5]), ZERO)
+        unmapped = sum((a for a, k in all_parents if k.startswith("UNMAPPED-")), ZERO)
+        reseller_total = ZERO
+        for k in led.res_committed.keys() | led.res_usage.keys():
+            c_only = {cur: vals[m] for cur, vals in led.res_committed.get(k, {}).items()}
+            u_only = {
+                cur: 4 * sum(vals[max(0, m - 2) : m + 1])
+                for cur, vals in led.res_usage.get(k, {}).items()
+            }
+            reseller_total += to_usd(c_only, rates[m], 10_000) + to_usd(u_only, rates[m], 100)
+        naive_view = led.view("naive")
+        arr_naive = sum((led.arr(naive_view, k, m, rates[m])[0] for k in naive_view["keys"]), ZERO)
+        committed_rep = sum((led.arr(view, k, m, rates[m])[0] for k in view["keys"]), ZERO)
+        series[clock.label(m)] = {
+            **gov,
+            "nrr_reported_currency": rep["nrr"],
+            "grr_reported_currency": rep["grr"],
+            "nrr_naive": naive["nrr"],
+            "naive_base_arr": naive["base_arr"],
+            "naive_current_arr": naive["current_arr"],
+            "arr": str(total_arr(led, m, constant=True)),
+            "arr_reported_currency": str(total),
+            "arr_committed_reported_currency": str(committed_rep),
+            "arr_usage_reported_currency": str(total - committed_rep),
+            "arr_naive": str(arr_naive),
+            "parent_accounts": sum(1 for a, _ in all_parents if a > 0),
+            "top5_concentration": _ratio(top5, total),
+            "unmapped_reseller_arr": str(unmapped),
+            "reseller_arr": str(reseller_total),
+            "unmapped_reseller_share": _ratio(unmapped, reseller_total),
+        }
+        steps = []
+        prev = None
+        for v in VIEWS:
+            s = summarize(led.retention(v[0], m))
+            row = {
+                "view": v[0],
+                "nrr": s["nrr"],
+                "base_arr": s["base_arr"],
+                "current_arr": s["current_arr"],
+                "eligible": s["eligible_parents"],
+            }
+            if prev is not None:
+                row["step"] = STEP_LABELS[v[0]]
+                row["delta_pts"] = round((s["nrr"] - prev["nrr"]) * 100, 4)
+            steps.append(row)
+            prev = s
+        bridge[clock.label(m)] = steps
+
+    accounts = {}
+    for m in (N - 2, N - 1):
+        rows = led.retention("governed", m)
+        base_total = sum((r[1] + r[2] for r in rows), ZERO)
+        acc = []
+        for key, bc, bu, cc, cu in rows:
+            base, cur = bc + bu, cc + cu
+            ratio = cur / base
+            cls = (
+                "churned"
+                if cur == 0
+                else "expanding"
+                if ratio > Decimal("1.10")
+                else "contracting"
+                if ratio < Decimal("0.90")
+                else "stable"
+            )
+            acc.append(
+                {
+                    "parent_account_id": key,
+                    "name": parents_out[key]["name"],
+                    "base_arr": str(base),
+                    "current_arr": str(cur),
+                    "capped_arr": str(min(base, cur)),
+                    "ratio": round(float(ratio), 6),
+                    "class": cls,
+                    "delta_arr": str(cur - base),
+                    "contribution_pts": round(float((cur - base) / base_total * 100), 4),
+                }
+            )
+        acc.sort(key=lambda a: (-Decimal(a["delta_arr"]), a["parent_account_id"]))
+        young = []
+        for key in parents_out:
+            fp = first_paid[key]
+            if fp <= m - 12 or fp > m:
+                continue
+            r0 = rates[fp]
+            start = sum(led.arr(view, key, fp, r0), ZERO)
+            now = sum(led.arr(view, key, m, r0), ZERO)
+            young.append(
+                {
+                    "parent_account_id": key,
+                    "first_paid_month": clock.label(fp),
+                    "first_paid_arr": str(start),
+                    "current_arr_at_first_paid_rates": str(now),
+                    "since_first_paid": round(float(now / start), 6) if start else None,
+                }
+            )
+        young.sort(key=lambda a: a["parent_account_id"])
+        classes = defaultdict(int)
+        for a in acc:
+            classes[a["class"]] += 1
+        accounts[clock.label(m)] = {
+            "eligible": acc,
+            "classes": dict(sorted(classes.items())),
+            "under_12_months": young,
+        }
+
+    naive_customers = {}
+    nv = led.view("naive")
+    for key in nv["keys"]:
+        months = {}
+        for i in range(N):
+            c, _ = led.arr(nv, key, i, rates[i])
+            if c:
+                months[clock.label(i)] = str(c)
+        if months:
+            naive_customers[key] = months
+
+    return {
+        "parents": dict(sorted(parents_out.items())),
+        "series": series,
+        "by_motion": group("motion"),
+        "by_reseller": group("reseller"),
+        "bridge": bridge,
+        "accounts": accounts,
+        "naive_customers": dict(sorted(naive_customers.items())),
+        "fx_month_end": {
+            clock.label(i): {c: str(r) for c, r in rates[i].items() if c != "usd"} for i in range(N)
+        },
+    }

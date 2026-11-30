@@ -1,0 +1,64 @@
+source,source_key,hubspot_company_id,reason,reviewed_by,reviewed_at
+hubspot_company,7410057814,7410034798,duplicate HubSpot record; merge pending in CRM,finance@choam.ai,2025-02-01
+hubspot_company,7410057951,7410015070,duplicate HubSpot record; merge pending in CRM,finance@choam.ai,2026-06-01
+hubspot_company,7410058088,7410013426,duplicate HubSpot record; merge pending in CRM,revops@choam.ai,2026-06-01
+hubspot_company,7410058225,7410010412,duplicate HubSpot record; merge pending in CRM,finance@choam.ai,2025-01-01
+hubspot_company,7410058362,7410004932,duplicate HubSpot record; merge pending in CRM,finance@choam.ai,2026-01-01
+hubspot_company,7410058499,7410002055,duplicate HubSpot record; merge pending in CRM,finance@choam.ai,2025-07-01
+hubspot_company,7410058636,7410031784,duplicate HubSpot record; merge pending in CRM,finance@choam.ai,2025-09-01
+hubspot_company,7410058773,7410044662,duplicate HubSpot record; merge pending in CRM,revops@choam.ai,2025-09-01
+hubspot_company,7410058910,7410013289,duplicate HubSpot record; merge pending in CRM,revops@choam.ai,2025-11-01
+hubspot_company,7410059047,7410003973,duplicate HubSpot record; merge pending in CRM,revops@choam.ai,2026-09-01
+hubspot_company,7410059184,7410011919,duplicate HubSpot record; merge pending in CRM,revops@choam.ai,2025-01-01
+hubspot_company,7410059321,7410047676,duplicate HubSpot record; merge pending in CRM,finance@choam.ai,2025-12-01
+hubspot_company,7410059458,7410010823,duplicate HubSpot record; merge pending in CRM,revops@choam.ai,2025-03-01
+hubspot_company,7410059595,7410043429,duplicate HubSpot record; merge pending in CRM,finance@choam.ai,2025-04-01
+reseller_customer,fremen|Cedran Sooftware GmbH,7410051649,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-03-01
+reseller_customer,fremen|Jenning Mobiltiy GmbH,7410051238,typo in reseller statement; matched by partner manager,finance@choam.ai,2025-09-01
+reseller_customer,fremen|Novebruns oSftware GmbH,7410049594,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-10-01
+reseller_customer,fremen|Orvak aLbs GmbH,7410051512,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-08-01
+reseller_customer,fremen|Parentier Health GmbH,7410049183,typo in reseller statement; matched by partner manager,revops@choam.ai,2025-03-01
+reseller_customer,fremen|Romo IA GmbH,7410049731,typo in reseller statement; matched by partner manager,revops@choam.ai,2026-01-01
+reseller_customer,fremen|Sikun Deviices GmbH,7410050827,typo in reseller statement; matched by partner manager,finance@choam.ai,2025-07-01
+reseller_customer,fremen|Yorba oRbotics GmbH,7410049320,typo in reseller statement; matched by partner manager,revops@choam.ai,2026-09-01
+reseller_customer,guild|Chuuk Devices plc,7410054115,typo in reseller statement; matched by partner manager,finance@choam.ai,2025-11-01
+reseller_customer,guild|Ishiia Analytics Ltd,7410052745,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-03-01
+reseller_customer,guild|Lampadas Material sLtd,7410054252,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-06-01
+reseller_customer,guild|Naraj Neetworks Ltd,7410052197,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-01-01
+reseller_customer,guild|Rossak Works Liimted,7410053019,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-09-01
+reseller_customer,spacing|Balut intech LLC,7410056718,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-02-01
+reseller_customer,spacing|Ecaz Workks LLC,7410056033,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-02-01
+reseller_customer,spacing|Elacc Software Inc.,7410056444,typo in reseller statement; matched by partner manager,finance@choam.ai,2026-07-01
+reseller_customer,spacing|Quaal Halth Inc.,7410056170,typo in reseller statement; matched by partner manager,revops@choam.ai,2026-05-01
+reseller_customer,spacing|Qual Software LLC,7410055622,typo in reseller statement; matched by partner manager,finance@choam.ai,2025-10-01
+reseller_customer,spacing|Rchese Systems Corp.,7410057677,typo in reseller statement; matched by partner manager,revops@choam.ai,2025-12-01
+stripe_customer,cus_2F54AmlB168fqJ,7410044662,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-07-01
+stripe_customer,cus_3C6Oq0RjFRnugK,7410017399,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-03-01
+stripe_customer,cus_5jcrg4VnXn2mIP,7410027263,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-06-01
+stripe_customer,cus_CrdQGbCNbpoXCn,7410047539,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2025-11-01
+stripe_customer,cus_FgVIZJHtmClxhX,7410007809,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2025-07-01
+stripe_customer,cus_KBXueKvAUluB22,7410015892,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-10-01
+stripe_customer,cus_LU6jRb0XgmsWbg,7410007535,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2025-12-01
+stripe_customer,cus_Tilg9aCY5XxGIs,7410013289,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-08-01
+stripe_customer,cus_TjABwxSBcJtRqn,7410023975,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2026-10-01
+stripe_customer,cus_YaaiHPS5b51o1T,7410004932,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2024-12-01
+stripe_customer,cus_Z0HnQDLxbFh4H1,7410016303,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-06-01
+stripe_customer,cus_ZvlXM0Xju4KYRp,7410010412,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-07-01
+stripe_customer,cus_cIUEVsvkw3io9l,7410047265,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2026-01-01
+stripe_customer,cus_jKJZGv6EBnMkG4,7410003973,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2025-06-01
+stripe_customer,cus_jUSxIGxKI14CLG,7410046306,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-02-01
+stripe_customer,cus_kx5tVjowjG2Wc4,7410021372,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-05-01
+stripe_customer,cus_l4xrQ0PokXg0Ky,7410015070,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-06-01
+stripe_customer,cus_pTDe7stg4JdSbx,7410039045,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-11-01
+stripe_customer,cus_pWtxsP8AB62wHf,7410041922,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-01-01
+stripe_customer,cus_pe2oPAAlVutnGN,7410001370,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-05-01
+stripe_customer,cus_qYHtnGdXqgAn12,7410011919,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-06-01
+stripe_customer,cus_rjfbdbBXwp5jyx,7410046032,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2026-07-01
+stripe_customer,cus_rkoNN9j8yYDi9c,7410034113,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-09-01
+stripe_customer,cus_s8TFuYcK9Lvo4c,7410019865,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-05-01
+stripe_customer,cus_sTx1y5dyE88eE7,7410003836,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2026-01-01
+stripe_customer,cus_uH5acQf1RE7Ntr,7410030962,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2025-10-01
+stripe_customer,cus_wYpI6vVol7RztV,7410001233,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2026-05-01
+stripe_customer,cus_yf1RdLHKxljHuM,7410021646,"personal email, no CRM id; confirmed by account owner",revops@choam.ai,2026-05-01
+stripe_customer,cus_ygd81GJJ72iDfz,7410035209,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-05-01
+stripe_customer,cus_zpIHx1a0llBNXm,7410039319,"personal email, no CRM id; confirmed by account owner",finance@choam.ai,2025-01-01

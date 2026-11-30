@@ -11,8 +11,14 @@ Stack: DuckDB, dbt, MetricFlow, and Dex. Free to run locally, with no SaaS and n
 
 ```bash
 bash scripts/bootstrap.sh
-uv run --frozen choam-nrr --version
+uv run --frozen choam-nrr generate   # deterministic raw sources + tests/fixtures/truth.json
+uv run --frozen choam-nrr load       # raw/ -> warehouse/analytics.duckdb, schema raw
+uv run --frozen pytest
 ```
+
+The raw sources under `raw/` are committed; `generate` reproduces them byte for byte. What they
+contain, and every policy the governed models must implement, is in
+[docs/requests/001-raw-sources.md](docs/requests/001-raw-sources.md).
 
 ## License
 

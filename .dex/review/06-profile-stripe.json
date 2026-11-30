@@ -1,0 +1,1891 @@
+{
+  "status": "ok",
+  "data": {
+    "datasets": [
+      {
+        "identifier": "analytics.raw.stripe_customers",
+        "object_type": "table",
+        "row_count": 374,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "id"
+          ]
+        ],
+        "grain": [
+          "id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "id"
+            ],
+            "status": "reported",
+            "reason": "id is unique and non-null on all 374 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.4272,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "findings": [
+          {
+            "column": "id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.005115+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 363,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 1716197465,
+            "max_value": 1789717800,
+            "pii": null,
+            "value_domain": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "usd",
+                  "count": 209
+                },
+                {
+                  "value": "eur",
+                  "count": 88
+                },
+                {
+                  "value": "gbp",
+                  "count": 77
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "delinquent",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": false,
+            "max_value": false,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": false,
+                  "count": 374
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "description",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.7754010695187166,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "sales",
+                  "count": 43
+                },
+                {
+                  "value": "self-serve",
+                  "count": 41
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "email",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 365,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": {
+              "category": "email",
+              "confidence": 0.9
+            },
+            "value_domain": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 374,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": null
+          },
+          {
+            "name": "livemode",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": true,
+            "max_value": true,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": true,
+                  "count": 374
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "metadata",
+            "data_type": "STRUCT(crm_id VARCHAR, signup_source VARCHAR, workspace_id VARCHAR, hubspot_id VARCHAR, hs_company VARCHAR)",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": null,
+            "distinct_count_exact": false,
+            "is_unique": null,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": null
+          },
+          {
+            "name": "name",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 354,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": {
+              "category": "name",
+              "confidence": 0.3,
+              "refinement": "organization"
+            },
+            "value_domain": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "customer",
+                  "count": 374
+                }
+              ],
+              "elided": 0
+            }
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_prices",
+        "object_type": "table",
+        "row_count": 41,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "id"
+          ]
+        ],
+        "grain": [
+          "id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "id"
+            ],
+            "status": "reported",
+            "reason": "id is unique and non-null on all 41 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.3618,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "findings": [
+          {
+            "column": "id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.349259+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "active",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": true,
+            "max_value": true,
+            "value_domain": {
+              "values": [
+                {
+                  "value": true,
+                  "count": 41
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1717203600,
+            "max_value": 1717203600,
+            "value_domain": {
+              "values": [
+                {
+                  "value": 1717203600,
+                  "count": 41
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "eur",
+                  "count": 15
+                },
+                {
+                  "value": "gbp",
+                  "count": 13
+                },
+                {
+                  "value": "usd",
+                  "count": 13
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 41,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "nickname",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 15,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "price",
+                  "count": 41
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "product",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 9,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "recurring",
+            "data_type": "STRUCT(\"interval\" VARCHAR, usage_type VARCHAR)",
+            "nullable": true,
+            "null_fraction": 0.2195121951219512,
+            "distinct_count": null,
+            "distinct_count_exact": false,
+            "is_unique": null,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "type",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "recurring",
+                  "count": 32
+                },
+                {
+                  "value": "one_time",
+                  "count": 9
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "unit_amount",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 40,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 120,
+            "max_value": 1849000,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_coupons",
+        "object_type": "table",
+        "row_count": 4,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "id"
+          ],
+          [
+            "name"
+          ]
+        ],
+        "grain": [
+          "id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "id"
+            ],
+            "status": "reported",
+            "reason": "id is unique and non-null on all 4 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "name"
+            ],
+            "status": "reported",
+            "reason": "name is unique and non-null on all 4 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.2981,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "findings": [
+          {
+            "column": "id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:46.857905+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii_overridden",
+          "value_domain",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1717207200,
+            "max_value": 1717207200,
+            "pii": null
+          },
+          {
+            "name": "duration",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null
+          },
+          {
+            "name": "duration_in_months",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.5,
+            "distinct_count": 2,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 3,
+            "max_value": 6,
+            "pii": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 4,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "pii": null
+          },
+          {
+            "name": "name",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 4,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "pii": {
+              "category": "name",
+              "confidence": 0.3,
+              "refinement": "label_text"
+            }
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null
+          },
+          {
+            "name": "percent_off",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 10,
+            "max_value": 100,
+            "pii": null
+          },
+          {
+            "name": "valid",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": true,
+            "max_value": true,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_subscriptions",
+        "object_type": "table",
+        "row_count": 378,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "id"
+          ]
+        ],
+        "grain": [
+          "id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "id"
+            ],
+            "status": "reported",
+            "reason": "id is unique and non-null on all 378 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.4275,
+        "data_quality": [
+          "billing_cycle_anchor is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "canceled_at is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "ended_at is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "start_date is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "trial_end is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "trial_start is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "findings": [
+          {
+            "column": "id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.475637+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "billing_cycle_anchor",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 368,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 1717319881,
+            "max_value": 1790845200,
+            "value_domain": null
+          },
+          {
+            "name": "canceled_at",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.5264550264550265,
+            "distinct_count": 160,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 1722758400,
+            "max_value": 1792310400,
+            "value_domain": null
+          },
+          {
+            "name": "cancellation_details",
+            "data_type": "STRUCT(\"comment\" VARCHAR, reason VARCHAR)",
+            "nullable": true,
+            "null_fraction": 0.5264550264550265,
+            "distinct_count": null,
+            "distinct_count_exact": false,
+            "is_unique": null,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "collection_method",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "charge_automatically",
+                  "count": 378
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 368,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 1717319881,
+            "max_value": 1790845200,
+            "value_domain": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "usd",
+                  "count": 212
+                },
+                {
+                  "value": "eur",
+                  "count": 89
+                },
+                {
+                  "value": "gbp",
+                  "count": 77
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "customer",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 362,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "discount",
+            "data_type": "STRUCT(coupon STRUCT(duration VARCHAR, duration_in_months BIGINT, id VARCHAR, percent_off BIGINT), \"end\" BIGINT, \"start\" BIGINT)",
+            "nullable": true,
+            "null_fraction": 0.8068783068783069,
+            "distinct_count": null,
+            "distinct_count_exact": false,
+            "is_unique": null,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "ended_at",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.5264550264550265,
+            "distinct_count": 160,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 1722758400,
+            "max_value": 1792310400,
+            "value_domain": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 378,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "subscription",
+                  "count": 378
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "start_date",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 368,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 1717319881,
+            "max_value": 1790845200,
+            "value_domain": null
+          },
+          {
+            "name": "status",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "active",
+                  "count": 199
+                },
+                {
+                  "value": "canceled",
+                  "count": 179
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "trial_end",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.4656084656084656,
+            "distinct_count": 193,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 1722504645,
+            "max_value": 1792310400,
+            "value_domain": null
+          },
+          {
+            "name": "trial_start",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.4656084656084656,
+            "distinct_count": 182,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1719912645,
+            "max_value": 1789718400,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_subscription_items",
+        "object_type": "table",
+        "row_count": 1301,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "id"
+          ]
+        ],
+        "grain": [
+          "id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "id"
+            ],
+            "status": "reported",
+            "reason": "id is unique and non-null on all 1301 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.4644,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "ended_at is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "findings": [
+          {
+            "column": "id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.395293+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 665,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1717319881,
+            "max_value": 1792929600,
+            "value_domain": null
+          },
+          {
+            "name": "ended_at",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.3059185242121445,
+            "distinct_count": 470,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1722758400,
+            "max_value": 1792929600,
+            "value_domain": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1301,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "subscription_item",
+                  "count": 1301
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "price",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 33,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "quantity",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 39,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1,
+            "max_value": 58,
+            "value_domain": null
+          },
+          {
+            "name": "subscription",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 380,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_invoices",
+        "object_type": "table",
+        "row_count": 6989,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "id"
+          ],
+          [
+            "number"
+          ]
+        ],
+        "grain": [
+          "id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "id"
+            ],
+            "status": "reported",
+            "reason": "id is unique and non-null on all 6989 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "number"
+            ],
+            "status": "reported",
+            "reason": "number is unique and non-null on all 6989 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.5147,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "period_end is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "period_start is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "findings": [
+          {
+            "column": "id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.258286+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "amount_due",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3363,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0,
+            "max_value": 5400000,
+            "value_domain": null
+          },
+          {
+            "name": "amount_paid",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3341,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0,
+            "max_value": 5400000,
+            "value_domain": null
+          },
+          {
+            "name": "billing_reason",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "subscription_cycle",
+                  "count": 3834
+                },
+                {
+                  "value": "manual",
+                  "count": 2777
+                },
+                {
+                  "value": "subscription_create",
+                  "count": 378
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "collection_method",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "charge_automatically",
+                  "count": 6898
+                },
+                {
+                  "value": "send_invoice",
+                  "count": 91
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 4079,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1717319881,
+            "max_value": 1793178000,
+            "value_domain": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "usd",
+                  "count": 3983
+                },
+                {
+                  "value": "gbp",
+                  "count": 1533
+                },
+                {
+                  "value": "eur",
+                  "count": 1473
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "customer",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 359,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 6989,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "metadata",
+            "data_type": "MAP(VARCHAR, VARCHAR)",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": null,
+            "distinct_count_exact": false,
+            "is_unique": null,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "number",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 6989,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "invoice",
+                  "count": 6989
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "period_end",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3995,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1719792000,
+            "max_value": 1823678279,
+            "value_domain": null
+          },
+          {
+            "name": "period_start",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 4019,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1717200000,
+            "max_value": 1793178000,
+            "value_domain": null
+          },
+          {
+            "name": "status",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 4,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "paid",
+                  "count": 6957
+                },
+                {
+                  "value": "uncollectible",
+                  "count": 16
+                },
+                {
+                  "value": "void",
+                  "count": 12
+                },
+                {
+                  "value": "open",
+                  "count": 4
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "subscription",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.3973386750608099,
+            "distinct_count": 380,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "subtotal",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3254,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0,
+            "max_value": 5400000,
+            "value_domain": null
+          },
+          {
+            "name": "total",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3363,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0,
+            "max_value": 5400000,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_invoice_lines",
+        "object_type": "table",
+        "row_count": 12193,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "id"
+          ]
+        ],
+        "grain": [
+          "id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "id"
+            ],
+            "status": "reported",
+            "reason": "id is unique and non-null on all 12193 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.5313,
+        "data_quality": [],
+        "findings": [
+          {
+            "column": "id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.132356+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "amount",
+            "data_type": "HUGEINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3693,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": -521339,
+            "max_value": 5400000,
+            "value_domain": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "usd",
+                  "count": 7011
+                },
+                {
+                  "value": "gbp",
+                  "count": 2606
+                },
+                {
+                  "value": "eur",
+                  "count": 2576
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "description",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.7722463708685311,
+            "distinct_count": 116,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "discount_amounts",
+            "data_type": "STRUCT(amount BIGINT, discount VARCHAR)[]",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": null,
+            "distinct_count_exact": false,
+            "is_unique": null,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 12193,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "invoice",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 6799,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "line_item",
+                  "count": 12193
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "period",
+            "data_type": "STRUCT(\"end\" BIGINT, \"start\" BIGINT)",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": null,
+            "distinct_count_exact": false,
+            "is_unique": null,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "price",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.00746329861395878,
+            "distinct_count": 42,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "proration",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": false,
+            "max_value": true,
+            "value_domain": {
+              "values": [
+                {
+                  "value": false,
+                  "count": 11201
+                },
+                {
+                  "value": true,
+                  "count": 992
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "quantity",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2847,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1,
+            "max_value": 1064642,
+            "value_domain": null
+          },
+          {
+            "name": "subscription",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.2277536291314689,
+            "distinct_count": 380,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "subscription_item",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.2277536291314689,
+            "distinct_count": 1232,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "type",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "subscription",
+                  "count": 9416
+                },
+                {
+                  "value": "invoiceitem",
+                  "count": 2777
+                }
+              ],
+              "elided": 0
+            }
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_credit_notes",
+        "object_type": "table",
+        "row_count": 112,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "id"
+          ],
+          [
+            "invoice"
+          ]
+        ],
+        "grain": [
+          "id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "id"
+            ],
+            "status": "reported",
+            "reason": "id is unique and non-null on all 112 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "invoice"
+            ],
+            "status": "reported",
+            "reason": "invoice is unique and non-null on all 112 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.3914,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "findings": [
+          {
+            "column": "id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:46.945594+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "amount",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 110,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "min_value": 77,
+            "max_value": 56668,
+            "value_domain": null
+          },
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 24,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 1733799600,
+            "max_value": 1791601200,
+            "value_domain": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "usd",
+                  "count": 60
+                },
+                {
+                  "value": "gbp",
+                  "count": 31
+                },
+                {
+                  "value": "eur",
+                  "count": 21
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "customer",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 80,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 112,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "invoice",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 112,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "credit_note",
+                  "count": 112
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "reason",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "product_unsatisfactory",
+                  "count": 110
+                },
+                {
+                  "value": "order_change",
+                  "count": 2
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "status",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "issued",
+                  "count": 112
+                }
+              ],
+              "elided": 0
+            }
+          }
+        ],
+        "elided_column_count": 0
+      }
+    ],
+    "profiled_count": 0,
+    "cache_hit_count": 8,
+    "cache_path": ".dex/cache.json",
+    "updated_at": "2026-11-30T23:21:48.097582+00:00",
+    "notes": [
+      "merged 0 profiled object(s) into the existing cache (0 refreshed, 0 added); other datasets and relationships preserved",
+      "reused 8 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

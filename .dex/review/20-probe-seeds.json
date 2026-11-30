@@ -1,0 +1,129 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "results": [
+      {
+        "index": 0,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "source",
+          "overrides",
+          "missing_target",
+          "stale_key",
+          "duplicate_key"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "hubspot_company",
+            14,
+            0,
+            0,
+            0
+          ],
+          [
+            "reseller_customer",
+            19,
+            0,
+            0,
+            0
+          ],
+          [
+            "stripe_customer",
+            30,
+            0,
+            0,
+            0
+          ]
+        ],
+        "row_count": 3,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.reseller_fremen",
+          "analytics.raw.reseller_guild",
+          "analytics.raw.reseller_spacing",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 1,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "stripe_prices",
+          "catalog_rows",
+          "prices_not_in_catalog",
+          "catalog_not_in_stripe",
+          "items_with_unknown_price"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            41,
+            41,
+            0,
+            0,
+            0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_prices",
+          "analytics.raw.stripe_subscription_items",
+          "analytics.seeds.plan_catalog"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      }
+    ],
+    "statement_count": 2,
+    "ok_count": 2,
+    "failed_count": 0,
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

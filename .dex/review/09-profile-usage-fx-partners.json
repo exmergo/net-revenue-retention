@@ -1,0 +1,377 @@
+{
+  "status": "ok",
+  "data": {
+    "datasets": [
+      {
+        "identifier": "analytics.raw.usage_daily",
+        "object_type": "table",
+        "row_count": 121170,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "ingested_at",
+            "workspace_id"
+          ]
+        ],
+        "grain": [
+          "ingested_at",
+          "workspace_id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "ingested_at",
+              "workspace_id"
+            ],
+            "status": "reported",
+            "reason": "ingested_at, workspace_id is unique as a combination on all 121170 rows, proven by an exact distinct-combination probe; it is the smallest proven combination, so it is the grain"
+          },
+          {
+            "columns": [
+              "ingested_at"
+            ],
+            "status": "suppressed",
+            "reason": "combinations pairing ingested_at with another column were not probed because ingested_at is already unique for 99.9% of rows, so any partner completes it by accident rather than keying the table; the duplicates in ingested_at are the finding, not a composite key"
+          }
+        ],
+        "composite_keys": [
+          [
+            "ingested_at",
+            "workspace_id"
+          ]
+        ],
+        "rank_score": 0.6,
+        "data_quality": [
+          "event_date is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format",
+          "credits is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer"
+        ],
+        "findings": [
+          {
+            "column": "ingested_at",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "ingested_at participates in the detected grain but the warehouse still allows it to be NULL"
+          },
+          {
+            "column": "workspace_id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "workspace_id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.705508+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "event_date",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 914,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "workspace_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 467,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "credits",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 18357,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "credit_type",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "billable",
+                  "count": 117980
+                },
+                {
+                  "value": "promo",
+                  "count": 3190
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "ingested_at",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 121037,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "_source_file",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 29,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.fx_rates",
+        "object_type": "table",
+        "row_count": 1244,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "date",
+            "currency_pair"
+          ]
+        ],
+        "grain": [
+          "date",
+          "currency_pair"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "date",
+              "currency_pair"
+            ],
+            "status": "reported",
+            "reason": "date, currency_pair is unique as a combination on all 1244 rows, proven by an exact distinct-combination probe; it is the smallest proven combination, so it is the grain"
+          },
+          {
+            "columns": [
+              "rate"
+            ],
+            "status": "suppressed",
+            "reason": "combinations pairing rate with another column were not probed because rate is already unique for 99.6% of rows, so any partner completes it by accident rather than keying the table; the duplicates in rate are the finding, not a composite key"
+          }
+        ],
+        "composite_keys": [
+          [
+            "date",
+            "currency_pair"
+          ]
+        ],
+        "rank_score": 0.4631,
+        "data_quality": [
+          "date is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format",
+          "rate is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)"
+        ],
+        "findings": [
+          {
+            "column": "date",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "date participates in the detected grain but the warehouse still allows it to be NULL"
+          },
+          {
+            "column": "currency_pair",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "currency_pair participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:46.309574+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "value_domain",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "date",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 638,
+            "distinct_count_exact": false,
+            "is_unique": false
+          },
+          {
+            "name": "currency_pair",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false
+          },
+          {
+            "name": "rate",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1239,
+            "distinct_count_exact": true,
+            "is_unique": false
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.design_partner_agreements",
+        "object_type": "table",
+        "row_count": 23,
+        "byte_size": null,
+        "candidate_keys": [],
+        "grain": null,
+        "key_evidence": [],
+        "composite_keys": [],
+        "rank_score": 0.345,
+        "data_quality": [
+          "no candidate key detected; grain unknown"
+        ],
+        "findings": [],
+        "profiled_at": "2026-11-30T23:21:46.278610+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii_overridden",
+          "value_domain",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "Company",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.21739130434782605,
+            "distinct_count": 18,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "pii": null
+          },
+          {
+            "name": "Start date",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.21739130434782605,
+            "distinct_count": 18,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "pii": null
+          },
+          {
+            "name": "Free period",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.21739130434782605,
+            "distinct_count": 6,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "pii": null
+          },
+          {
+            "name": "Converted?",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.34782608695652173,
+            "distinct_count": 4,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "pii": null
+          },
+          {
+            "name": "Champion",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.21739130434782605,
+            "distinct_count": 18,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "pii": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "Notes",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.4347826086956522,
+            "distinct_count": 6,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "pii": {
+              "category": "free_text",
+              "confidence": 0.5
+            }
+          }
+        ],
+        "elided_column_count": 0
+      }
+    ],
+    "profiled_count": 0,
+    "cache_hit_count": 3,
+    "cache_path": ".dex/cache.json",
+    "updated_at": "2026-11-30T23:21:48.827360+00:00",
+    "notes": [
+      "merged 0 profiled object(s) into the existing cache (0 refreshed, 0 added); other datasets and relationships preserved",
+      "reused 3 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

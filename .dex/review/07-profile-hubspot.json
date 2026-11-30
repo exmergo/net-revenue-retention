@@ -1,0 +1,664 @@
+{
+  "status": "ok",
+  "data": {
+    "datasets": [
+      {
+        "identifier": "analytics.raw.hubspot_companies",
+        "object_type": "table",
+        "row_count": 524,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "Record ID"
+          ],
+          [
+            "Create Date"
+          ]
+        ],
+        "grain": [
+          "Record ID"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "Record ID"
+            ],
+            "status": "reported",
+            "reason": "Record ID is unique and non-null on all 524 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "Create Date"
+            ],
+            "status": "reported",
+            "reason": "Create Date is unique and non-null on all 524 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.4373,
+        "data_quality": [
+          "Record ID is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Parent Company ID is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer"
+        ],
+        "findings": [
+          {
+            "column": "Record ID",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "Record ID participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:46.413782+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "Record ID",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 524,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          },
+          {
+            "name": "Company name",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 520,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Company Domain Name",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.03053435114503822,
+            "distinct_count": 508,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Parent Company ID",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.9389312977099237,
+            "distinct_count": 14,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Segment",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.06106870229007633,
+            "distinct_count": 14,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "SMB",
+                  "count": 88
+                },
+                {
+                  "value": "smb",
+                  "count": 67
+                },
+                {
+                  "value": "MM",
+                  "count": 56
+                },
+                {
+                  "value": "SMB ",
+                  "count": 53
+                },
+                {
+                  "value": "Small business",
+                  "count": 43
+                },
+                {
+                  "value": "Mid Market",
+                  "count": 37
+                },
+                {
+                  "value": "MM ",
+                  "count": 32
+                },
+                {
+                  "value": "Ent",
+                  "count": 29
+                },
+                {
+                  "value": "mid market",
+                  "count": 25
+                },
+                {
+                  "value": "Mid-Market",
+                  "count": 22
+                },
+                {
+                  "value": "Enterprise",
+                  "count": 16
+                },
+                {
+                  "value": "ENT",
+                  "count": 11
+                },
+                {
+                  "value": "enterprise ",
+                  "count": 10
+                },
+                {
+                  "value": "Partner",
+                  "count": 3
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "Country/Region",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 7,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "United States",
+                  "count": 236
+                },
+                {
+                  "value": "United Kingdom",
+                  "count": 120
+                },
+                {
+                  "value": "Germany",
+                  "count": 83
+                },
+                {
+                  "value": "France",
+                  "count": 30
+                },
+                {
+                  "value": "Netherlands",
+                  "count": 29
+                },
+                {
+                  "value": "Canada",
+                  "count": 20
+                },
+                {
+                  "value": "Austria",
+                  "count": 6
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "Create Date",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 524,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          },
+          {
+            "name": "Company owner",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 8,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "Lifecycle Stage",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 5,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "customer",
+                  "count": 163
+                },
+                {
+                  "value": "Customer",
+                  "count": 158
+                },
+                {
+                  "value": "Opportunity",
+                  "count": 140
+                },
+                {
+                  "value": "Lead",
+                  "count": 60
+                },
+                {
+                  "value": "Partner",
+                  "count": 3
+                }
+              ],
+              "elided": 0
+            }
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.hubspot_deals",
+        "object_type": "table",
+        "row_count": 437,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "Record ID"
+          ],
+          [
+            "Deal Name"
+          ]
+        ],
+        "grain": [
+          "Record ID"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "Record ID"
+            ],
+            "status": "reported",
+            "reason": "Record ID is unique and non-null on all 437 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "Deal Name"
+            ],
+            "status": "reported",
+            "reason": "Deal Name is unique and non-null on all 437 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.4319,
+        "data_quality": [
+          "Record ID is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Associated Company IDs is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Amount is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)",
+          "Contract start date is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format",
+          "Contract end date is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format"
+        ],
+        "findings": [
+          {
+            "column": "Record ID",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "Record ID participates in the detected grain but the warehouse still allows it to be NULL"
+          },
+          {
+            "column": "Is design partner",
+            "code": "mostly_null_column",
+            "severity": "low",
+            "detail": "Is design partner is 96.6% NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:46.559236+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "Record ID",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 437,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          },
+          {
+            "name": "Deal Name",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 437,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          },
+          {
+            "name": "Associated Company IDs",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 358,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Amount",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.08237986270022879,
+            "distinct_count": 147,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Close Date",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 346,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Deal Stage",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "Closed won",
+                  "count": 354
+                },
+                {
+                  "value": "Closed lost",
+                  "count": 83
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "Pipeline",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "default",
+                  "count": 303
+                },
+                {
+                  "value": "enterprise",
+                  "count": 79
+                },
+                {
+                  "value": "partner",
+                  "count": 55
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "Is design partner",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.965675057208238,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Pilot",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.8649885583524027,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "true",
+                  "count": 58
+                },
+                {
+                  "value": "pilot",
+                  "count": 1
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "Reseller",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.9038901601830663,
+            "distinct_count": 6,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Contract start date",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.8192219679633868,
+            "distinct_count": 23,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Contract end date",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.8192219679633868,
+            "distinct_count": 26,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Deal owner",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 8,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null,
+            "pii_policy": "withheld"
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.hubspot_owners",
+        "object_type": "table",
+        "row_count": 8,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "Owner ID"
+          ],
+          [
+            "Last Name"
+          ],
+          [
+            "Email"
+          ]
+        ],
+        "grain": [
+          "Owner ID"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "Owner ID"
+            ],
+            "status": "reported",
+            "reason": "Owner ID is unique and non-null on all 8 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "Last Name"
+            ],
+            "status": "reported",
+            "reason": "Last Name is unique and non-null on all 8 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "Email"
+            ],
+            "status": "reported",
+            "reason": "Email is unique and non-null on all 8 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.3157,
+        "data_quality": [
+          "Owner ID is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer"
+        ],
+        "findings": [
+          {
+            "column": "Owner ID",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "Owner ID participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:46.588267+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii_overridden",
+          "value_domain",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "Owner ID",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 8,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "pii": null
+          },
+          {
+            "name": "First Name",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 5,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "pii": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "Last Name",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 8,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "pii": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "Email",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 8,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "pii": {
+              "category": "email",
+              "confidence": 0.95
+            }
+          }
+        ],
+        "elided_column_count": 0
+      }
+    ],
+    "profiled_count": 0,
+    "cache_hit_count": 3,
+    "cache_path": ".dex/cache.json",
+    "updated_at": "2026-11-30T23:21:48.344113+00:00",
+    "notes": [
+      "merged 0 profiled object(s) into the existing cache (0 refreshed, 0 added); other datasets and relationships preserved",
+      "reused 3 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

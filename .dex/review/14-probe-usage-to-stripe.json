@@ -1,0 +1,271 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "results": [
+      {
+        "index": 0,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "customers_with_workspace",
+          "comma_lists",
+          "upper_dash_form",
+          "max_workspaces_per_customer"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            362,
+            35,
+            86,
+            2
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_customers"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 1,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "workspaces",
+          "matched_workspaces",
+          "unmatched_workspaces",
+          "unmatched_row_rate",
+          "unmatched_billable_credit_share"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "DOUBLE",
+          "DOUBLE"
+        ],
+        "cells": [
+          [
+            455,
+            397,
+            58,
+            0.1298,
+            0.0997
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_customers",
+          "analytics.raw.usage_daily"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 2,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "workspaces_on_several_customers",
+          "silent_workspaces",
+          "mapped_workspaces"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            0,
+            0,
+            397
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_customers",
+          "analytics.raw.usage_daily"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 3,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "rows",
+          "late_rows",
+          "late_row_rate",
+          "early_rows",
+          "max_days_late"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "DOUBLE",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            121170,
+            1109,
+            0.0092,
+            0,
+            5
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.usage_daily"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 4,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "rows",
+          "distinct_keys",
+          "duplicate_rows"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            121170,
+            121170,
+            0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.usage_daily"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 5,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "credit_type",
+          "rows",
+          "credits",
+          "credit_share"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT",
+          "HUGEINT",
+          "DOUBLE"
+        ],
+        "cells": [
+          [
+            "billable",
+            117980,
+            564721559,
+            0.9639
+          ],
+          [
+            "promo",
+            3190,
+            21128815,
+            0.0361
+          ]
+        ],
+        "row_count": 2,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.usage_daily"
+        ],
+        "query_notes": {
+          "grouping": [
+            {
+              "table": "analytics.raw.usage_daily",
+              "columns": [
+                "credit_type"
+              ],
+              "grain": [
+                "ingested_at",
+                "workspace_id"
+              ],
+              "match": "misses_grain"
+            }
+          ]
+        },
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      }
+    ],
+    "statement_count": 6,
+    "ok_count": 6,
+    "failed_count": 0,
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

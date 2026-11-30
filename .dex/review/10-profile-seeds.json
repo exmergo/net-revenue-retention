@@ -1,0 +1,381 @@
+{
+  "status": "ok",
+  "data": {
+    "datasets": [
+      {
+        "identifier": "analytics.seeds.account_overrides",
+        "object_type": "table",
+        "row_count": 63,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "source_key"
+          ]
+        ],
+        "grain": [
+          "source_key"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "source_key"
+            ],
+            "status": "reported",
+            "reason": "source_key is unique and non-null on all 63 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.3744,
+        "data_quality": [
+          "source_key is a candidate key but mixes value shapes: 22% numeric, 78% other; casting to a number or comparing numerically will silently drop the non-numeric group(s)",
+          "hubspot_company_id is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "reviewed_at is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format"
+        ],
+        "findings": [
+          {
+            "column": "source_key",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "source_key participates in the detected grain but the warehouse still allows it to be NULL"
+          },
+          {
+            "column": "source_key",
+            "code": "mixed_identifier_shapes",
+            "severity": "low",
+            "detail": "source_key is a candidate key but mixes value shapes: 22% numeric, 78% other; casting to a number or comparing numerically will silently drop the non-numeric group(s)"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.765270+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "source",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "stripe_customer",
+                  "count": 30
+                },
+                {
+                  "value": "reseller_customer",
+                  "count": 19
+                },
+                {
+                  "value": "hubspot_company",
+                  "count": 14
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "source_key",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 63,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          },
+          {
+            "name": "hubspot_company_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 56,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "reason",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "personal email, no CRM id; confirmed by account owner",
+                  "count": 30
+                },
+                {
+                  "value": "typo in reseller statement; matched by partner manager",
+                  "count": 19
+                },
+                {
+                  "value": "duplicate HubSpot record; merge pending in CRM",
+                  "count": 14
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "reviewed_by",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "reviewed_at",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 21,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.seeds.plan_catalog",
+        "object_type": "table",
+        "row_count": 41,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "price_id"
+          ]
+        ],
+        "grain": [
+          "price_id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "price_id"
+            ],
+            "status": "reported",
+            "reason": "price_id is unique and non-null on all 41 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.3618,
+        "data_quality": [
+          "unit_amount is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "included_credits_per_month is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "overage_per_1k_credits is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer"
+        ],
+        "findings": [
+          {
+            "column": "price_id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "price_id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-11-30T23:21:47.859574+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "price_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 41,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          },
+          {
+            "name": "tier",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "landsraad",
+                  "count": 15
+                },
+                {
+                  "value": "sietch",
+                  "count": 15
+                },
+                {
+                  "value": "imperium",
+                  "count": 11
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "component",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "platform",
+                  "count": 16
+                },
+                {
+                  "value": "seat",
+                  "count": 16
+                },
+                {
+                  "value": "overage",
+                  "count": 9
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "billing_interval",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.2195121951219512,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "month",
+                  "count": 18
+                },
+                {
+                  "value": "year",
+                  "count": 14
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "eur",
+                  "count": 15
+                },
+                {
+                  "value": "gbp",
+                  "count": 13
+                },
+                {
+                  "value": "usd",
+                  "count": 13
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "unit_amount",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 40,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "included_credits_per_month",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.6097560975609756,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "overage_per_1k_credits",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.7804878048780488,
+            "distinct_count": 9,
+            "distinct_count_exact": true,
+            "is_unique": false,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      }
+    ],
+    "profiled_count": 0,
+    "cache_hit_count": 2,
+    "cache_path": ".dex/cache.json",
+    "updated_at": "2026-11-30T23:21:49.065289+00:00",
+    "notes": [
+      "merged 0 profiled object(s) into the existing cache (0 refreshed, 0 added); other datasets and relationships preserved",
+      "reused 2 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

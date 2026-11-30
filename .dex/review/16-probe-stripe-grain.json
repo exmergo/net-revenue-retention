@@ -1,0 +1,497 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "results": [
+      {
+        "index": 0,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "subscription_customer",
+          "item_subscription",
+          "item_price",
+          "invoice_customer",
+          "line_invoice",
+          "line_subscription",
+          "credit_note_invoice"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_credit_notes",
+          "analytics.raw.stripe_customers",
+          "analytics.raw.stripe_invoice_lines",
+          "analytics.raw.stripe_invoices",
+          "analytics.raw.stripe_prices",
+          "analytics.raw.stripe_subscription_items",
+          "analytics.raw.stripe_subscriptions"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 1,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "kind",
+          "status",
+          "lines",
+          "invoices",
+          "prorations"
+        ],
+        "types": [
+          "VARCHAR",
+          "VARCHAR",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "manual",
+            "open",
+            2,
+            2,
+            0
+          ],
+          [
+            "manual",
+            "paid",
+            77,
+            77,
+            0
+          ],
+          [
+            "manual",
+            "void",
+            12,
+            12,
+            0
+          ],
+          [
+            "metered_overage",
+            "paid",
+            2686,
+            2686,
+            0
+          ],
+          [
+            "subscription",
+            "open",
+            6,
+            2,
+            2
+          ],
+          [
+            "subscription",
+            "paid",
+            9376,
+            4194,
+            988
+          ],
+          [
+            "subscription",
+            "uncollectible",
+            34,
+            16,
+            2
+          ]
+        ],
+        "row_count": 7,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_invoice_lines",
+          "analytics.raw.stripe_invoices"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 2,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "lines",
+          "distinct_ids",
+          "orphan_lines",
+          "max_lines_per_invoice",
+          "avg_lines_per_invoice"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "DOUBLE"
+        ],
+        "cells": [
+          [
+            12193,
+            12193,
+            0,
+            8,
+            2.1
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_invoice_lines"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 3,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "manual_lines",
+          "void_lines",
+          "void_then_reissued",
+          "customers"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            91,
+            12,
+            12,
+            39
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_invoice_lines",
+          "analytics.raw.stripe_invoices"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 4,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "items",
+          "subscriptions",
+          "max_items_per_subscription",
+          "ended_items",
+          "overlapping_same_price"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            1301,
+            378,
+            11,
+            903,
+            0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_subscription_items"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 5,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "subscriptions",
+          "with_trial",
+          "with_discount",
+          "full_discount",
+          "canceled",
+          "payment_failed"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            378,
+            202,
+            73,
+            19,
+            179,
+            16
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_subscriptions"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 6,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "dunning_gaps",
+          "avg_gap_days",
+          "max_gap_days"
+        ],
+        "types": [
+          "BIGINT",
+          "DOUBLE",
+          "DOUBLE"
+        ],
+        "cells": [
+          [
+            16,
+            16.4,
+            25.25
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_subscriptions"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 7,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "interval",
+          "currency",
+          "prices"
+        ],
+        "types": [
+          "VARCHAR",
+          "VARCHAR",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "month",
+            "eur",
+            6
+          ],
+          [
+            "month",
+            "gbp",
+            6
+          ],
+          [
+            "month",
+            "usd",
+            6
+          ],
+          [
+            "one_time",
+            "eur",
+            3
+          ],
+          [
+            "one_time",
+            "gbp",
+            3
+          ],
+          [
+            "one_time",
+            "usd",
+            3
+          ],
+          [
+            "year",
+            "eur",
+            6
+          ],
+          [
+            "year",
+            "gbp",
+            4
+          ],
+          [
+            "year",
+            "usd",
+            4
+          ]
+        ],
+        "row_count": 9,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_prices"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 8,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "kind",
+          "reason",
+          "currency",
+          "credit_notes",
+          "share_of_paid"
+        ],
+        "types": [
+          "VARCHAR",
+          "VARCHAR",
+          "VARCHAR",
+          "BIGINT",
+          "DOUBLE"
+        ],
+        "cells": [
+          [
+            "metered_overage",
+            "product_unsatisfactory",
+            "eur",
+            21,
+            0.00069
+          ],
+          [
+            "metered_overage",
+            "product_unsatisfactory",
+            "gbp",
+            30,
+            0.00134
+          ],
+          [
+            "metered_overage",
+            "product_unsatisfactory",
+            "usd",
+            59,
+            0.00065
+          ],
+          [
+            "subscription",
+            "order_change",
+            "gbp",
+            1,
+            0.00102
+          ],
+          [
+            "subscription",
+            "order_change",
+            "usd",
+            1,
+            0.00014
+          ]
+        ],
+        "row_count": 5,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_credit_notes",
+          "analytics.raw.stripe_invoice_lines",
+          "analytics.raw.stripe_invoices"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      }
+    ],
+    "statement_count": 9,
+    "ok_count": 9,
+    "failed_count": 0,
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

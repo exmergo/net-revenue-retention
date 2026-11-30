@@ -3,6 +3,9 @@
 Nothing is cleaned here. CSVs load as text (``all_varchar``) so staging owns every parse; the
 Stripe JSONL dump keeps its native types and nested ``metadata``. Multi-file sources (reseller
 statements, usage metering) are unioned with the file they came from in ``_source_file``.
+
+The reviewed seeds (``seeds/*.csv``) load the same way into schema ``seeds``, so exploration can
+measure the account spine after overrides. ``dbt seed`` writes its own copies elsewhere.
 """
 
 from __future__ import annotations
@@ -38,6 +41,8 @@ CSV_TABLES = {
     "fx_rates": ("fx/rates.csv", ",", False),
 }
 
+SEEDS = ("account_overrides", "plan_catalog")
+
 
 def warehouse_path(root: Path, warehouse: str | None = None) -> Path:
     path = Path(warehouse or os.environ.get("CHOAM_NRR_WAREHOUSE", DEFAULT_WAREHOUSE))
@@ -49,6 +54,7 @@ def _lit(path: Path) -> str:
 
 
 def load(root: Path, warehouse: str | None = None) -> dict[str, int]:
+    """Load raw/ into schema ``raw`` and the seeds into ``seeds``; return raw row counts."""
     root = Path(root).resolve()
     raw = root / "raw"
     if not (raw / "stripe" / "customers.jsonl").exists():
@@ -77,6 +83,12 @@ def load(root: Path, warehouse: str | None = None) -> dict[str, int]:
             con.execute(
                 f"CREATE OR REPLACE TABLE raw.{table} AS "
                 f"SELECT {select} FROM read_csv({_lit(src)}, {options})"
+            )
+        con.execute("CREATE SCHEMA IF NOT EXISTS seeds")
+        for name in SEEDS:
+            con.execute(
+                f"CREATE OR REPLACE TABLE seeds.{name} AS SELECT * FROM "
+                f"read_csv({_lit(root / 'seeds' / f'{name}.csv')}, header = true, all_varchar = true)"
             )
         for (table,) in con.execute(
             "SELECT table_name FROM information_schema.tables WHERE table_schema = 'raw' "

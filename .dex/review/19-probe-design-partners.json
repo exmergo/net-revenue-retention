@@ -1,0 +1,208 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "results": [
+      {
+        "index": 0,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "rows",
+          "agreements",
+          "blank_rows",
+          "note_rows"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            23,
+            18,
+            3,
+            2
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.design_partner_agreements"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 1,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "date_shape",
+          "agreements",
+          "first_part_over_12",
+          "second_part_over_12"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "99.99.9999",
+            4,
+            3,
+            0
+          ],
+          [
+            "99/99/99",
+            2,
+            0,
+            0
+          ],
+          [
+            "99/99/9999",
+            3,
+            1,
+            0
+          ],
+          [
+            "9999-99-99",
+            4,
+            0,
+            0
+          ],
+          [
+            "Aa 99 9999",
+            5,
+            0,
+            0
+          ]
+        ],
+        "row_count": 5,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.design_partner_agreements"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 2,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "free_period_shape",
+          "agreements"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "N days",
+            4
+          ],
+          [
+            "N mo",
+            5
+          ],
+          [
+            "N months",
+            6
+          ],
+          [
+            "three months",
+            3
+          ]
+        ],
+        "row_count": 4,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.design_partner_agreements"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 3,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "agreements",
+          "matched_one_parent",
+          "ambiguous",
+          "unmatched"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            18,
+            18,
+            0,
+            0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.design_partner_agreements",
+          "analytics.raw.hubspot_companies",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      }
+    ],
+    "statement_count": 4,
+    "ok_count": 4,
+    "failed_count": 0,
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

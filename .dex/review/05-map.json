@@ -1,0 +1,1472 @@
+{
+  "status": "ok",
+  "data": {
+    "cache_path": ".dex/cache.json",
+    "object_count": 19,
+    "profiled_count": 19,
+    "cache_hit_count": 0,
+    "skipped_count": 0,
+    "skipped": {
+      "count": 0,
+      "by_namespace": [],
+      "objects": [],
+      "elided": 0,
+      "elided_namespaces": 0
+    },
+    "excluded": {
+      "count": 0,
+      "reason": null,
+      "by_namespace": [],
+      "objects": [],
+      "elided": 0,
+      "elided_namespaces": 0
+    },
+    "carried_forward_count": 0,
+    "out_of_scope_carried_count": 0,
+    "dropped_count": 0,
+    "carried_relationship_count": 0,
+    "relationship_count": 0,
+    "pii_column_count": 5,
+    "data_quality_note_count": 46,
+    "top_objects": [
+      {
+        "identifier": "analytics.raw.usage_daily",
+        "rank_score": 0.6
+      },
+      {
+        "identifier": "analytics.raw.stripe_invoice_lines",
+        "rank_score": 0.5313
+      },
+      {
+        "identifier": "analytics.raw.stripe_invoices",
+        "rank_score": 0.5147
+      },
+      {
+        "identifier": "analytics.raw.stripe_subscription_items",
+        "rank_score": 0.4644
+      },
+      {
+        "identifier": "analytics.raw.fx_rates",
+        "rank_score": 0.4631
+      }
+    ],
+    "objects": [
+      {
+        "identifier": "analytics.raw.usage_daily",
+        "object_type": "table",
+        "row_count": 121170,
+        "rank_score": 0.6,
+        "profiled_at": "2026-11-30T23:21:47.705508+00:00",
+        "grain": [
+          "ingested_at",
+          "workspace_id"
+        ],
+        "candidate_key": [
+          "ingested_at",
+          "workspace_id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "event_date",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "workspace_id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "credits",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "credit_type",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "ingested_at",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "_source_file",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "event_date is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format",
+          "credits is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_invoice_lines",
+        "object_type": "table",
+        "row_count": 12193,
+        "rank_score": 0.5313,
+        "profiled_at": "2026-11-30T23:21:47.132356+00:00",
+        "grain": [
+          "id"
+        ],
+        "candidate_key": [
+          "id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "amount",
+            "data_type": "HUGEINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "description",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "discount_amounts",
+            "data_type": "STRUCT(amount BIGINT, discount VARCHAR)[]",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "invoice",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "period",
+            "data_type": "STRUCT(\"end\" BIGINT, \"start\" BIGINT)",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "price",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "proration",
+            "data_type": "BOOLEAN",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "quantity",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "subscription",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 2,
+        "pii_column_count": 0,
+        "data_quality": [],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_invoices",
+        "object_type": "table",
+        "row_count": 6989,
+        "rank_score": 0.5147,
+        "profiled_at": "2026-11-30T23:21:47.258286+00:00",
+        "grain": [
+          "id"
+        ],
+        "candidate_key": [
+          "id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "amount_due",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "amount_paid",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "billing_reason",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "collection_method",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "customer",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "metadata",
+            "data_type": "MAP(VARCHAR, VARCHAR)",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "number",
+            "data_type": "VARCHAR",
+            "role": "key",
+            "pii": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "period_end",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 5,
+        "pii_column_count": 0,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "period_end is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "period_start is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_subscription_items",
+        "object_type": "table",
+        "row_count": 1301,
+        "rank_score": 0.4644,
+        "profiled_at": "2026-11-30T23:21:47.395293+00:00",
+        "grain": [
+          "id"
+        ],
+        "candidate_key": [
+          "id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "ended_at",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "price",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "quantity",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "subscription",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "ended_at is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.fx_rates",
+        "object_type": "table",
+        "row_count": 1244,
+        "rank_score": 0.4631,
+        "profiled_at": "2026-11-30T23:21:46.309574+00:00",
+        "grain": [
+          "date",
+          "currency_pair"
+        ],
+        "candidate_key": [
+          "date",
+          "currency_pair"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "date",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "currency_pair",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "rate",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "date is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format",
+          "rate is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.reseller_fremen",
+        "object_type": "table",
+        "row_count": 937,
+        "rank_score": 0.4546,
+        "profiled_at": "2026-11-30T23:21:46.661565+00:00",
+        "grain": null,
+        "candidate_key": null,
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "Abrechnungsmonat",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Endkunde",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Produkt",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Menge",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Betrag brutto (EUR)",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Provision %",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "_source_file",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "Menge is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Provision % is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "no candidate key detected; grain unknown"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.reseller_guild",
+        "object_type": "table",
+        "row_count": 652,
+        "rank_score": 0.4438,
+        "profiled_at": "2026-11-30T23:21:46.745816+00:00",
+        "grain": null,
+        "candidate_key": null,
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "Statement Period",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Customer",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Product",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Units",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Gross (GBP)",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Margin (GBP)",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "_source_file",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "Units is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Gross (GBP) is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)",
+          "Margin (GBP) is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)",
+          "no candidate key detected; grain unknown"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.reseller_spacing",
+        "object_type": "table",
+        "row_count": 548,
+        "rank_score": 0.4386,
+        "profiled_at": "2026-11-30T23:21:46.820841+00:00",
+        "grain": null,
+        "candidate_key": null,
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "period",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "end_customer",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "sku",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "qty",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "net_usd",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "statement_version",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "_source_file",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "qty is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "net_usd is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)",
+          "statement_version is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "no candidate key detected; grain unknown"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.hubspot_companies",
+        "object_type": "table",
+        "row_count": 524,
+        "rank_score": 0.4373,
+        "profiled_at": "2026-11-30T23:21:46.413782+00:00",
+        "grain": [
+          "Record ID"
+        ],
+        "candidate_key": [
+          "Record ID"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "Record ID",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "Company name",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Company Domain Name",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Parent Company ID",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Segment",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Country/Region",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Create Date",
+            "data_type": "VARCHAR",
+            "role": "key",
+            "pii": null
+          },
+          {
+            "name": "Company owner",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "Lifecycle Stage",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "Record ID is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Parent Company ID is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.hubspot_deals",
+        "object_type": "table",
+        "row_count": 437,
+        "rank_score": 0.4319,
+        "profiled_at": "2026-11-30T23:21:46.559236+00:00",
+        "grain": [
+          "Record ID"
+        ],
+        "candidate_key": [
+          "Record ID"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "Record ID",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "Deal Name",
+            "data_type": "VARCHAR",
+            "role": "key",
+            "pii": null
+          },
+          {
+            "name": "Associated Company IDs",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Amount",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Close Date",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Deal Stage",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Pipeline",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Is design partner",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Pilot",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Reseller",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Contract start date",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Contract end date",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 1,
+        "pii_column_count": 0,
+        "data_quality": [
+          "Record ID is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Associated Company IDs is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Amount is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)",
+          "Contract start date is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format",
+          "Contract end date is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_subscriptions",
+        "object_type": "table",
+        "row_count": 378,
+        "rank_score": 0.4275,
+        "profiled_at": "2026-11-30T23:21:47.475637+00:00",
+        "grain": [
+          "id"
+        ],
+        "candidate_key": [
+          "id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "billing_cycle_anchor",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "canceled_at",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "cancellation_details",
+            "data_type": "STRUCT(\"comment\" VARCHAR, reason VARCHAR)",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "collection_method",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "customer",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "discount",
+            "data_type": "STRUCT(coupon STRUCT(duration VARCHAR, duration_in_months BIGINT, id VARCHAR, percent_off BIGINT), \"end\" BIGINT, \"start\" BIGINT)",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "ended_at",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "start_date",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 3,
+        "pii_column_count": 0,
+        "data_quality": [
+          "billing_cycle_anchor is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "canceled_at is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "ended_at is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range",
+          "start_date is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "elided_data_quality_count": 2
+      },
+      {
+        "identifier": "analytics.raw.stripe_customers",
+        "object_type": "table",
+        "row_count": 374,
+        "rank_score": 0.4272,
+        "profiled_at": "2026-11-30T23:21:47.005115+00:00",
+        "grain": [
+          "id"
+        ],
+        "candidate_key": [
+          "id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "delinquent",
+            "data_type": "BOOLEAN",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "description",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "email",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": {
+              "category": "email",
+              "confidence": 0.9
+            }
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "livemode",
+            "data_type": "BOOLEAN",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "metadata",
+            "data_type": "STRUCT(crm_id VARCHAR, signup_source VARCHAR, workspace_id VARCHAR, hubspot_id VARCHAR, hs_company VARCHAR)",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "name",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": {
+              "category": "name",
+              "confidence": 0.3,
+              "refinement": "organization"
+            }
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 2,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_credit_notes",
+        "object_type": "table",
+        "row_count": 112,
+        "rank_score": 0.3914,
+        "profiled_at": "2026-11-30T23:21:46.945594+00:00",
+        "grain": [
+          "id"
+        ],
+        "candidate_key": [
+          "id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "amount",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "customer",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "invoice",
+            "data_type": "VARCHAR",
+            "role": "key",
+            "pii": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "reason",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "status",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.seeds.account_overrides",
+        "object_type": "table",
+        "row_count": 63,
+        "rank_score": 0.3744,
+        "profiled_at": "2026-11-30T23:21:47.765270+00:00",
+        "grain": [
+          "source_key"
+        ],
+        "candidate_key": [
+          "source_key"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "source",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "source_key",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "hubspot_company_id",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "reason",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "reviewed_by",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "reviewed_at",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "source_key is a candidate key but mixes value shapes: 22% numeric, 78% other; casting to a number or comparing numerically will silently drop the non-numeric group(s)",
+          "hubspot_company_id is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "reviewed_at is declared VARCHAR but 100% of values match the %Y-%m-%d date format; consider casting with that format"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_prices",
+        "object_type": "table",
+        "row_count": 41,
+        "rank_score": 0.3618,
+        "profiled_at": "2026-11-30T23:21:47.349259+00:00",
+        "grain": [
+          "id"
+        ],
+        "candidate_key": [
+          "id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "active",
+            "data_type": "BOOLEAN",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "nickname",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "product",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "recurring",
+            "data_type": "STRUCT(\"interval\" VARCHAR, usage_type VARCHAR)",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "type",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "unit_amount",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.seeds.plan_catalog",
+        "object_type": "table",
+        "row_count": 41,
+        "rank_score": 0.3618,
+        "profiled_at": "2026-11-30T23:21:47.859574+00:00",
+        "grain": [
+          "price_id"
+        ],
+        "candidate_key": [
+          "price_id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "price_id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "tier",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "component",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "billing_interval",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "unit_amount",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "included_credits_per_month",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "overage_per_1k_credits",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 0,
+        "data_quality": [
+          "unit_amount is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "included_credits_per_month is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "overage_per_1k_credits is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.design_partner_agreements",
+        "object_type": "table",
+        "row_count": 23,
+        "rank_score": 0.345,
+        "profiled_at": "2026-11-30T23:21:46.278610+00:00",
+        "grain": null,
+        "candidate_key": null,
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "Company",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Start date",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Free period",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Converted?",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "Champion",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "Notes",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": {
+              "category": "free_text",
+              "confidence": 0.5
+            }
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 1,
+        "data_quality": [
+          "no candidate key detected; grain unknown"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.hubspot_owners",
+        "object_type": "table",
+        "row_count": 8,
+        "rank_score": 0.3157,
+        "profiled_at": "2026-11-30T23:21:46.588267+00:00",
+        "grain": [
+          "Owner ID"
+        ],
+        "candidate_key": [
+          "Owner ID"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "Owner ID",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "First Name",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "Last Name",
+            "data_type": "VARCHAR",
+            "role": "key",
+            "pii": null,
+            "pii_policy": "withheld"
+          },
+          {
+            "name": "Email",
+            "data_type": "VARCHAR",
+            "role": "key",
+            "pii": {
+              "category": "email",
+              "confidence": 0.95
+            }
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 1,
+        "data_quality": [
+          "Owner ID is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer"
+        ],
+        "elided_data_quality_count": 0
+      },
+      {
+        "identifier": "analytics.raw.stripe_coupons",
+        "object_type": "table",
+        "row_count": 4,
+        "rank_score": 0.2981,
+        "profiled_at": "2026-11-30T23:21:46.857905+00:00",
+        "grain": [
+          "id"
+        ],
+        "candidate_key": [
+          "id"
+        ],
+        "semantic_models": [],
+        "columns": [
+          {
+            "name": "created",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "duration",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "duration_in_months",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "id",
+            "data_type": "VARCHAR",
+            "role": "grain",
+            "pii": null
+          },
+          {
+            "name": "name",
+            "data_type": "VARCHAR",
+            "role": "key",
+            "pii": {
+              "category": "name",
+              "confidence": 0.3,
+              "refinement": "label_text"
+            }
+          },
+          {
+            "name": "object",
+            "data_type": "VARCHAR",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "percent_off",
+            "data_type": "BIGINT",
+            "role": null,
+            "pii": null
+          },
+          {
+            "name": "valid",
+            "data_type": "BOOLEAN",
+            "role": null,
+            "pii": null
+          }
+        ],
+        "elided_column_count": 0,
+        "pii_column_count": 1,
+        "data_quality": [
+          "created is declared BIGINT but 100% of values fall in the plausible unix-epoch-seconds range"
+        ],
+        "elided_data_quality_count": 0
+      }
+    ],
+    "edges": [],
+    "conflicts": [],
+    "elided_object_count": 0,
+    "elided_column_count": 11,
+    "elided_edge_count": 0,
+    "updated_at": "2026-11-30T23:21:46.218801+00:00",
+    "notes": [
+      "inference examined 4 id-shaped column(s) across 19 profiled object(s)",
+      "no declared relationships (dbt project present but unused)",
+      "no id-shaped column matched a parent table by name; joins may exist that name-based inference cannot see",
+      "a dbt project is present but unused; pass --use-project to fold its declared joins, grain, and metric definitions into exploration",
+      "value-overlap join inference not run; pass --infer-by-overlap to probe key-shaped columns whose names matched nothing for measured value containment",
+      "11 column(s) are not described. The default keeps grain, key, join and PII-flagged columns, at most 12 per object; --detail widens the selection to every column, and the per-object cap still binds",
+      "2 data-quality finding(s) are not listed: at most 5 are reported per object"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

@@ -1,0 +1,52 @@
+{
+  "status": "ok",
+  "data": {
+    "relationships": [],
+    "declared_count": 0,
+    "semantic_join_count": 0,
+    "inferred_count": 0,
+    "profiled_count": 0,
+    "cache_hit_count": 19,
+    "carried_relationship_count": 0,
+    "conflicts": [],
+    "excluded": {
+      "count": 0,
+      "reason": null,
+      "by_namespace": [],
+      "objects": [],
+      "elided": 0,
+      "elided_namespaces": 0
+    },
+    "cache_path": ".dex/cache.json",
+    "updated_at": "2026-11-30T23:21:49.303910+00:00",
+    "notes": [
+      "inference examined 4 id-shaped column(s) across 19 profiled object(s)",
+      "no declared relationships (dbt project present but unused)",
+      "no id-shaped column matched a parent table by name; joins may exist that name-based inference cannot see",
+      "a dbt project is present but unused; pass --use-project to fold its declared joins, grain, and metric definitions into exploration",
+      "reused 19 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling",
+      "overlap sweep proposed 0 join(s) from measured value containment alone (no column name matched); 50 probed candidate(s) did not show enough containment to propose",
+      "278 additional unmatched key-shaped column pair(s) exceeded the overlap-sweep cap and were not probed",
+      "merged 19 profiled object(s) into the existing cache (19 refreshed, 0 added); other datasets preserved"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

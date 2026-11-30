@@ -1,0 +1,216 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "results": [
+      {
+        "index": 0,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "currency",
+          "customers",
+          "subscriptions",
+          "paid_minor_units"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT",
+          "BIGINT",
+          "HUGEINT"
+        ],
+        "cells": [
+          [
+            "eur",
+            88,
+            89,
+            89934029
+          ],
+          [
+            "gbp",
+            77,
+            77,
+            55640186
+          ],
+          [
+            "usd",
+            209,
+            212,
+            268420982
+          ]
+        ],
+        "row_count": 3,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_customers",
+          "analytics.raw.stripe_invoices",
+          "analytics.raw.stripe_subscriptions"
+        ],
+        "query_notes": {
+          "grouping": [
+            {
+              "table": "analytics.raw.stripe_customers",
+              "columns": [
+                "currency"
+              ],
+              "grain": [
+                "id"
+              ],
+              "match": "misses_grain"
+            }
+          ]
+        },
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 1,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "subscriptions_off_currency",
+          "invoices_off_currency",
+          "orphan_invoices"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_customers",
+          "analytics.raw.stripe_invoices",
+          "analytics.raw.stripe_subscriptions"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 2,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "currency_pair",
+          "calendar_days",
+          "calendar_span_days",
+          "days_published",
+          "weekdays_missing",
+          "weekend_rates"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "EURUSD",
+            882,
+            882,
+            622,
+            8,
+            0
+          ],
+          [
+            "GBPUSD",
+            882,
+            882,
+            622,
+            8,
+            0
+          ]
+        ],
+        "row_count": 2,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.fx_rates",
+          "analytics.raw.usage_daily"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 3,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "month_ends",
+          "eur_fallback",
+          "gbp_fallback"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            29,
+            10,
+            10
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.fx_rates",
+          "analytics.raw.usage_daily"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      }
+    ],
+    "statement_count": 4,
+    "ok_count": 4,
+    "failed_count": 0,
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

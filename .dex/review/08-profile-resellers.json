@@ -1,0 +1,741 @@
+{
+  "status": "ok",
+  "data": {
+    "datasets": [
+      {
+        "identifier": "analytics.raw.reseller_fremen",
+        "object_type": "table",
+        "row_count": 937,
+        "byte_size": null,
+        "candidate_keys": [],
+        "grain": null,
+        "key_evidence": [],
+        "composite_keys": [],
+        "rank_score": 0.4546,
+        "data_quality": [
+          "Menge is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Provision % is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "no candidate key detected; grain unknown"
+        ],
+        "findings": [],
+        "profiled_at": "2026-11-30T23:21:46.661565+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "Abrechnungsmonat",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 27,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Endkunde",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 129,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Produkt",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 4,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "Arbeitsplätze",
+                  "count": 359
+                },
+                {
+                  "value": "Agenten-Credits",
+                  "count": 219
+                },
+                {
+                  "value": "Plattform Landsraad",
+                  "count": 215
+                },
+                {
+                  "value": "Plattform Sietch",
+                  "count": 144
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "Menge",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 227,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Betrag brutto (EUR)",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 230,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Provision %",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "20",
+                  "count": 937
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "_source_file",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 27,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.reseller_guild",
+        "object_type": "table",
+        "row_count": 652,
+        "byte_size": null,
+        "candidate_keys": [],
+        "grain": null,
+        "key_evidence": [],
+        "composite_keys": [],
+        "rank_score": 0.4438,
+        "data_quality": [
+          "Units is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "Gross (GBP) is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)",
+          "Margin (GBP) is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)",
+          "no candidate key detected; grain unknown"
+        ],
+        "findings": [],
+        "profiled_at": "2026-11-30T23:21:46.745816+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "Statement Period",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 25,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "Oct 2026",
+                  "count": 43
+                },
+                {
+                  "value": "Aug 2026",
+                  "count": 42
+                },
+                {
+                  "value": "Sep 2026",
+                  "count": 42
+                },
+                {
+                  "value": "Jul 2026",
+                  "count": 40
+                },
+                {
+                  "value": "Jun 2026",
+                  "count": 38
+                },
+                {
+                  "value": "Apr 2026",
+                  "count": 35
+                },
+                {
+                  "value": "Mar 2026",
+                  "count": 35
+                },
+                {
+                  "value": "May 2026",
+                  "count": 35
+                },
+                {
+                  "value": "Feb 2026",
+                  "count": 32
+                },
+                {
+                  "value": "Jan 2026",
+                  "count": 30
+                },
+                {
+                  "value": "Dec 2025",
+                  "count": 27
+                },
+                {
+                  "value": "Nov 2025",
+                  "count": 24
+                },
+                {
+                  "value": "Oct 2025",
+                  "count": 23
+                },
+                {
+                  "value": "Apr 2025",
+                  "count": 21
+                },
+                {
+                  "value": "Feb 2025",
+                  "count": 21
+                },
+                {
+                  "value": "Jan 2025",
+                  "count": 19
+                },
+                {
+                  "value": "Aug 2025",
+                  "count": 18
+                },
+                {
+                  "value": "Jun 2025",
+                  "count": 18
+                },
+                {
+                  "value": "Mar 2025",
+                  "count": 18
+                },
+                {
+                  "value": "Sep 2025",
+                  "count": 18
+                },
+                {
+                  "value": "Jul 2025",
+                  "count": 17
+                },
+                {
+                  "value": "May 2025",
+                  "count": 17
+                },
+                {
+                  "value": "Dec 2024",
+                  "count": 11
+                },
+                {
+                  "value": "Nov 2024",
+                  "count": 11
+                },
+                {
+                  "value": "Oct 2024",
+                  "count": 11
+                }
+              ],
+              "elided": 1
+            }
+          },
+          {
+            "name": "Customer",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 89,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Product",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 4,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "Seats",
+                  "count": 245
+                },
+                {
+                  "value": "Agent compute credits",
+                  "count": 162
+                },
+                {
+                  "value": "Platform fee - Sietch",
+                  "count": 131
+                },
+                {
+                  "value": "Platform fee - Landsraad",
+                  "count": 114
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "Units",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 169,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Gross (GBP)",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 173,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "Margin (GBP)",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 185,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "_source_file",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 26,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.raw.reseller_spacing",
+        "object_type": "table",
+        "row_count": 548,
+        "byte_size": null,
+        "candidate_keys": [],
+        "grain": null,
+        "key_evidence": [],
+        "composite_keys": [],
+        "rank_score": 0.4386,
+        "data_quality": [
+          "qty is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "net_usd is declared VARCHAR but 100% of values are numeric-only strings; only 0% of values fit an integer (the rest carry a decimal point)",
+          "statement_version is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "no candidate key detected; grain unknown"
+        ],
+        "findings": [],
+        "profiled_at": "2026-11-30T23:21:46.820841+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "period",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 24,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "2026-03",
+                  "count": 60
+                },
+                {
+                  "value": "2026-10",
+                  "count": 35
+                },
+                {
+                  "value": "2026-08",
+                  "count": 34
+                },
+                {
+                  "value": "2026-09",
+                  "count": 34
+                },
+                {
+                  "value": "2026-06",
+                  "count": 33
+                },
+                {
+                  "value": "2026-07",
+                  "count": 33
+                },
+                {
+                  "value": "2026-05",
+                  "count": 31
+                },
+                {
+                  "value": "2026-04",
+                  "count": 30
+                },
+                {
+                  "value": "2025-08",
+                  "count": 28
+                },
+                {
+                  "value": "2026-01",
+                  "count": 27
+                },
+                {
+                  "value": "2026-02",
+                  "count": 27
+                },
+                {
+                  "value": "2025-12",
+                  "count": 26
+                },
+                {
+                  "value": "2025-11",
+                  "count": 21
+                },
+                {
+                  "value": "2025-10",
+                  "count": 19
+                },
+                {
+                  "value": "2025-06",
+                  "count": 15
+                },
+                {
+                  "value": "2025-07",
+                  "count": 15
+                },
+                {
+                  "value": "2025-09",
+                  "count": 14
+                },
+                {
+                  "value": "2025-02",
+                  "count": 13
+                },
+                {
+                  "value": "2025-03",
+                  "count": 13
+                },
+                {
+                  "value": "2025-05",
+                  "count": 12
+                },
+                {
+                  "value": "2025-04",
+                  "count": 10
+                },
+                {
+                  "value": "2024-11",
+                  "count": 5
+                },
+                {
+                  "value": "2024-12",
+                  "count": 5
+                },
+                {
+                  "value": "2025-01",
+                  "count": 5
+                },
+                {
+                  "value": "2024-10",
+                  "count": 3
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "end_customer",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 73,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "sku",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 5,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "PLT-LANDSRAAD",
+                  "count": 137
+                },
+                {
+                  "value": "SEAT-LANDSRAAD",
+                  "count": 137
+                },
+                {
+                  "value": "CRD",
+                  "count": 132
+                },
+                {
+                  "value": "PLT-SIETCH",
+                  "count": 71
+                },
+                {
+                  "value": "SEAT-SIETCH",
+                  "count": 71
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "qty",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 141,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "net_usd",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 139,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "statement_version",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "1",
+                  "count": 504
+                },
+                {
+                  "value": "2",
+                  "count": 44
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "_source_file",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 25,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "raw/resellers/spacing/2026-05.csv",
+                  "count": 61
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-10.csv",
+                  "count": 35
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-08.csv",
+                  "count": 34
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-09.csv",
+                  "count": 34
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-10.csv",
+                  "count": 33
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-06.csv",
+                  "count": 33
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-07.csv",
+                  "count": 33
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-03.csv",
+                  "count": 30
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-04.csv",
+                  "count": 30
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-01.csv",
+                  "count": 27
+                },
+                {
+                  "value": "raw/resellers/spacing/2026-02.csv",
+                  "count": 27
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-12.csv",
+                  "count": 26
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-11.csv",
+                  "count": 21
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-06.csv",
+                  "count": 15
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-07.csv",
+                  "count": 15
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-08.csv",
+                  "count": 14
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-09.csv",
+                  "count": 14
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-02.csv",
+                  "count": 13
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-03.csv",
+                  "count": 13
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-05.csv",
+                  "count": 12
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-04.csv",
+                  "count": 10
+                },
+                {
+                  "value": "raw/resellers/spacing/2024-11.csv",
+                  "count": 5
+                },
+                {
+                  "value": "raw/resellers/spacing/2024-12.csv",
+                  "count": 5
+                },
+                {
+                  "value": "raw/resellers/spacing/2025-01.csv",
+                  "count": 5
+                },
+                {
+                  "value": "raw/resellers/spacing/2024-10.csv",
+                  "count": 3
+                }
+              ],
+              "elided": 0
+            }
+          }
+        ],
+        "elided_column_count": 0
+      }
+    ],
+    "profiled_count": 0,
+    "cache_hit_count": 3,
+    "cache_path": ".dex/cache.json",
+    "updated_at": "2026-11-30T23:21:48.586441+00:00",
+    "notes": [
+      "merged 0 profiled object(s) into the existing cache (0 refreshed, 0 added); other datasets and relationships preserved",
+      "reused 3 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

@@ -1,0 +1,297 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "results": [
+      {
+        "index": 0,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "customers",
+          "by_metadata",
+          "by_domain",
+          "by_override",
+          "unresolved",
+          "unresolved_rate"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "DOUBLE"
+        ],
+        "cells": [
+          [
+            368,
+            277,
+            61,
+            30,
+            0,
+            0.0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.raw.stripe_customers",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 1,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "with_metadata_key",
+          "orphan_metadata_key",
+          "orphan_rate",
+          "without_metadata_key"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "DOUBLE",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            277,
+            0,
+            0.0,
+            91
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.raw.stripe_customers",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 2,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "hubspot_id",
+          "hs_company",
+          "crm_id",
+          "not_plain_digits",
+          "no_key"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            171,
+            60,
+            46,
+            46,
+            97
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.stripe_customers"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 3,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "left_after_metadata",
+          "unique_domain_match",
+          "ambiguous_domain",
+          "no_domain_match"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            91,
+            61,
+            0,
+            30
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.raw.stripe_customers",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 4,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "customers",
+          "paying",
+          "never_paid",
+          "paying_parents"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            368,
+            246,
+            122,
+            221
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.raw.stripe_customers",
+          "analytics.raw.stripe_invoices",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 5,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "companies_with_multiple_customers",
+          "companies"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            12,
+            352
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.raw.stripe_customers",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 6,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "parents_with_multiple_customers",
+          "parents",
+          "customers"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "HUGEINT"
+        ],
+        "cells": [
+          [
+            26,
+            331,
+            368
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.raw.stripe_customers",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      }
+    ],
+    "statement_count": 7,
+    "ok_count": 7,
+    "failed_count": 0,
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

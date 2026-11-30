@@ -12,13 +12,17 @@ Stack: DuckDB, dbt, MetricFlow, and Dex. Free to run locally, with no SaaS and n
 ```bash
 bash scripts/bootstrap.sh
 uv run --frozen choam-nrr generate   # deterministic raw sources + tests/fixtures/truth.json
-uv run --frozen choam-nrr load       # raw/ -> warehouse/analytics.duckdb, schema raw
+uv run --frozen choam-nrr load       # raw/ -> warehouse/analytics.duckdb, schemas raw and seeds
+uv run --frozen choam-nrr scope      # replay the Dex exploration -> .dex/review/, docs/data-quality.md
 uv run --frozen pytest
 ```
 
 The raw sources under `raw/` are committed; `generate` reproduces them byte for byte. What they
 contain, and every policy the governed models must implement, is in
-[docs/requests/001-raw-sources.md](docs/requests/001-raw-sources.md).
+[docs/requests/001-raw-sources.md](docs/requests/001-raw-sources.md). What exploring them with Dex
+found, measured and with the policy that answers each problem, is in
+[docs/data-quality.md](docs/data-quality.md) and the Scope Report
+[docs/requests/000-scope-nrr.md](docs/requests/000-scope-nrr.md).
 
 ## License
 

@@ -1,0 +1,387 @@
+{
+  "phase": "2 (#3)",
+  "generated_by": "choam-nrr scope",
+  "envelopes": [
+    {
+      "file": "03-connect.json",
+      "status": "ok",
+      "command": "dex connect test"
+    },
+    {
+      "file": "04-inventory.json",
+      "status": "ok",
+      "command": "dex explore inventory --rank --all"
+    },
+    {
+      "file": "05-map.json",
+      "status": "ok",
+      "command": "dex explore map --detail"
+    },
+    {
+      "file": "06-profile-stripe.json",
+      "status": "ok",
+      "command": "dex explore profile analytics.raw.stripe_customers analytics.raw.stripe_prices analytics.raw.stripe_coupons analytics.raw.stripe_subscriptions analytics.raw.stripe_subscription_items analytics.raw.stripe_invoices analytics.raw.stripe_invoice_lines analytics.raw.stripe_credit_notes --columns all"
+    },
+    {
+      "file": "07-profile-hubspot.json",
+      "status": "ok",
+      "command": "dex explore profile analytics.raw.hubspot_companies analytics.raw.hubspot_deals analytics.raw.hubspot_owners --columns all"
+    },
+    {
+      "file": "08-profile-resellers.json",
+      "status": "ok",
+      "command": "dex explore profile analytics.raw.reseller_fremen analytics.raw.reseller_guild analytics.raw.reseller_spacing --columns all"
+    },
+    {
+      "file": "09-profile-usage-fx-partners.json",
+      "status": "ok",
+      "command": "dex explore profile analytics.raw.usage_daily analytics.raw.fx_rates analytics.raw.design_partner_agreements --columns all"
+    },
+    {
+      "file": "10-profile-seeds.json",
+      "status": "ok",
+      "command": "dex explore profile analytics.seeds.account_overrides analytics.seeds.plan_catalog --columns all"
+    },
+    {
+      "file": "11-relationships.json",
+      "status": "ok",
+      "command": "dex explore relationships --verify --infer-by-overlap"
+    },
+    {
+      "file": "12-probe-stripe-to-hubspot.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "Stripe customer → HubSpot company → parent account",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "spine_rule_coverage",
+          "question": "Which spine rule resolves each non-test Stripe customer (metadata key, email domain, reviewed override), and how many stay unresolved?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\ndom AS (SELECT domain, any_value(id) AS id FROM hs WHERE domain IS NOT NULL\n        GROUP BY domain HAVING count(*) = 1),\ndom_multi AS (SELECT domain FROM hs WHERE domain IS NOT NULL GROUP BY domain HAVING count(*) > 1),\novr AS (SELECT source_key, CAST(hubspot_company_id AS BIGINT) AS cid\n        FROM seeds.account_overrides WHERE source = 'stripe_customer'),\ncust AS (\n    SELECT c.id, (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%') AS is_test,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hubspot_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k1, try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hs_company') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k2,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'crm_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k3,\n           split_part(lower(trim(c.email)), '@', 2) AS edomain\n    FROM raw.stripe_customers c\n),\nresolved AS (\n    SELECT cust.*, coalesce(h1.id, h2.id, h3.id) AS by_meta, dom.id AS by_domain,\n           ovr.cid AS by_override,\n           (k1 IS NOT NULL OR k2 IS NOT NULL OR k3 IS NOT NULL) AS has_key,\n           dm.domain IS NOT NULL AS domain_ambiguous\n    FROM cust\n    LEFT JOIN dom_multi dm ON dm.domain = cust.edomain\n    LEFT JOIN hs h1 ON h1.id = cust.k1\n    LEFT JOIN hs h2 ON h2.id = cust.k2\n    LEFT JOIN hs h3 ON h3.id = cust.k3\n    LEFT JOIN dom ON dom.domain = cust.edomain\n    LEFT JOIN ovr ON ovr.source_key = cust.id\n),\nspine AS (\n    SELECT r.*, CASE WHEN by_meta IS NOT NULL THEN 'metadata'\n                     WHEN by_domain IS NOT NULL THEN 'domain'\n                     WHEN by_override IS NOT NULL THEN 'override' END AS rule,\n           canon.cid AS company, hs_top.parent\n    FROM resolved r\n    LEFT JOIN canon ON canon.id = coalesce(r.by_meta, r.by_domain, r.by_override)\n    LEFT JOIN hs_top ON hs_top.id = canon.cid\n    WHERE NOT r.is_test\n)\nSELECT count(*) AS customers,\n       count(*) FILTER (WHERE rule = 'metadata') AS by_metadata,\n       count(*) FILTER (WHERE rule = 'domain') AS by_domain,\n       count(*) FILTER (WHERE rule = 'override') AS by_override,\n       count(*) FILTER (WHERE rule IS NULL) AS unresolved,\n       round(count(*) FILTER (WHERE rule IS NULL) / count(*), 4) AS unresolved_rate\nFROM spine"
+        },
+        {
+          "index": 1,
+          "probe": "metadata_key_orphans",
+          "question": "How many non-test customers carry a HubSpot id in metadata, and how many of those ids are not a HubSpot Record ID (orphans)?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\ndom AS (SELECT domain, any_value(id) AS id FROM hs WHERE domain IS NOT NULL\n        GROUP BY domain HAVING count(*) = 1),\ndom_multi AS (SELECT domain FROM hs WHERE domain IS NOT NULL GROUP BY domain HAVING count(*) > 1),\novr AS (SELECT source_key, CAST(hubspot_company_id AS BIGINT) AS cid\n        FROM seeds.account_overrides WHERE source = 'stripe_customer'),\ncust AS (\n    SELECT c.id, (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%') AS is_test,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hubspot_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k1, try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hs_company') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k2,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'crm_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k3,\n           split_part(lower(trim(c.email)), '@', 2) AS edomain\n    FROM raw.stripe_customers c\n),\nresolved AS (\n    SELECT cust.*, coalesce(h1.id, h2.id, h3.id) AS by_meta, dom.id AS by_domain,\n           ovr.cid AS by_override,\n           (k1 IS NOT NULL OR k2 IS NOT NULL OR k3 IS NOT NULL) AS has_key,\n           dm.domain IS NOT NULL AS domain_ambiguous\n    FROM cust\n    LEFT JOIN dom_multi dm ON dm.domain = cust.edomain\n    LEFT JOIN hs h1 ON h1.id = cust.k1\n    LEFT JOIN hs h2 ON h2.id = cust.k2\n    LEFT JOIN hs h3 ON h3.id = cust.k3\n    LEFT JOIN dom ON dom.domain = cust.edomain\n    LEFT JOIN ovr ON ovr.source_key = cust.id\n),\nspine AS (\n    SELECT r.*, CASE WHEN by_meta IS NOT NULL THEN 'metadata'\n                     WHEN by_domain IS NOT NULL THEN 'domain'\n                     WHEN by_override IS NOT NULL THEN 'override' END AS rule,\n           canon.cid AS company, hs_top.parent\n    FROM resolved r\n    LEFT JOIN canon ON canon.id = coalesce(r.by_meta, r.by_domain, r.by_override)\n    LEFT JOIN hs_top ON hs_top.id = canon.cid\n    WHERE NOT r.is_test\n)\nSELECT count(*) FILTER (WHERE has_key) AS with_metadata_key,\n       count(*) FILTER (WHERE has_key AND by_meta IS NULL) AS orphan_metadata_key,\n       round(count(*) FILTER (WHERE has_key AND by_meta IS NULL)\n             / count(*) FILTER (WHERE has_key), 4) AS orphan_rate,\n       count(*) FILTER (WHERE NOT has_key) AS without_metadata_key\nFROM spine"
+        },
+        {
+          "index": 2,
+          "probe": "metadata_key_spelling",
+          "question": "Which metadata key carries the HubSpot id, and how often is it prefixed or otherwise not plain digits?",
+          "sql": "SELECT count(struct_extract(c.metadata, 'hubspot_id')) AS hubspot_id,\n       count(struct_extract(c.metadata, 'hs_company')) AS hs_company,\n       count(struct_extract(c.metadata, 'crm_id')) AS crm_id,\n       count(*) FILTER (WHERE regexp_matches(coalesce(CAST(struct_extract(c.metadata, 'hubspot_id') AS VARCHAR),\n           CAST(struct_extract(c.metadata, 'hs_company') AS VARCHAR), CAST(struct_extract(c.metadata, 'crm_id') AS VARCHAR)), '\\D'))\n           AS not_plain_digits,\n       count(*) FILTER (WHERE struct_extract(c.metadata, 'hubspot_id') IS NULL AND struct_extract(c.metadata, 'hs_company') IS NULL\n           AND struct_extract(c.metadata, 'crm_id') IS NULL) AS no_key\nFROM raw.stripe_customers c"
+        },
+        {
+          "index": 3,
+          "probe": "email_domain_match",
+          "question": "Among non-test customers the metadata keys leave unresolved, how many email domains match exactly one HubSpot domain, several, or none?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\ndom AS (SELECT domain, any_value(id) AS id FROM hs WHERE domain IS NOT NULL\n        GROUP BY domain HAVING count(*) = 1),\ndom_multi AS (SELECT domain FROM hs WHERE domain IS NOT NULL GROUP BY domain HAVING count(*) > 1),\novr AS (SELECT source_key, CAST(hubspot_company_id AS BIGINT) AS cid\n        FROM seeds.account_overrides WHERE source = 'stripe_customer'),\ncust AS (\n    SELECT c.id, (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%') AS is_test,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hubspot_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k1, try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hs_company') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k2,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'crm_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k3,\n           split_part(lower(trim(c.email)), '@', 2) AS edomain\n    FROM raw.stripe_customers c\n),\nresolved AS (\n    SELECT cust.*, coalesce(h1.id, h2.id, h3.id) AS by_meta, dom.id AS by_domain,\n           ovr.cid AS by_override,\n           (k1 IS NOT NULL OR k2 IS NOT NULL OR k3 IS NOT NULL) AS has_key,\n           dm.domain IS NOT NULL AS domain_ambiguous\n    FROM cust\n    LEFT JOIN dom_multi dm ON dm.domain = cust.edomain\n    LEFT JOIN hs h1 ON h1.id = cust.k1\n    LEFT JOIN hs h2 ON h2.id = cust.k2\n    LEFT JOIN hs h3 ON h3.id = cust.k3\n    LEFT JOIN dom ON dom.domain = cust.edomain\n    LEFT JOIN ovr ON ovr.source_key = cust.id\n),\nspine AS (\n    SELECT r.*, CASE WHEN by_meta IS NOT NULL THEN 'metadata'\n                     WHEN by_domain IS NOT NULL THEN 'domain'\n                     WHEN by_override IS NOT NULL THEN 'override' END AS rule,\n           canon.cid AS company, hs_top.parent\n    FROM resolved r\n    LEFT JOIN canon ON canon.id = coalesce(r.by_meta, r.by_domain, r.by_override)\n    LEFT JOIN hs_top ON hs_top.id = canon.cid\n    WHERE NOT r.is_test\n)\nSELECT count(*) AS left_after_metadata,\n       count(*) FILTER (WHERE by_domain IS NOT NULL) AS unique_domain_match,\n       count(*) FILTER (WHERE domain_ambiguous) AS ambiguous_domain,\n       count(*) FILTER (WHERE by_domain IS NULL AND NOT domain_ambiguous) AS no_domain_match\nFROM spine WHERE by_meta IS NULL"
+        },
+        {
+          "index": 4,
+          "probe": "paying_customers",
+          "question": "How many non-test customers ever paid an invoice, and how many only ever trialled (never in any ARR)?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\ndom AS (SELECT domain, any_value(id) AS id FROM hs WHERE domain IS NOT NULL\n        GROUP BY domain HAVING count(*) = 1),\ndom_multi AS (SELECT domain FROM hs WHERE domain IS NOT NULL GROUP BY domain HAVING count(*) > 1),\novr AS (SELECT source_key, CAST(hubspot_company_id AS BIGINT) AS cid\n        FROM seeds.account_overrides WHERE source = 'stripe_customer'),\ncust AS (\n    SELECT c.id, (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%') AS is_test,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hubspot_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k1, try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hs_company') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k2,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'crm_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k3,\n           split_part(lower(trim(c.email)), '@', 2) AS edomain\n    FROM raw.stripe_customers c\n),\nresolved AS (\n    SELECT cust.*, coalesce(h1.id, h2.id, h3.id) AS by_meta, dom.id AS by_domain,\n           ovr.cid AS by_override,\n           (k1 IS NOT NULL OR k2 IS NOT NULL OR k3 IS NOT NULL) AS has_key,\n           dm.domain IS NOT NULL AS domain_ambiguous\n    FROM cust\n    LEFT JOIN dom_multi dm ON dm.domain = cust.edomain\n    LEFT JOIN hs h1 ON h1.id = cust.k1\n    LEFT JOIN hs h2 ON h2.id = cust.k2\n    LEFT JOIN hs h3 ON h3.id = cust.k3\n    LEFT JOIN dom ON dom.domain = cust.edomain\n    LEFT JOIN ovr ON ovr.source_key = cust.id\n),\nspine AS (\n    SELECT r.*, CASE WHEN by_meta IS NOT NULL THEN 'metadata'\n                     WHEN by_domain IS NOT NULL THEN 'domain'\n                     WHEN by_override IS NOT NULL THEN 'override' END AS rule,\n           canon.cid AS company, hs_top.parent\n    FROM resolved r\n    LEFT JOIN canon ON canon.id = coalesce(r.by_meta, r.by_domain, r.by_override)\n    LEFT JOIN hs_top ON hs_top.id = canon.cid\n    WHERE NOT r.is_test\n),\npaid AS (SELECT DISTINCT customer FROM raw.stripe_invoices WHERE status = 'paid' AND total > 0)\nSELECT count(*) AS customers, count(paid.customer) AS paying,\n       count(*) - count(paid.customer) AS never_paid,\n       count(DISTINCT spine.parent) FILTER (WHERE paid.customer IS NOT NULL) AS paying_parents\nFROM spine LEFT JOIN paid ON paid.customer = spine.id"
+        },
+        {
+          "index": 5,
+          "probe": "duplicate_customers",
+          "question": "How many canonical HubSpot companies have more than one non-test Stripe customer (duplicate customers to merge)?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\ndom AS (SELECT domain, any_value(id) AS id FROM hs WHERE domain IS NOT NULL\n        GROUP BY domain HAVING count(*) = 1),\ndom_multi AS (SELECT domain FROM hs WHERE domain IS NOT NULL GROUP BY domain HAVING count(*) > 1),\novr AS (SELECT source_key, CAST(hubspot_company_id AS BIGINT) AS cid\n        FROM seeds.account_overrides WHERE source = 'stripe_customer'),\ncust AS (\n    SELECT c.id, (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%') AS is_test,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hubspot_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k1, try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hs_company') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k2,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'crm_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k3,\n           split_part(lower(trim(c.email)), '@', 2) AS edomain\n    FROM raw.stripe_customers c\n),\nresolved AS (\n    SELECT cust.*, coalesce(h1.id, h2.id, h3.id) AS by_meta, dom.id AS by_domain,\n           ovr.cid AS by_override,\n           (k1 IS NOT NULL OR k2 IS NOT NULL OR k3 IS NOT NULL) AS has_key,\n           dm.domain IS NOT NULL AS domain_ambiguous\n    FROM cust\n    LEFT JOIN dom_multi dm ON dm.domain = cust.edomain\n    LEFT JOIN hs h1 ON h1.id = cust.k1\n    LEFT JOIN hs h2 ON h2.id = cust.k2\n    LEFT JOIN hs h3 ON h3.id = cust.k3\n    LEFT JOIN dom ON dom.domain = cust.edomain\n    LEFT JOIN ovr ON ovr.source_key = cust.id\n),\nspine AS (\n    SELECT r.*, CASE WHEN by_meta IS NOT NULL THEN 'metadata'\n                     WHEN by_domain IS NOT NULL THEN 'domain'\n                     WHEN by_override IS NOT NULL THEN 'override' END AS rule,\n           canon.cid AS company, hs_top.parent\n    FROM resolved r\n    LEFT JOIN canon ON canon.id = coalesce(r.by_meta, r.by_domain, r.by_override)\n    LEFT JOIN hs_top ON hs_top.id = canon.cid\n    WHERE NOT r.is_test\n)\nSELECT count(*) FILTER (WHERE n > 1) AS companies_with_multiple_customers,\n       count(*) AS companies\nFROM (SELECT company, count(*) AS n FROM spine WHERE company IS NOT NULL GROUP BY company)"
+        },
+        {
+          "index": 6,
+          "probe": "parent_rollup",
+          "question": "How many parent accounts do the non-test Stripe customers roll up to, and how many parents hold several customers (consolidations, subsidiaries)?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\ndom AS (SELECT domain, any_value(id) AS id FROM hs WHERE domain IS NOT NULL\n        GROUP BY domain HAVING count(*) = 1),\ndom_multi AS (SELECT domain FROM hs WHERE domain IS NOT NULL GROUP BY domain HAVING count(*) > 1),\novr AS (SELECT source_key, CAST(hubspot_company_id AS BIGINT) AS cid\n        FROM seeds.account_overrides WHERE source = 'stripe_customer'),\ncust AS (\n    SELECT c.id, (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%') AS is_test,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hubspot_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k1, try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'hs_company') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k2,\n           try_cast(nullif(regexp_replace(CAST(struct_extract(c.metadata, 'crm_id') AS VARCHAR), '\\D', '', 'g'), '') AS BIGINT) AS k3,\n           split_part(lower(trim(c.email)), '@', 2) AS edomain\n    FROM raw.stripe_customers c\n),\nresolved AS (\n    SELECT cust.*, coalesce(h1.id, h2.id, h3.id) AS by_meta, dom.id AS by_domain,\n           ovr.cid AS by_override,\n           (k1 IS NOT NULL OR k2 IS NOT NULL OR k3 IS NOT NULL) AS has_key,\n           dm.domain IS NOT NULL AS domain_ambiguous\n    FROM cust\n    LEFT JOIN dom_multi dm ON dm.domain = cust.edomain\n    LEFT JOIN hs h1 ON h1.id = cust.k1\n    LEFT JOIN hs h2 ON h2.id = cust.k2\n    LEFT JOIN hs h3 ON h3.id = cust.k3\n    LEFT JOIN dom ON dom.domain = cust.edomain\n    LEFT JOIN ovr ON ovr.source_key = cust.id\n),\nspine AS (\n    SELECT r.*, CASE WHEN by_meta IS NOT NULL THEN 'metadata'\n                     WHEN by_domain IS NOT NULL THEN 'domain'\n                     WHEN by_override IS NOT NULL THEN 'override' END AS rule,\n           canon.cid AS company, hs_top.parent\n    FROM resolved r\n    LEFT JOIN canon ON canon.id = coalesce(r.by_meta, r.by_domain, r.by_override)\n    LEFT JOIN hs_top ON hs_top.id = canon.cid\n    WHERE NOT r.is_test\n)\nSELECT count(*) FILTER (WHERE n > 1) AS parents_with_multiple_customers,\n       count(*) AS parents, sum(n) AS customers\nFROM (SELECT parent, count(*) AS n FROM spine WHERE parent IS NOT NULL GROUP BY parent)"
+        }
+      ]
+    },
+    {
+      "file": "13-probe-hubspot-records.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "HubSpot companies, the parent chain and deals",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "hubspot_duplicate_records",
+          "question": "How many HubSpot company records share a normalized domain or name with another record, and how many does the reviewed seed hs_fold?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\nby_domain AS (SELECT domain, count(*) AS n FROM hs WHERE domain IS NOT NULL GROUP BY domain),\nby_nname AS (SELECT nname, count(*) AS n FROM hs GROUP BY nname),\nfolded AS (SELECT count(*) AS folded_by_override FROM hs_fold),\nrecs AS (\n    SELECT count(*) AS companies,\n           count(*) FILTER (WHERE d.n > 1) AS records_sharing_domain,\n           count(*) FILTER (WHERE nm.n > 1) AS records_sharing_name,\n           count(*) FILTER (WHERE hs.domain IS NULL) AS without_domain\n    FROM hs LEFT JOIN by_domain d USING (domain) LEFT JOIN by_nname nm USING (nname)\n)\nSELECT companies, records_sharing_domain, records_sharing_name, folded_by_override,\n       without_domain\nFROM recs CROSS JOIN folded"
+        },
+        {
+          "index": 1,
+          "probe": "hubspot_domain_spelling",
+          "question": "How are HubSpot domains spelled before normalization?",
+          "sql": "SELECT count(*) FILTER (WHERE regexp_matches(\"Company Domain Name\", '^https?://'))\n           AS with_scheme,\n       count(*) FILTER (WHERE regexp_matches(lower(\"Company Domain Name\"), '^(https?://)?www\\.'))\n           AS with_www,\n       count(*) FILTER (WHERE regexp_matches(\"Company Domain Name\", '[A-Z]')) AS upper_case,\n       count(*) FILTER (WHERE regexp_matches(\"Company Domain Name\", '/$')) AS trailing_slash\nFROM raw.hubspot_companies"
+        },
+        {
+          "index": 2,
+          "probe": "hubspot_chain_depth",
+          "question": "How deep is the canonical Parent Company ID chain (walked 4 hops), and how many parent ids point at no record?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\nlinks AS (\n    SELECT count(*) FILTER (WHERE c.parent_id IS NOT NULL) AS with_parent_id,\n           count(*) FILTER (WHERE c.parent_id IS NOT NULL AND p.id IS NULL) AS orphan_parent_id\n    FROM hs c LEFT JOIN hs p ON p.id = c.parent_id\n),\nwalk AS (\n    SELECT max(t.depth) AS max_depth,\n           count(*) FILTER (WHERE s.up IS NOT NULL) AS chain_deeper_than_walk,\n           count(DISTINCT t.parent) AS parent_accounts_in_hubspot\n    FROM hs_top t LEFT JOIN hs_step s ON s.id = t.parent\n)\nSELECT * FROM links CROSS JOIN walk"
+        },
+        {
+          "index": 3,
+          "probe": "hubspot_segment_spelling",
+          "question": "How many raw spellings does the free-text Segment have, per normalized bucket?",
+          "sql": "WITH s AS (SELECT lower(trim(\"Segment\")) AS v, \"Segment\" AS raw FROM raw.hubspot_companies)\nSELECT CASE WHEN v IS NULL OR v = '' THEN 'Unknown'\n            WHEN v LIKE 'ent%' THEN 'Enterprise'\n            WHEN v IN ('mm', 'mid-market', 'mid market', 'midmarket') THEN 'Mid-Market'\n            WHEN v IN ('smb', 'small business') THEN 'SMB'\n            WHEN v = 'partner' THEN 'Partner' ELSE 'Unknown' END AS bucket,\n       count(DISTINCT raw) AS raw_spellings, count(*) AS companies\nFROM s GROUP BY bucket ORDER BY bucket"
+        },
+        {
+          "index": 4,
+          "probe": "hubspot_deal_flags",
+          "question": "How completely are the deal flags filled, and do deals point at known companies?",
+          "sql": "SELECT count(*) AS deals,\n       count(*) FILTER (WHERE \"Deal Stage\" ILIKE '%lost%') AS lost,\n       count(*) FILTER (WHERE nullif(trim(\"Is design partner\"), '') IS NULL) AS design_partner_blank,\n       count(*) FILTER (WHERE nullif(trim(\"Pilot\"), '') IS NULL) AS pilot_blank,\n       count(*) FILTER (WHERE nullif(trim(\"Reseller\"), '') IS NULL) AS reseller_blank,\n       count(*) FILTER (WHERE CAST(\"Associated Company IDs\" AS BIGINT) NOT IN\n           (SELECT CAST(\"Record ID\" AS BIGINT) FROM raw.hubspot_companies)) AS orphan_company\nFROM raw.hubspot_deals"
+        }
+      ]
+    },
+    {
+      "file": "14-probe-usage-to-stripe.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "Usage workspace → Stripe customer, and the late rows",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "workspace_list_width",
+          "question": "How are workspace ids spelled in Stripe metadata (prefix, case, comma lists), and is a 4-way split wide enough?",
+          "sql": "SELECT count(struct_extract(c.metadata, 'workspace_id')) AS customers_with_workspace,\n       count(*) FILTER (WHERE struct_extract(c.metadata, 'workspace_id') LIKE '%,%') AS comma_lists,\n       count(*) FILTER (WHERE struct_extract(c.metadata, 'workspace_id') LIKE '%WS-%') AS upper_dash_form,\n       max(length(struct_extract(c.metadata, 'workspace_id')) - length(replace(struct_extract(c.metadata, 'workspace_id'), ',', '')))\n           + 1 AS max_workspaces_per_customer\nFROM raw.stripe_customers c"
+        },
+        {
+          "index": 1,
+          "probe": "workspace_join",
+          "question": "How many metered workspaces, rows and billable credits match a Stripe customer?",
+          "sql": "WITH meta AS (\n    SELECT c.id, struct_extract(c.metadata, 'workspace_id') AS raw_ws FROM raw.stripe_customers c\n    WHERE struct_extract(c.metadata, 'workspace_id') IS NOT NULL\n),\nws AS (\n    SELECT id AS customer, lower(replace(trim(split_part(raw_ws, ',', 1)), '-', '_')) AS ws FROM meta\n    UNION ALL SELECT id, lower(replace(trim(split_part(raw_ws, ',', 2)), '-', '_')) FROM meta\n    UNION ALL SELECT id, lower(replace(trim(split_part(raw_ws, ',', 3)), '-', '_')) FROM meta\n    UNION ALL SELECT id, lower(replace(trim(split_part(raw_ws, ',', 4)), '-', '_')) FROM meta\n),\nws_map AS (SELECT DISTINCT customer, ws FROM ws WHERE ws <> ''),\nusage AS (\n    SELECT u.workspace_id AS ws, u.credit_type, CAST(u.credits AS BIGINT) AS credits\n    FROM raw.usage_daily u\n)\nSELECT count(DISTINCT u.ws) AS workspaces,\n       count(DISTINCT u.ws) FILTER (WHERE m.customer IS NOT NULL) AS matched_workspaces,\n       count(DISTINCT u.ws) FILTER (WHERE m.customer IS NULL) AS unmatched_workspaces,\n       round(count(*) FILTER (WHERE m.customer IS NULL) / count(*), 4) AS unmatched_row_rate,\n       round(sum(u.credits) FILTER (WHERE m.customer IS NULL AND u.credit_type = 'billable')\n             / sum(u.credits) FILTER (WHERE u.credit_type = 'billable'), 4)\n           AS unmatched_billable_credit_share\nFROM usage u LEFT JOIN ws_map m ON m.ws = u.ws"
+        },
+        {
+          "index": 2,
+          "probe": "workspace_fanout",
+          "question": "Does any workspace map to more than one Stripe customer, and how many metadata workspaces never meter?",
+          "sql": "WITH meta AS (\n    SELECT c.id, struct_extract(c.metadata, 'workspace_id') AS raw_ws FROM raw.stripe_customers c\n    WHERE struct_extract(c.metadata, 'workspace_id') IS NOT NULL\n),\nws AS (\n    SELECT id AS customer, lower(replace(trim(split_part(raw_ws, ',', 1)), '-', '_')) AS ws FROM meta\n    UNION ALL SELECT id, lower(replace(trim(split_part(raw_ws, ',', 2)), '-', '_')) FROM meta\n    UNION ALL SELECT id, lower(replace(trim(split_part(raw_ws, ',', 3)), '-', '_')) FROM meta\n    UNION ALL SELECT id, lower(replace(trim(split_part(raw_ws, ',', 4)), '-', '_')) FROM meta\n),\nws_map AS (SELECT DISTINCT customer, ws FROM ws WHERE ws <> ''),\nusage AS (\n    SELECT u.workspace_id AS ws, u.credit_type, CAST(u.credits AS BIGINT) AS credits\n    FROM raw.usage_daily u\n)\n,\nper_ws AS (SELECT ws, count(*) AS customers FROM ws_map GROUP BY ws),\nmetered AS (SELECT DISTINCT ws FROM usage)\nSELECT count(*) FILTER (WHERE p.customers > 1) AS workspaces_on_several_customers,\n       count(*) FILTER (WHERE m.ws IS NULL) AS silent_workspaces,\n       count(*) AS mapped_workspaces\nFROM per_ws p LEFT JOIN metered m USING (ws)"
+        },
+        {
+          "index": 3,
+          "probe": "usage_late_rows",
+          "question": "How many metering rows land in a later month's file than their event date, and how late?",
+          "sql": "SELECT count(*) AS rows,\n       count(*) FILTER (WHERE strftime(CAST(event_date AS DATE), '%Y-%m') < regexp_extract(_source_file, '(\\d{4}-\\d{2})', 1))\n           AS late_rows,\n       round(count(*) FILTER (WHERE strftime(CAST(event_date AS DATE), '%Y-%m')\n             < regexp_extract(_source_file, '(\\d{4}-\\d{2})', 1)) / count(*), 4) AS late_row_rate,\n       count(*) FILTER (WHERE strftime(CAST(event_date AS DATE), '%Y-%m') > regexp_extract(_source_file, '(\\d{4}-\\d{2})', 1))\n           AS early_rows,\n       max(date_diff('day', CAST(event_date AS DATE), CAST(ingested_at AS TIMESTAMP)))\n           AS max_days_late\nFROM raw.usage_daily"
+        },
+        {
+          "index": 4,
+          "probe": "usage_grain",
+          "question": "Is usage one row per workspace × event date × credit type?",
+          "sql": "SELECT count(*) AS rows,\n       count(DISTINCT (workspace_id, event_date, credit_type)) AS distinct_keys,\n       count(*) - count(DISTINCT (workspace_id, event_date, credit_type)) AS duplicate_rows\nFROM raw.usage_daily"
+        },
+        {
+          "index": 5,
+          "probe": "usage_credit_types",
+          "question": "What share of metered credits is promo (excluded from usage ARR)?",
+          "sql": "SELECT credit_type, count(*) AS rows, sum(CAST(credits AS BIGINT)) AS credits,\n       round(sum(CAST(credits AS BIGINT)) / sum(sum(CAST(credits AS BIGINT))) OVER (), 4)\n           AS credit_share\nFROM raw.usage_daily GROUP BY credit_type ORDER BY credit_type"
+        }
+      ]
+    },
+    {
+      "file": "15-probe-resellers.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "Reseller end customer → HubSpot company, restatements and grain",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "reseller_name_mapping",
+          "question": "Per reseller, how many distinct end-customer names map by normalized name, by reviewed override, or fall to the placeholder parent?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\nby_name AS (\n    SELECT hs.nname, count(DISTINCT hs_top.parent) AS parents\n    FROM hs JOIN hs_top ON hs_top.id = hs.id WHERE hs.lifecycle <> 'partner' GROUP BY hs.nname\n),\nlines AS (\n    SELECT 'fremen' AS reseller, \"Endkunde\" AS raw_name FROM raw.reseller_fremen\n    UNION ALL SELECT 'guild', \"Customer\" FROM raw.reseller_guild\n    UNION ALL SELECT 'spacing', end_customer FROM raw.reseller_spacing\n),\nnames AS (\n    SELECT reseller, raw_name, regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(raw_name), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname, count(*) AS line_count\n    FROM lines WHERE raw_name IS NOT NULL GROUP BY ALL\n),\nmapped AS (\n    SELECT n.*, coalesce(b.parents, 0) AS parents, o.source_key IS NOT NULL AS has_override,\n           CASE WHEN b.parents = 1 THEN 'name'\n                WHEN o.source_key IS NOT NULL THEN 'override'\n                ELSE 'placeholder' END AS rule\n    FROM names n\n    LEFT JOIN by_name b USING (nname)\n    LEFT JOIN seeds.account_overrides o\n           ON o.source = 'reseller_customer' AND o.source_key = n.reseller || '|' || n.raw_name\n)\nSELECT reseller, count(*) AS names,\n       count(*) FILTER (WHERE rule = 'name') AS by_name,\n       count(*) FILTER (WHERE parents > 1) AS ambiguous_name,\n       count(*) FILTER (WHERE rule = 'override') AS by_override,\n       count(*) FILTER (WHERE rule = 'placeholder') AS unmapped,\n       sum(line_count) FILTER (WHERE rule = 'placeholder') AS unmapped_lines\nFROM mapped GROUP BY reseller ORDER BY reseller"
+        },
+        {
+          "index": 1,
+          "probe": "reseller_name_match_rate",
+          "question": "Across resellers, how weak is a plain name match before the reviewed seed?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\nby_name AS (\n    SELECT hs.nname, count(DISTINCT hs_top.parent) AS parents\n    FROM hs JOIN hs_top ON hs_top.id = hs.id WHERE hs.lifecycle <> 'partner' GROUP BY hs.nname\n),\nlines AS (\n    SELECT 'fremen' AS reseller, \"Endkunde\" AS raw_name FROM raw.reseller_fremen\n    UNION ALL SELECT 'guild', \"Customer\" FROM raw.reseller_guild\n    UNION ALL SELECT 'spacing', end_customer FROM raw.reseller_spacing\n),\nnames AS (\n    SELECT reseller, raw_name, regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(raw_name), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname, count(*) AS line_count\n    FROM lines WHERE raw_name IS NOT NULL GROUP BY ALL\n),\nmapped AS (\n    SELECT n.*, coalesce(b.parents, 0) AS parents, o.source_key IS NOT NULL AS has_override,\n           CASE WHEN b.parents = 1 THEN 'name'\n                WHEN o.source_key IS NOT NULL THEN 'override'\n                ELSE 'placeholder' END AS rule\n    FROM names n\n    LEFT JOIN by_name b USING (nname)\n    LEFT JOIN seeds.account_overrides o\n           ON o.source = 'reseller_customer' AND o.source_key = n.reseller || '|' || n.raw_name\n)\nSELECT count(*) AS names, count(*) FILTER (WHERE rule = 'name') AS by_name,\n       round(count(*) FILTER (WHERE rule = 'name') / count(*), 4) AS name_match_rate,\n       count(*) FILTER (WHERE rule = 'placeholder') AS unmapped\nFROM mapped"
+        },
+        {
+          "index": 2,
+          "probe": "reseller_restatements",
+          "question": "Which Spacing periods are restated, and how many lines does each version hold?",
+          "sql": "SELECT period, statement_version, count(*) AS lines\nFROM raw.reseller_spacing\nWHERE period IN (SELECT period FROM raw.reseller_spacing WHERE statement_version <> '1')\nGROUP BY ALL ORDER BY period, statement_version"
+        },
+        {
+          "index": 3,
+          "probe": "reseller_grain",
+          "question": "After keeping the latest statement version, is each statement one row per period × end customer × product?",
+          "sql": "WITH f AS (SELECT \"Abrechnungsmonat\" AS p, \"Endkunde\" AS c, \"Produkt\" AS s FROM raw.reseller_fremen),\ng AS (SELECT \"Statement Period\" AS p, \"Customer\" AS c, \"Product\" AS s FROM raw.reseller_guild),\nsp AS (SELECT period AS p, end_customer AS c, sku AS s FROM raw.reseller_spacing r\n       WHERE statement_version = (SELECT max(statement_version) FROM raw.reseller_spacing x\n                                  WHERE x.period = r.period))\nSELECT 'fremen' AS reseller, count(*) AS lines, count(DISTINCT (p, c, s)) AS distinct_keys FROM f\nUNION ALL SELECT 'guild', count(*), count(DISTINCT (p, c, s)) FROM g\nUNION ALL SELECT 'spacing', count(*), count(DISTINCT (p, c, s)) FROM sp\nORDER BY reseller"
+        },
+        {
+          "index": 4,
+          "probe": "reseller_number_formats",
+          "question": "How are amounts and periods written in each statement?",
+          "sql": "SELECT (SELECT count(*) FROM raw.reseller_fremen WHERE \"Betrag brutto (EUR)\" LIKE '%,%')\n           AS fremen_decimal_comma,\n       (SELECT count(*) FROM raw.reseller_fremen WHERE \"Betrag brutto (EUR)\" LIKE '%.%,%')\n           AS fremen_thousands_dot,\n       (SELECT count(*) FROM raw.reseller_guild WHERE \"Gross (GBP)\" LIKE '%,%')\n           AS guild_thousands_comma,\n       (SELECT count(*) FROM raw.reseller_guild\n        WHERE NOT regexp_matches(\"Statement Period\", '^[A-Z][a-z]{2} \\d{4}$'))\n           AS guild_period_not_mon_yyyy,\n       (SELECT count(*) FROM raw.reseller_fremen\n        WHERE NOT regexp_matches(\"Abrechnungsmonat\", '^\\d{2}/\\d{4}$')) AS fremen_period_not_mm_yyyy"
+        }
+      ]
+    },
+    {
+      "file": "16-probe-stripe-grain.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "Stripe billing grain: invoice lines, subscription items, dunning",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "stripe_internal_keys",
+          "question": "Do Stripe's own foreign keys (named without _id, so Dex infers none of them) all resolve?",
+          "sql": "SELECT (SELECT count(*) FROM raw.stripe_subscriptions\n        WHERE customer NOT IN (SELECT id FROM raw.stripe_customers)) AS subscription_customer,\n       (SELECT count(*) FROM raw.stripe_subscription_items\n        WHERE subscription NOT IN (SELECT id FROM raw.stripe_subscriptions)) AS item_subscription,\n       (SELECT count(*) FROM raw.stripe_subscription_items\n        WHERE price NOT IN (SELECT id FROM raw.stripe_prices)) AS item_price,\n       (SELECT count(*) FROM raw.stripe_invoices\n        WHERE customer NOT IN (SELECT id FROM raw.stripe_customers)) AS invoice_customer,\n       (SELECT count(*) FROM raw.stripe_invoice_lines\n        WHERE invoice NOT IN (SELECT id FROM raw.stripe_invoices)) AS line_invoice,\n       (SELECT count(*) FROM raw.stripe_invoice_lines\n        WHERE subscription IS NOT NULL\n          AND subscription NOT IN (SELECT id FROM raw.stripe_subscriptions)) AS line_subscription,\n       (SELECT count(*) FROM raw.stripe_credit_notes\n        WHERE invoice NOT IN (SELECT id FROM raw.stripe_invoices)) AS credit_note_invoice"
+        },
+        {
+          "index": 1,
+          "probe": "invoice_line_kinds",
+          "question": "What kinds of invoice lines are there, on which invoice statuses?",
+          "sql": "SELECT CASE WHEN l.subscription IS NOT NULL THEN 'subscription'\n            WHEN l.price IS NULL THEN 'manual'\n            ELSE 'metered_overage' END AS kind,\n       i.status, count(*) AS lines, count(DISTINCT l.invoice) AS invoices,\n       count(*) FILTER (WHERE l.proration) AS prorations\nFROM raw.stripe_invoice_lines l JOIN raw.stripe_invoices i ON i.id = l.invoice\nGROUP BY ALL ORDER BY kind, i.status"
+        },
+        {
+          "index": 2,
+          "probe": "invoice_line_grain",
+          "question": "Is invoice_lines unique on id, and how many lines does an invoice carry?",
+          "sql": "SELECT count(*) AS lines, count(DISTINCT id) AS distinct_ids,\n       count(*) FILTER (WHERE invoice NOT IN (SELECT id FROM raw.stripe_invoices))\n           AS orphan_lines,\n       max(n) AS max_lines_per_invoice, round(avg(n), 2) AS avg_lines_per_invoice\nFROM raw.stripe_invoice_lines\nJOIN (SELECT invoice, count(*) AS n FROM raw.stripe_invoice_lines GROUP BY invoice) USING (invoice)"
+        },
+        {
+          "index": 3,
+          "probe": "manual_invoices",
+          "question": "How many sales-led manual invoice lines are there, how many voided, and how many voided ones were re-issued?",
+          "sql": "WITH m AS (\n    SELECT l.id, l.amount, struct_extract(l.period, 'start') AS ps, struct_extract(l.period, 'end') AS pe, i.customer, i.status\n    FROM raw.stripe_invoice_lines l JOIN raw.stripe_invoices i ON i.id = l.invoice\n    WHERE l.subscription IS NULL AND l.price IS NULL\n)\nSELECT count(*) AS manual_lines,\n       count(*) FILTER (WHERE status = 'void') AS void_lines,\n       count(*) FILTER (WHERE status = 'void' AND EXISTS (\n           SELECT 1 FROM m r WHERE r.customer = m.customer AND r.status <> 'void'\n             AND r.ps = m.ps AND r.pe = m.pe)) AS void_then_reissued,\n       count(DISTINCT customer) AS customers\nFROM m"
+        },
+        {
+          "index": 4,
+          "probe": "subscription_item_grain",
+          "question": "How many items does a subscription carry over its life, and how many overlap on the same price?",
+          "sql": "SELECT count(*) AS items, count(DISTINCT subscription) AS subscriptions,\n       max(n) AS max_items_per_subscription,\n       count(*) FILTER (WHERE ended_at IS NOT NULL) AS ended_items,\n       (SELECT count(*) FROM raw.stripe_subscription_items a JOIN raw.stripe_subscription_items b\n          ON a.subscription = b.subscription AND a.price = b.price AND a.id < b.id\n         AND a.created < coalesce(b.ended_at, 9999999999)\n         AND b.created < coalesce(a.ended_at, 9999999999)) AS overlapping_same_price\nFROM raw.stripe_subscription_items\nJOIN (SELECT subscription, count(*) AS n FROM raw.stripe_subscription_items GROUP BY 1)\n  USING (subscription)"
+        },
+        {
+          "index": 5,
+          "probe": "subscription_states",
+          "question": "How many subscriptions are trials, discounted (100%-off coupons), annual, or cancelled for failed payment?",
+          "sql": "SELECT count(*) AS subscriptions,\n       count(*) FILTER (WHERE trial_end IS NOT NULL) AS with_trial,\n       count(*) FILTER (WHERE discount IS NOT NULL) AS with_discount,\n       count(*) FILTER (WHERE struct_extract(struct_extract(discount, 'coupon'), 'percent_off') = 100) AS full_discount,\n       count(*) FILTER (WHERE status = 'canceled') AS canceled,\n       count(*) FILTER (WHERE struct_extract(cancellation_details, 'reason') = 'payment_failed') AS payment_failed\nFROM raw.stripe_subscriptions"
+        },
+        {
+          "index": 6,
+          "probe": "dunning_gaps",
+          "question": "How many cancellations are followed by a new subscription of the same customer within 30 days (dunning continuity)?",
+          "sql": "SELECT count(*) AS dunning_gaps,\n       round(avg(gap_days), 1) AS avg_gap_days, max(gap_days) AS max_gap_days\nFROM (\n    SELECT a.id, min(b.created - a.ended_at) / 86400.0 AS gap_days\n    FROM raw.stripe_subscriptions a JOIN raw.stripe_subscriptions b\n      ON a.customer = b.customer AND b.id <> a.id\n     AND b.created > a.ended_at AND b.created <= a.ended_at + 30 * 86400\n    GROUP BY a.id\n)"
+        },
+        {
+          "index": 7,
+          "probe": "price_intervals",
+          "question": "How are prices billed (monthly, annual, one-time overage), per currency?",
+          "sql": "SELECT coalesce(struct_extract(recurring, 'interval'), 'one_time') AS interval, currency, count(*) AS prices\nFROM raw.stripe_prices GROUP BY ALL ORDER BY interval, currency"
+        },
+        {
+          "index": 8,
+          "probe": "credit_notes",
+          "question": "Which invoices do credit notes reduce, why, and how large are they against paid invoices in the same currency?",
+          "sql": "WITH kind AS (\n    SELECT invoice,\n           max(CASE WHEN subscription IS NOT NULL THEN 'subscription'\n                    WHEN price IS NULL THEN 'manual' ELSE 'metered_overage' END) AS kind\n    FROM raw.stripe_invoice_lines GROUP BY invoice\n),\npaid AS (SELECT currency, sum(total) AS paid FROM raw.stripe_invoices WHERE status = 'paid'\n         GROUP BY currency)\nSELECT k.kind, cn.reason, cn.currency, count(*) AS credit_notes,\n       round(sum(cn.amount) / any_value(p.paid), 5) AS share_of_paid\nFROM raw.stripe_credit_notes cn\nJOIN kind k ON k.invoice = cn.invoice\nJOIN paid p ON p.currency = cn.currency\nGROUP BY ALL ORDER BY k.kind, cn.reason, cn.currency"
+        }
+      ]
+    },
+    {
+      "file": "17-probe-currency-fx.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "Currency mix and FX coverage",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "currency_mix",
+          "question": "How are customers, subscriptions and paid invoice amounts split by currency?",
+          "sql": "SELECT c.currency, count(DISTINCT c.id) AS customers,\n       (SELECT count(*) FROM raw.stripe_subscriptions s WHERE s.currency = c.currency)\n           AS subscriptions,\n       (SELECT sum(total) FROM raw.stripe_invoices i\n        WHERE i.currency = c.currency AND i.status = 'paid') AS paid_minor_units\nFROM raw.stripe_customers c GROUP BY c.currency ORDER BY c.currency"
+        },
+        {
+          "index": 1,
+          "probe": "currency_consistency",
+          "question": "Does every subscription and invoice use its customer's currency?",
+          "sql": "SELECT (SELECT count(*) FROM raw.stripe_subscriptions s JOIN raw.stripe_customers c\n          ON c.id = s.customer WHERE s.currency <> c.currency) AS subscriptions_off_currency,\n       (SELECT count(*) FROM raw.stripe_invoices i JOIN raw.stripe_customers c\n          ON c.id = i.customer WHERE i.currency <> c.currency) AS invoices_off_currency,\n       (SELECT count(*) FROM raw.stripe_invoices\n        WHERE customer NOT IN (SELECT id FROM raw.stripe_customers)) AS orphan_invoices"
+        },
+        {
+          "index": 2,
+          "probe": "fx_coverage",
+          "question": "Which pairs does the FX file cover, and how many weekdays have no rate? (Calendar: every metered day, Jun 2024 to Oct 2026; its span proves it is whole.)",
+          "sql": "WITH f AS (SELECT CAST(date AS DATE) AS d, currency_pair FROM raw.fx_rates),\ncal AS (SELECT DISTINCT CAST(event_date AS DATE) AS d FROM raw.usage_daily),\npairs AS (SELECT DISTINCT currency_pair FROM f)\nSELECT p.currency_pair,\n       (SELECT count(*) FROM cal) AS calendar_days,\n       (SELECT date_diff('day', min(d), max(d)) + 1 FROM cal) AS calendar_span_days,\n       count(f.d) AS days_published,\n       count(*) FILTER (WHERE f.d IS NULL AND dayofweek(cal.d) BETWEEN 1 AND 5) AS weekdays_missing,\n       count(f.d) FILTER (WHERE dayofweek(cal.d) IN (0, 6)) AS weekend_rates\nFROM pairs p CROSS JOIN cal\nLEFT JOIN f ON f.d = cal.d AND f.currency_pair = p.currency_pair\nGROUP BY p.currency_pair ORDER BY p.currency_pair"
+        },
+        {
+          "index": 3,
+          "probe": "fx_month_end_gap",
+          "question": "How many month-ends have no rate on their last calendar day, so the rule falls back to an earlier published rate?",
+          "sql": "WITH f AS (SELECT CAST(date AS DATE) AS d, currency_pair FROM raw.fx_rates),\nme AS (SELECT DISTINCT last_day(CAST(event_date AS DATE)) AS d FROM raw.usage_daily)\nSELECT count(*) AS month_ends,\n       count(*) FILTER (WHERE me.d NOT IN (SELECT d FROM f WHERE currency_pair = 'EURUSD'))\n           AS eur_fallback,\n       count(*) FILTER (WHERE me.d NOT IN (SELECT d FROM f WHERE currency_pair = 'GBPUSD'))\n           AS gbp_fallback\nFROM me"
+        }
+      ]
+    },
+    {
+      "file": "18-probe-test-accounts.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "Test and internal accounts",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "test_account_share",
+          "question": "How many Stripe customers are test or internal accounts, and how much billing do they carry?",
+          "sql": "SELECT count(*) AS customers, count(*) FILTER (WHERE (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%')) AS test_customers,\n       round(count(*) FILTER (WHERE (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%')) / count(*), 4) AS test_customer_rate,\n       (SELECT count(*) FROM raw.stripe_subscriptions s JOIN raw.stripe_customers c\n          ON c.id = s.customer WHERE (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%')) AS test_subscriptions,\n       (SELECT count(*) FROM raw.stripe_invoices i JOIN raw.stripe_customers c\n          ON c.id = i.customer WHERE (lower(trim(c.email)) LIKE '%@choam.ai' OR lower(trim(c.email)) LIKE 'test+%')) AS test_invoices\nFROM raw.stripe_customers c"
+        },
+        {
+          "index": 1,
+          "probe": "test_account_kinds",
+          "question": "Which rule marks them: the internal domain or the test+ prefix?",
+          "sql": "SELECT count(*) FILTER (WHERE lower(trim(c.email)) LIKE '%@choam.ai') AS internal_domain,\n       count(*) FILTER (WHERE lower(trim(c.email)) LIKE 'test+%') AS test_prefix,\n       count(*) FILTER (WHERE lower(trim(c.email)) LIKE 'test+%@choam.ai') AS both\nFROM raw.stripe_customers c"
+        }
+      ]
+    },
+    {
+      "file": "19-probe-design-partners.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "Design-partner agreements sheet",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "agreement_rows",
+          "question": "How many sheet rows are agreements, blank rows or note rows?",
+          "sql": "SELECT count(*) AS rows,\n       count(*) FILTER (WHERE nullif(trim(\"Company\"), '') IS NOT NULL\n           AND nullif(trim(\"Start date\"), '') IS NOT NULL) AS agreements,\n       count(*) FILTER (WHERE nullif(trim(\"Company\"), '') IS NULL\n           AND nullif(trim(\"Notes\"), '') IS NULL) AS blank_rows,\n       count(*) FILTER (WHERE nullif(trim(\"Start date\"), '') IS NULL\n           AND (nullif(trim(\"Company\"), '') IS NOT NULL OR nullif(trim(\"Notes\"), '') IS NOT NULL))\n           AS note_rows\nFROM raw.design_partner_agreements"
+        },
+        {
+          "index": 1,
+          "probe": "agreement_date_shapes",
+          "question": "Which date spellings does the sheet use (digits shown as 9, words as Aa), and which numeric part can exceed 12 (so is the day)?",
+          "sql": "WITH d AS (\n    SELECT regexp_replace(regexp_replace(trim(\"Start date\"), '[0-9]', '9', 'g'), '[A-Za-z]+',\n               'Aa', 'g') AS date_shape,\n           try_cast(regexp_extract(trim(\"Start date\"), '^(\\d+)[/.]', 1) AS INT) AS first_part,\n           try_cast(regexp_extract(trim(\"Start date\"), '^\\d+[/.](\\d+)', 1) AS INT) AS second_part\n    FROM raw.design_partner_agreements WHERE nullif(trim(\"Start date\"), '') IS NOT NULL\n)\nSELECT date_shape, count(*) AS agreements,\n       count(*) FILTER (WHERE first_part > 12) AS first_part_over_12,\n       count(*) FILTER (WHERE second_part > 12) AS second_part_over_12\nFROM d GROUP BY date_shape ORDER BY date_shape"
+        },
+        {
+          "index": 2,
+          "probe": "agreement_free_period_shapes",
+          "question": "Which free-period spellings does the sheet use (numbers shown as N)?",
+          "sql": "SELECT regexp_replace(lower(trim(\"Free period\")), '[0-9]+', 'N', 'g') AS free_period_shape,\n       count(*) AS agreements\nFROM raw.design_partner_agreements WHERE nullif(trim(\"Start date\"), '') IS NOT NULL\nGROUP BY free_period_shape ORDER BY free_period_shape"
+        },
+        {
+          "index": 3,
+          "probe": "agreement_name_match",
+          "question": "How many agreements match exactly one HubSpot parent by normalized name?",
+          "sql": "WITH \nhs AS (\n    SELECT CAST(\"Record ID\" AS BIGINT) AS id,\n           CAST(nullif(trim(\"Parent Company ID\"), '') AS BIGINT) AS parent_id,\n           nullif(trim(split_part(regexp_replace(regexp_replace(lower(trim(\"Company Domain Name\")), '^https?://', ''), '^www\\.', ''), '/', 1)), '') AS domain,\n           regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company name\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname,\n           lower(trim(\"Lifecycle Stage\")) AS lifecycle\n    FROM raw.hubspot_companies\n),\nhs_fold AS (\n    SELECT CAST(source_key AS BIGINT) AS id, CAST(hubspot_company_id AS BIGINT) AS cid\n    FROM seeds.account_overrides WHERE source = 'hubspot_company'\n),\ncanon AS (\n    SELECT hs.id, coalesce(hs_fold.cid, hs.id) AS cid FROM hs LEFT JOIN hs_fold USING (id)\n),\nhs_step AS (\n    SELECT canon.cid AS id, p.cid AS up\n    FROM canon JOIN hs ON hs.id = canon.cid LEFT JOIN canon p ON p.id = hs.parent_id\n    WHERE canon.id = canon.cid\n),\nhs_top AS (\n    SELECT c.id,\n           coalesce(s4.up, s3.up, s2.up, s1.up, s0.up, c.cid) AS parent,\n           (s0.up IS NOT NULL)::INT + (s1.up IS NOT NULL)::INT + (s2.up IS NOT NULL)::INT\n             + (s3.up IS NOT NULL)::INT + (s4.up IS NOT NULL)::INT AS depth\n    FROM canon c\n    JOIN hs_step s0 ON s0.id = c.cid\n    LEFT JOIN hs_step s1 ON s1.id = s0.up\n    LEFT JOIN hs_step s2 ON s2.id = s1.up\n    LEFT JOIN hs_step s3 ON s3.id = s2.up\n    LEFT JOIN hs_step s4 ON s4.id = s3.up\n),\nby_name AS (SELECT hs.nname, count(DISTINCT hs_top.parent) AS parents\n            FROM hs JOIN hs_top ON hs_top.id = hs.id WHERE hs.lifecycle <> 'partner' GROUP BY 1),\na AS (SELECT regexp_replace(regexp_replace(trim(regexp_replace(replace(lower(\"Company\"), '&', ' and '), '[^a-z0-9]+', ' ', 'g')), '\\bb v\\b', 'bv', 'g'), '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', '') AS nname FROM raw.design_partner_agreements\n      WHERE nullif(trim(\"Start date\"), '') IS NOT NULL)\nSELECT count(*) AS agreements,\n       count(*) FILTER (WHERE b.parents = 1) AS matched_one_parent,\n       count(*) FILTER (WHERE b.parents > 1) AS ambiguous,\n       count(*) FILTER (WHERE b.parents IS NULL) AS unmatched\nFROM a LEFT JOIN by_name b USING (nname)"
+        }
+      ]
+    },
+    {
+      "file": "20-probe-seeds.json",
+      "status": "ok",
+      "command": "dex explore query <statements>",
+      "title": "Reviewed seeds: account overrides and the plan catalogue",
+      "statements": [
+        {
+          "index": 0,
+          "probe": "override_targets",
+          "question": "Per override source, how many rows are there, and do their keys and targets exist in the raw sources?",
+          "sql": "WITH o AS (SELECT source, source_key, CAST(hubspot_company_id AS BIGINT) AS target\n           FROM seeds.account_overrides),\nnames AS (SELECT 'fremen|' || \"Endkunde\" AS k FROM raw.reseller_fremen\n          UNION SELECT 'guild|' || \"Customer\" FROM raw.reseller_guild\n          UNION SELECT 'spacing|' || end_customer FROM raw.reseller_spacing)\nSELECT source, count(*) AS overrides,\n       count(*) FILTER (WHERE target NOT IN\n           (SELECT CAST(\"Record ID\" AS BIGINT) FROM raw.hubspot_companies)) AS missing_target,\n       count(*) FILTER (WHERE CASE source\n           WHEN 'stripe_customer' THEN source_key NOT IN (SELECT id FROM raw.stripe_customers)\n           WHEN 'hubspot_company' THEN source_key NOT IN (SELECT \"Record ID\" FROM raw.hubspot_companies)\n           WHEN 'reseller_customer' THEN source_key NOT IN (SELECT k FROM names)\n           END) AS stale_key,\n       count(*) - count(DISTINCT source_key) AS duplicate_key\nFROM o GROUP BY source ORDER BY source"
+        },
+        {
+          "index": 1,
+          "probe": "plan_catalog_coverage",
+          "question": "Does the plan catalogue price every Stripe price, and only those?",
+          "sql": "SELECT (SELECT count(*) FROM raw.stripe_prices) AS stripe_prices,\n       (SELECT count(*) FROM seeds.plan_catalog) AS catalog_rows,\n       (SELECT count(*) FROM raw.stripe_prices\n        WHERE id NOT IN (SELECT price_id FROM seeds.plan_catalog)) AS prices_not_in_catalog,\n       (SELECT count(*) FROM seeds.plan_catalog\n        WHERE price_id NOT IN (SELECT id FROM raw.stripe_prices)) AS catalog_not_in_stripe,\n       (SELECT count(*) FROM raw.stripe_subscription_items\n        WHERE price NOT IN (SELECT id FROM raw.stripe_prices)) AS items_with_unknown_price"
+        }
+      ]
+    }
+  ]
+}

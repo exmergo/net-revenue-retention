@@ -1,0 +1,272 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "results": [
+      {
+        "index": 0,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "reseller",
+          "names",
+          "by_name",
+          "ambiguous_name",
+          "by_override",
+          "unmapped",
+          "unmapped_lines"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "HUGEINT"
+        ],
+        "cells": [
+          [
+            "fremen",
+            123,
+            113,
+            0,
+            8,
+            2,
+            47
+          ],
+          [
+            "guild",
+            86,
+            80,
+            0,
+            5,
+            1,
+            6
+          ],
+          [
+            "spacing",
+            73,
+            66,
+            0,
+            6,
+            1,
+            24
+          ]
+        ],
+        "row_count": 3,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.raw.reseller_fremen",
+          "analytics.raw.reseller_guild",
+          "analytics.raw.reseller_spacing",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 1,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "names",
+          "by_name",
+          "name_match_rate",
+          "unmapped"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "DOUBLE",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            282,
+            259,
+            0.9184,
+            4
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.raw.reseller_fremen",
+          "analytics.raw.reseller_guild",
+          "analytics.raw.reseller_spacing",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 2,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "period",
+          "statement_version",
+          "lines"
+        ],
+        "types": [
+          "VARCHAR",
+          "VARCHAR",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "2025-08",
+            "1",
+            14
+          ],
+          [
+            "2025-08",
+            "2",
+            14
+          ],
+          [
+            "2026-03",
+            "1",
+            30
+          ],
+          [
+            "2026-03",
+            "2",
+            30
+          ]
+        ],
+        "row_count": 4,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.reseller_spacing"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 3,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "reseller",
+          "lines",
+          "distinct_keys"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "fremen",
+            937,
+            937
+          ],
+          [
+            "guild",
+            652,
+            652
+          ],
+          [
+            "spacing",
+            504,
+            504
+          ]
+        ],
+        "row_count": 3,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.reseller_fremen",
+          "analytics.raw.reseller_guild",
+          "analytics.raw.reseller_spacing"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 4,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "fremen_decimal_comma",
+          "fremen_thousands_dot",
+          "guild_thousands_comma",
+          "guild_period_not_mon_yyyy",
+          "fremen_period_not_mm_yyyy"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            937,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.reseller_fremen",
+          "analytics.raw.reseller_guild"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      }
+    ],
+    "statement_count": 5,
+    "ok_count": 5,
+    "failed_count": 0,
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

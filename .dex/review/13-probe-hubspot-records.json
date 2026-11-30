@@ -1,0 +1,243 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "results": [
+      {
+        "index": 0,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "companies",
+          "records_sharing_domain",
+          "records_sharing_name",
+          "folded_by_override",
+          "without_domain"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            524,
+            0,
+            28,
+            14,
+            16
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 1,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "with_scheme",
+          "with_www",
+          "upper_case",
+          "trailing_slash"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            77,
+            132,
+            22,
+            77
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 2,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "with_parent_id",
+          "orphan_parent_id",
+          "max_depth",
+          "chain_deeper_than_walk",
+          "parent_accounts_in_hubspot"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "INTEGER",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            32,
+            0,
+            1,
+            0,
+            478
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies",
+          "analytics.seeds.account_overrides"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 3,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "bucket",
+          "raw_spellings",
+          "companies"
+        ],
+        "types": [
+          "VARCHAR",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            "Enterprise",
+            4,
+            66
+          ],
+          [
+            "Mid-Market",
+            5,
+            172
+          ],
+          [
+            "Partner",
+            1,
+            3
+          ],
+          [
+            "SMB",
+            4,
+            251
+          ],
+          [
+            "Unknown",
+            0,
+            32
+          ]
+        ],
+        "row_count": 5,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_companies"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      },
+      {
+        "index": 4,
+        "status": "ok",
+        "line": null,
+        "shape": "columnar",
+        "columns": [
+          "deals",
+          "lost",
+          "design_partner_blank",
+          "pilot_blank",
+          "reseller_blank",
+          "orphan_company"
+        ],
+        "types": [
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT",
+          "BIGINT"
+        ],
+        "cells": [
+          [
+            437,
+            83,
+            422,
+            378,
+            395,
+            0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false,
+        "tables": [
+          "analytics.raw.hubspot_deals"
+        ],
+        "notes": [],
+        "warnings": [],
+        "error": null,
+        "reason": null,
+        "stage": null
+      }
+    ],
+    "statement_count": 5,
+    "ok_count": 5,
+    "failed_count": 0,
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

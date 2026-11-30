@@ -1,14 +1,49 @@
+# Python environments, caches, and build output
 .venv/
+.cache/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 .ruff_cache/
-target/
-dbt_packages/
-logs/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# DuckDB warehouse: rebuilt from raw/ by `choam-nrr build`, never committed.
+# The raw sources under raw/ and tests/fixtures/truth.json ARE committed.
 warehouse/
 *.duckdb
 *.duckdb.wal
+*.duckdb.tmp/
+.data/
+
+# dbt output (package-lock.yml stays committed, like any lockfile)
+target/
+logs/
+dbt_packages/
+.user.yml
+
+# Dex: config, cache, snapshot, drift, plans and review evidence stay visible
+# to Git. Query and spend ledgers, locks and atomic-write temp files are local.
+.dex/*.jsonl
+.dex/*.lock
+.dex/**/.*.tmp
+
+# Local credentials (allow a checked-in example)
 .env
-.dex/ledger*
+.env.*
+!.env.example
+
+# Node (npx skills leaves nothing here, but keep it out if a tool does)
+node_modules/
+
+# Editors and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
 .DS_Store
+Thumbs.db

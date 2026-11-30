@@ -1,0 +1,34 @@
+period,end_customer,sku,qty,net_usd,statement_version
+2026-07,Arrakis Labs Corp,PLT-SIETCH,1,84.15,1
+2026-07,Arrakis Labs Corp,SEAT-SIETCH,4,98.60,1
+2026-07,Arrakis Labs Corp,CRD,68519,82.48,1
+2026-07,Balut Fintech LLC,PLT-LANDSRAAD,1,424.15,1
+2026-07,Balut Fintech LLC,SEAT-LANDSRAAD,5,165.75,1
+2026-07,Balut Health llc,PLT-SIETCH,1,84.15,1
+2026-07,Balut Health llc,SEAT-SIETCH,4,98.60,1
+2026-07,Balut Health llc,CRD,60883,69.50,1
+2026-07,Bellos Health Inc. (Neukunde),PLT-SIETCH,1,84.15,1
+2026-07,Bellos Health Inc. (Neukunde),SEAT-SIETCH,2,49.30,1
+2026-07,Ecaz Workks LLC,PLT-LANDSRAAD,1,424.15,1
+2026-07,Ecaz Workks LLC,SEAT-LANDSRAAD,6,198.90,1
+2026-07,Ecaz Workks LLC,CRD,110245,15.67,1
+2026-07,Ishia Networks Corp.,PLT-LANDSRAAD,1,424.15,1
+2026-07,Ishia Networks Corp.,SEAT-LANDSRAAD,10,331.50,1
+2026-07,Ishia Networks Corp.,CRD,165281,99.88,1
+2026-07,Kaitain Aerospace llc,PLT-SIETCH,1,84.15,1
+2026-07,Kaitain Aerospace llc,SEAT-SIETCH,4,98.60,1
+2026-07,Kaitain Aerospace llc,CRD,35929,27.08,1
+2026-07,Kirana Software Corporation,PLT-LANDSRAAD,1,424.15,1
+2026-07,Kirana Software Corporation,SEAT-LANDSRAAD,7,232.05,1
+2026-07,Kirana Software Corporation,CRD,138493,58.90,1
+2026-07,Quaal Health inc.,PLT-SIETCH,1,84.15,1
+2026-07,Quaal Health inc.,SEAT-SIETCH,4,98.60,1
+2026-07,Quaal Health inc.,CRD,36419,27.91,1
+2026-07,Rhisso Health Llc,PLT-LANDSRAAD,1,424.15,1
+2026-07,Rhisso Health Llc,SEAT-LANDSRAAD,11,364.65,1
+2026-07,Rhisso Health Llc,CRD,135063,53.64,1
+2026-07,Vertree Cloud,PLT-LANDSRAAD,1,424.15,1
+2026-07,Vertree Cloud,SEAT-LANDSRAAD,5,165.75,1
+2026-07,Zanovar Security INC,PLT-LANDSRAAD,1,424.15,1
+2026-07,Zanovar Security INC,SEAT-LANDSRAAD,8,265.20,1
+2026-07,Zanovar Security INC,CRD,150278,76.93,1

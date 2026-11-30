@@ -1,0 +1,438 @@
+Record ID,Deal Name,Associated Company IDs,Amount,Close Date,Deal Stage,Pipeline,Is design partner,Pilot,Reseller,Contract start date,Contract end date,Deal owner
+30000199,Sikun Works - New business,7410000137,7668.00,09/13/2024,Closed won,default,true,,,,,Edric Ordos
+30000200,Ishia Labs - Enterprise 2025-07,7410000274,28008.00,06/23/2025,Closed won,enterprise,,,,2025-07-01,2027-06-30,Tessia Moritani
+30000299,Ishia Labs - New business,7410000274,,08/03/2024,Closed won,default,true,,,,,Tessia Moritani
+30000399,Faldor Systems - New business,7410000411,8532.00,06/02/2024,Closed won,default,true,,,,,Tessia Tuek
+30000400,Ophelion Dynamics - Enterprise 2025-06,7410000548,11004.00,2025-05-24,Closed won,enterprise,,,,2025-06-01,2026-05-31,Siona Kynes
+30000401,Ophelion Dynamics - Renewal 2026-06,7410000548,8730.00,2026-05-24,Closed won,enterprise,,,,2026-06-01,2026-11-30,Siona Kynes
+30000499,Ophelion Dynamics - New business,7410000548,28128.00,2024-11-08,Closed won,default,,,,,,Siona Kynes
+30000500,Ishia Robotics - Enterprise 2025-05,7410000685,4500.00,2025-04-23,Closed won,enterprise,,,,2025-05-01,2025-10-31,Tessia Moritani
+30000501,Ishia Robotics - Renewal 2025-11,7410000685,9636.00,2025-10-24,Closed won,enterprise,,,,2025-11-01,2026-10-31,Tessia Moritani
+30000599,Ishia Robotics - New business,7410000685,8328.00,2024-12-04,Closed won,default,,,,,,Tessia Moritani
+30000699,Corrin Security - New business,7410001096,10668.00,2024-08-12,Closed won,default,true,,,,,Tessia Moritani
+30000700,Poritrin Works - Enterprise 2025-05,7410001233,7203.60,04/23/2025,Closed won,enterprise,,,,2025-05-01,2026-04-30,Siona Kynes
+30000701,Poritrin Works - Renewal 2026-05,7410001233,11404.80,04/23/2026,Closed won,enterprise,,,,2026-05-01,2027-04-30,Siona Kynes
+30000799,Poritrin Works - New business,7410001233,,2024-12-22,Closed won,default,true,true,,,,Siona Kynes
+30000899,Unsidor Foundry - New business,7410001370,,2024-10-11,Closed won,default,,,,,,Chani Idaho
+30000900,Ecaz Networks - Enterprise 2025-06,7410001507,2001.00,2025-05-24,Closed won,enterprise,,,,2025-06-01,2025-08-31,Tessia Moritani
+30000901,Ecaz Networks - Renewal 2025-09,7410001507,8388.00,2025-08-24,Closed won,enterprise,,,,2025-09-01,2026-08-31,Tessia Moritani
+30000902,Ecaz Networks - Renewal 2026-09,7410001507,5466.00,2026-08-24,Closed won,enterprise,,,,2026-09-01,2027-02-28,Tessia Moritani
+30000999,Ecaz Networks - New business,7410001507,33396.00,2024-07-12,Closed won,default,true,,,,,Tessia Moritani
+30001000,Pilargo Dynamics - Enterprise 2025-08,7410001644,6296.40,07/24/2025,Closed won,enterprise,,,,2025-08-01,2026-07-31,Tessia Tuek
+30001001,Pilargo Dynamics - Renewal 2026-08,7410001644,8618.40,2026-07-24,Closed won,enterprise,,,,2026-08-01,2027-07-31,Tessia Tuek
+30001099,Pilargo Dynamics - New business,7410001644,11136.00,2024-11-12,Closed won,default,true,,,,,Tessia Tuek
+30001100,Mordan Software - Enterprise 2025-08,7410001781,12996.00,07/24/2025,Closed won,enterprise,,,,2025-08-01,2026-07-31,Tessia Tuek
+30001101,Mordan Software - Renewal 2026-08,7410001781,15612.00,2026-07-24,Closed won,enterprise,,,,2026-08-01,2027-07-31,Tessia Tuek
+30001199,Mordan Software - New business,7410001781,34572.00,11/23/2024,Closed won,default,true,,,,,Tessia Tuek
+30001299,Elacca Security - New business,7410001918,11136.00,07/02/2024,Closed won,default,1,,,,,Tessia Tuek
+30001300,Orvak Analytics - Enterprise 2025-04,7410002055,6996.00,2025-03-24,Closed won,enterprise,,,,2025-04-01,2026-03-31,Edric Ordos
+30001301,Orvak Analytics - Renewal 2026-04,7410002055,9408.00,03/24/2026,Closed won,enterprise,,,,2026-04-01,2027-03-31,Edric Ordos
+30001399,Orvak Analytics - New business,7410002055,7860.00,08/01/2024,Closed won,default,1,pilot,,,,Edric Ordos
+30001400,Giedi Labs - Enterprise 2025-04,7410002192,4503.60,2025-03-24,Closed won,enterprise,,,,2025-04-01,2026-03-31,Siona Rabban
+30001401,Giedi Labs - Renewal 2026-04,7410002192,5810.40,2026-03-24,Closed won,enterprise,,,,2026-04-01,2027-03-31,Siona Rabban
+30001499,Giedi Labs - New business,7410002192,,2024-07-08,Closed won,default,true,,,,,Siona Rabban
+30001599,Tupile Mobility - New business,7410002329,8796.00,2024-11-11,Closed won,default,true,,,,,Bijaz Nefud
+30001600,Niushe Mobility - Enterprise 2025-04,7410002466,5004.00,03/24/2025,Closed won,enterprise,,,,2025-04-01,2026-03-31,Chani Idaho
+30001601,Niushe Mobility - Renewal 2026-04,7410002466,5892.00,2026-03-24,Closed won,enterprise,,,,2026-04-01,2027-03-31,Chani Idaho
+30001699,Niushe Mobility - New business,7410002466,,09/17/2024,Closed won,default,true,true,,,,Chani Idaho
+30001799,Chusuk Mobility - New business,7410002603,32220.00,2024-07-17,Closed won,default,1,true,,,,Edric Ordos
+30001899,Indari Foundry - New business,7410002740,6276.00,07/18/2024,Closed won,default,true,,,,,Tessia Tuek
+30001999,Orvak Software - New business,7410002877,,11/17/2024,Closed won,default,,,,,,Chani Idaho
+30002099,Jenning Devices - New business,7410003014,,2026-04-21,Closed won,default,,,,,,Chani Hawat
+30002199,Sansin AI - New business,7410003151,2580.00,2025-07-20,Closed won,default,,true,,,,Chani Hawat
+30002299,Parmentier Robotics - New business,7410003288,,04/10/2025,Closed won,default,,,,,,Bijaz Nefud
+30002399,Ginaz Genomics - New business,7410003425,,2025-05-14,Closed won,default,,,,,,Chani Hawat
+30002499,Jenning Materials - New business,7410003562,7236.00,09/18/2024,Closed won,default,,,,,,Bijaz Nefud
+30002599,Poritrin Software - New business,7410003699,2328.00,2025-09-25,Closed won,default,,,,,,Tessia Moritani
+30002699,Chusuk Energy - New business,7410003836,2364.00,2025-10-23,Closed won,default,,,,,,Edric Ordos
+30002799,Ishia Devices - New business,7410003973,1500.00,2025-06-01,Closed won,default,,,,,,Bijaz Nefud
+30002899,Chusuk Materials - New business,7410004110,2052.00,09/20/2025,Closed won,default,,,,,,Siona Kynes
+30002999,Hagal Networks - New business,7410004247,,01/18/2025,Closed won,default,,,,,,Chani Hawat
+30003099,Tupile Cloud - New business,7410004384,,2025-01-14,Closed won,default,,,,,,Tessia Tuek
+30003199,Lankiveil Media - New business,7410004521,9732.00,04/02/2026,Closed won,default,,,,,,Tessia Tuek
+30003299,Cedran Cloud - New business,7410004658,,2024-08-04,Closed won,default,,,,,,Edric Ordos
+30003399,Lampadas Fintech - New business,7410004795,2580.00,11/01/2025,Closed won,default,,,,,,Chani Idaho
+30003499,Salusa Cloud - New business,7410004932,2580.00,2024-07-25,Closed won,default,,,,,,Tessia Tuek
+30003599,Rossak Labs - New business,7410005069,8532.00,08/23/2026,Closed won,default,,,,,,Tessia Moritani
+30003699,Kaitain Payments - New business,7410005206,,06/09/2025,Closed won,default,,,,,,Bijaz Nefud
+30003799,Arrakis Aerospace - New business,7410005343,2580.00,10/20/2025,Closed won,default,,,,,,Chani Hawat
+30003899,Jenning Genomics - New business,7410005480,9732.00,04/09/2025,Closed won,default,,,,,,Edric Ordos
+30003999,Sansin Logistics - New business,7410005617,1884.00,2024-09-05,Closed won,default,,,,,,Chani Idaho
+30004099,Delambre Analytics - New business,7410005754,8532.00,2024-11-06,Closed won,default,,,,,,Siona Rabban
+30004199,Unsidor Data - New business,7410005891,7392.00,07/06/2026,Closed won,default,,,,,,Siona Kynes
+30004299,Romo Labs - New business,7410006028,8508.00,10/12/2024,Closed won,default,,,,,,Tessia Moritani
+30004399,Niushe Labs - New business,7410006165,,11/03/2024,Closed won,default,,,,,,Tessia Tuek
+30004499,Jenning Works - New business,7410006302,2364.00,07/04/2025,Closed won,default,,,,,,Bijaz Nefud
+30004599,Ecaz Cloud - New business,7410006439,2232.00,2024-09-10,Closed won,default,,,,,,Bijaz Nefud
+30004699,Romo Software - New business,7410006576,2928.00,06/11/2025,Closed won,default,,,,,,Siona Kynes
+30004799,Hagal Mobility - New business,7410006713,2928.00,06/12/2025,Closed won,default,,,,,,Tessia Moritani
+30004899,Giedi Media - New business,7410006850,8532.00,2025-06-20,Closed won,default,,,,,,Tessia Tuek
+30004999,Rhisso Works - New business,7410006987,2232.00,02/13/2025,Closed won,default,,,,,,Siona Kynes
+30005099,Arrakis Foundry - New business,7410007124,7392.00,08/02/2024,Closed won,default,,,,,,Tessia Tuek
+30005199,Buzzell Works - New business,7410007261,1884.00,04/22/2026,Closed won,default,,,,,,Edric Ordos
+30005299,Chusuk Dynamics - New business,7410007398,2580.00,2026-04-17,Closed won,default,,,,,,Siona Rabban
+30005399,Arrakis Dynamics - New business,7410007535,2928.00,2024-12-22,Closed won,default,,,,,,Tessia Tuek
+30005499,Dur Logistics - New business,7410007672,2232.00,2026-01-09,Closed won,default,,true,,,,Siona Rabban
+30005599,Corrin Materials - New business,7410007809,6276.00,04/15/2025,Closed won,default,,,,,,Tessia Moritani
+30005699,Wallach Dynamics - New business,7410007946,2232.00,2024-11-21,Closed won,default,,true,,,,Siona Kynes
+30005799,Ophelion Cloud - New business,7410008083,7860.00,2024-11-25,Closed won,default,,,,,,Siona Kynes
+30005899,Salusa Systems - New business,7410008220,9828.00,2024-07-01,Closed won,default,,,,,,Tessia Moritani
+30005999,Tupile Logistics - New business,7410008357,11136.00,08/13/2024,Closed won,default,,,,,,Tessia Tuek
+30006099,Corrin Analytics - New business,7410008494,2364.00,01/25/2025,Closed won,default,,,,,,Chani Idaho
+30006199,Poritrin AI - New business,7410008631,2364.00,10/16/2024,Closed won,default,,,,,,Tessia Tuek
+30006299,Jongleur Dynamics - New business,7410008768,,2025-12-01,Closed won,default,,,,,,Siona Rabban
+30006399,Vertree Energy - New business,7410008905,2928.00,2025-09-03,Closed won,default,,,,,,Tessia Moritani
+30006499,Indari Analytics - New business,7410009042,2328.00,03/12/2026,Closed won,default,,,,,,Chani Idaho
+30006599,Gansireed Networks - New business,7410009179,,02/17/2026,Closed won,default,,,,,,Siona Rabban
+30006699,Niushe Aerospace - New business,7410009316,7668.00,12/17/2025,Closed won,default,,,,,,Siona Rabban
+30006799,Romo Data - New business,7410009453,2328.00,2025-01-25,Closed won,default,,,,,,Siona Rabban
+30006899,Tleilaxu Materials - New business,7410009590,2580.00,01/18/2025,Closed won,default,,,,,,Siona Rabban
+30006999,Ecaz Energy - New business,7410009727,2040.00,11/14/2024,Closed won,default,,,,,,Chani Hawat
+30007099,Cedran Data - New business,7410009864,2232.00,2024-09-05,Closed won,default,,,,,,Edric Ordos
+30007199,Balut Data - New business,7410010001,2580.00,2025-09-15,Closed won,default,,,,,,Chani Hawat
+30007299,Corrin AI - New business,7410010138,11136.00,04/23/2025,Closed won,default,,,,,,Tessia Tuek
+30007399,Quaal Payments - New business,7410010275,1884.00,2024-08-18,Closed won,default,,,,,,Tessia Tuek
+30007499,Bellos Software - New business,7410010412,8796.00,09/11/2026,Closed won,default,,,,,,Tessia Tuek
+30007599,Naraj AI - New business,7410010549,2232.00,2025-01-10,Closed won,default,,,,,,Bijaz Nefud
+30007699,Wallach Fintech - New business,7410010686,,2025-08-19,Closed won,default,,true,,,,Siona Rabban
+30007799,Rhisso Foundry - New business,7410010823,1776.00,2025-10-18,Closed won,default,,,,,,Tessia Tuek
+30007899,Orvak Works - New business,7410010960,8508.00,2025-10-04,Closed won,default,,,,,,Siona Rabban
+30007999,Cammar Software - New business,7410011097,8532.00,02/03/2025,Closed won,default,,true,,,,Tessia Tuek
+30008099,Quaal Energy - New business,7410011234,2052.00,04/11/2025,Closed won,default,,,,,,Chani Hawat
+30008199,Tleilaxu Health - New business,7410011371,1500.00,2025-07-10,Closed won,default,,,,,,Tessia Moritani
+30008299,Buzzell Health - New business,7410011508,7860.00,10/06/2024,Closed won,default,,,,,,Chani Hawat
+30008399,Niushe Materials - New business,7410011645,2364.00,05/04/2026,Closed won,default,,,,,,Tessia Tuek
+30008499,Naraj Data - New business,7410011782,2580.00,2024-08-12,Closed won,default,,,,,,Siona Rabban
+30008599,Ginaz Cloud - New business,7410011919,1716.00,08/05/2024,Closed won,default,,,,,,Siona Kynes
+30008699,Novebruns Media - New business,7410012056,2364.00,2025-04-03,Closed won,default,,,,,,Siona Kynes
+30008799,Vertree Devices - New business,7410012193,9732.00,12/08/2025,Closed won,default,,,,,,Edric Ordos
+30008899,Poritrin Data - New business,7410012330,8328.00,12/11/2025,Closed won,default,,,,,,Chani Idaho
+30008999,Gamont Aerospace - New business,7410012467,2052.00,11/14/2024,Closed won,default,,,,,,Tessia Moritani
+30009099,Muritan Software - New business,7410012604,,01/12/2025,Closed won,default,,,,,,Chani Hawat
+30009199,Chusuk Security - New business,7410012741,2580.00,08/06/2024,Closed won,default,,,,,,Edric Ordos
+30009299,Anbus AI - New business,7410012878,2328.00,09/23/2025,Closed won,default,,,,,,Siona Kynes
+30009399,Zanovar Energy - New business,7410013015,2928.00,09/23/2024,Closed won,default,,,,,,Siona Rabban
+30009499,Lampadas Robotics - New business,7410013152,2580.00,02/17/2025,Closed won,default,,,,,,Tessia Tuek
+30009599,Ecaz Security - New business,7410013289,,06/16/2025,Closed won,default,,,,,,Siona Rabban
+30009699,Muritan Security - New business,7410013426,8328.00,2025-11-19,Closed won,default,,,,,,Chani Idaho
+30009799,Ecaz Systems - New business,7410013563,2232.00,05/01/2026,Closed won,default,,,,,,Tessia Tuek
+30009899,Vertree Dynamics - New business,7410013700,7860.00,2025-08-12,Closed won,default,,,,,,Edric Ordos
+30009999,Zanovar Mobility - New business,7410013837,2364.00,09/17/2024,Closed won,default,,,,,,Tessia Tuek
+30010099,Ishia Foundry - New business,7410013974,7392.00,2025-09-14,Closed won,default,,,,,,Siona Kynes
+30010199,Dur Analytics - New business,7410014111,2928.00,03/18/2026,Closed won,default,,,,,,Chani Hawat
+30010299,Dur Cloud - New business,7410014248,1500.00,2025-04-01,Closed won,default,,,,,,Chani Hawat
+30010399,Harmonthep Logistics - New business,7410014385,2580.00,11/14/2025,Closed won,default,,,,,,Edric Ordos
+30010499,Unsidor AI - New business,7410014522,2928.00,2026-02-19,Closed won,default,,,,,,Chani Idaho
+30010599,Kreutz Genomics - New business,7410014659,9732.00,10/04/2025,Closed won,default,,,,,,Bijaz Nefud
+30010699,Pilargo Labs - New business,7410014796,2364.00,2025-10-13,Closed won,default,,,,,,Edric Ordos
+30010799,Yorba Fintech - New business,7410014933,2580.00,12/21/2024,Closed won,default,,,,,,Chani Idaho
+30010899,Wallach Health - New business,7410015070,1500.00,07/24/2025,Closed won,default,,,,,,Edric Ordos
+30010999,Salusa Works - New business,7410015207,10668.00,2024-10-23,Closed won,default,,,,,,Tessia Tuek
+30011099,Rhisso AI - New business,7410015344,2580.00,11/14/2024,Closed won,default,,,,,,Siona Rabban
+30022100,Salusa Robotics - Enterprise 2025-09,7410030551,3996.00,2025-08-24,Closed won,enterprise,,,,2025-09-01,2026-08-31,Chani Hawat
+30022101,Salusa Robotics - Renewal 2026-09,7410030551,3456.00,08/24/2026,Closed won,enterprise,,,,2026-09-01,2027-02-28,Chani Hawat
+30022199,Salusa Robotics - New business,7410030551,33528.00,06/18/2025,Closed won,default,,,,,,Chani Hawat
+30022299,Cammar Analytics - New business,7410030688,7764.00,09/13/2024,Closed won,default,,,,,,Chani Hawat
+30022399,Tupile Dynamics - New business,7410030825,1884.00,2024-08-21,Closed won,default,,,,,,Tessia Tuek
+30022499,Poritrin Devices - New business,7410030962,2580.00,2024-08-22,Closed won,default,,,,,,Chani Hawat
+30022599,Orvak Payments - New business,7410031099,2580.00,09/19/2024,Closed won,default,,,,,,Chani Hawat
+30022699,Kreutz Security - New business,7410031236,7020.00,2025-08-22,Closed won,default,,,,,,Siona Rabban
+30022700,Faldor Fintech - Enterprise 2025-09,7410031647,5004.00,08/24/2025,Closed won,enterprise,,,,2025-09-01,2026-08-31,Edric Ordos
+30022701,Faldor Fintech - Renewal 2026-09,7410031647,4092.00,08/24/2026,Closed won,enterprise,,,,2026-09-01,2027-02-28,Edric Ordos
+30022799,Faldor Fintech - New business,7410031647,10200.00,04/07/2025,Closed won,default,,,,,,Edric Ordos
+30022899,Cedran Networks - New business,7410031784,1716.00,2025-09-06,Closed won,default,,,,,,Chani Hawat
+30022999,Ophelion Genomics - New business,7410031921,9732.00,2024-10-03,Closed won,default,,,,,,Tessia Moritani
+30023099,Caladan Systems - New business,7410032332,2580.00,2024-10-18,Closed won,default,,,,,,Edric Ordos
+30023199,Giedi Data - New business,7410032469,10200.00,06/06/2025,Closed won,default,,,,,,Chani Idaho
+30023299,Ginaz Energy - New business,7410032606,,06/08/2024,Closed won,default,,,,,,Edric Ordos
+30023399,Anbus Genomics - New business,7410032743,2328.00,2024-11-16,Closed won,default,,,,,,Edric Ordos
+30023400,Cammar AI - Enterprise 2025-01,7410032880,750.00,2024-12-24,Closed won,enterprise,,,,2025-01-01,2025-03-31,Edric Ordos
+30023401,Cammar AI - Renewal 2025-04,7410032880,3036.00,03/24/2025,Closed won,enterprise,,,,2025-04-01,2026-03-31,Edric Ordos
+30023402,Cammar AI - Renewal 2026-04,7410032880,4368.00,2026-03-24,Closed won,enterprise,,,,2026-04-01,2027-03-31,Edric Ordos
+30023499,Cammar AI - New business,7410032880,10668.00,2024-07-04,Closed won,default,,,,,,Edric Ordos
+30023599,Dur Aerospace - New business,7410033017,,07/23/2024,Closed won,default,,,,,,Edric Ordos
+30023600,Hulasa Mobility - Enterprise 2025-06,7410033154,5004.00,05/24/2025,Closed won,enterprise,,,,2025-06-01,2026-05-31,Chani Hawat
+30023601,Hulasa Mobility - Renewal 2026-06,7410033154,1503.00,2026-05-24,Closed won,enterprise,,,,2026-06-01,2026-08-31,Chani Hawat
+30023602,Hulasa Mobility - Renewal 2026-09,7410033154,6360.00,2026-08-24,Closed won,enterprise,,,,2026-09-01,2027-08-31,Chani Hawat
+30023699,Hulasa Mobility - New business,7410033154,,06/15/2024,Closed won,default,,,,,,Chani Hawat
+30023700,Naraj Health - Enterprise 2025-10,7410033291,11004.00,09/23/2025,Closed won,enterprise,,,,2025-10-01,2026-09-30,Siona Kynes
+30023701,Naraj Health - Renewal 2026-10,7410033291,17964.00,2026-09-23,Closed won,enterprise,,,,2026-10-01,2027-09-30,Siona Kynes
+30023799,Naraj Health - New business,7410033291,28668.00,2025-09-23,Closed won,default,,,,,,Siona Kynes
+30023800,Kreutz Labs - Enterprise 2025-11,7410033428,11004.00,10/24/2025,Closed won,enterprise,,,,2025-11-01,2026-10-31,Bijaz Nefud
+30023899,Kreutz Labs - New business,7410033428,30828.00,10/17/2025,Closed won,default,,,,,,Bijaz Nefud
+30023999,Pilargo Genomics - New business,7410033565,6276.00,2025-01-05,Closed won,default,,,,,,Chani Hawat
+30024099,Orvak AI - New business,7410033702,2688.00,07/13/2025,Closed won,default,,,,,,Chani Idaho
+30024199,Novebruns Logistics - New business,7410033839,1884.00,2025-07-19,Closed won,default,,,,,,Edric Ordos
+30024299,Niushe Genomics - New business,7410033976,2232.00,2025-07-04,Closed won,default,,,,,,Bijaz Nefud
+30024399,Mordan Works - New business,7410034113,2232.00,2025-10-23,Closed won,default,,,,,,Chani Idaho
+30024499,Niushe AI - New business,7410034250,7860.00,2024-07-13,Closed won,default,,,,,,Chani Hawat
+30024500,Lampadas Payments - Enterprise 2025-05,7410034387,1998.00,2025-04-23,Closed won,enterprise,,,,2025-05-01,2025-10-31,Siona Kynes
+30024501,Lampadas Payments - Renewal 2025-11,7410034387,2154.00,10/24/2025,Closed won,enterprise,,,,2025-11-01,2026-04-30,Siona Kynes
+30024502,Lampadas Payments - Renewal 2026-05,7410034387,6048.00,2026-04-23,Closed won,enterprise,,,,2026-05-01,2027-04-30,Siona Kynes
+30024599,Lampadas Payments - New business,7410034387,27048.00,2025-03-19,Closed won,default,,,,,,Siona Kynes
+30024699,Chusuk Aerospace - New business,7410034524,2232.00,01/19/2025,Closed won,default,,,,,,Edric Ordos
+30024799,Balut Foundry - New business,7410034661,7764.00,2024-10-10,Closed won,default,,,,,,Bijaz Nefud
+30024899,Poritrin Aerospace - New business,7410034798,1776.00,06/01/2025,Closed won,default,,,,,,Tessia Moritani
+30024999,Jenning Systems - New business,7410034935,8964.00,2025-11-05,Closed won,default,,,,,,Tessia Tuek
+30025099,Romo Fintech - New business,7410035072,7020.00,2025-10-13,Closed won,default,,,,,,Chani Hawat
+30025199,Rossak Analytics - New business,7410035209,2580.00,2025-07-15,Closed won,default,,,,,,Chani Hawat
+30025299,Sansin Analytics - New business,7410035346,,04/02/2025,Closed won,default,,,,,,Tessia Tuek
+30025300,Ophelion Labs - Enterprise 2025-08,7410035483,5400.00,07/24/2025,Closed won,enterprise,,,,2025-08-01,2026-07-31,Tessia Moritani
+30025301,Ophelion Labs - Renewal 2026-08,7410035483,7171.20,2026-07-24,Closed won,enterprise,,,,2026-08-01,2027-07-31,Tessia Moritani
+30025399,Ophelion Labs - New business,7410035483,9732.00,2024-06-01,Closed won,default,,,,,,Tessia Moritani
+30025499,Faldor Aerospace - New business,7410035620,1884.00,2025-08-18,Closed won,default,,,,,,Tessia Moritani
+30025599,Ginaz Analytics - New business,7410035757,9732.00,2024-06-16,Closed won,default,,,,,,Siona Kynes
+30025699,Lernaeus Mobility - New business,7410035894,8328.00,08/25/2024,Closed won,default,,,,,,Tessia Moritani
+30025799,Salusa Dynamics - New business,7410036031,2040.00,02/24/2025,Closed won,default,,,,,,Edric Ordos
+30025899,Novebruns Cloud - New business,7410036168,2052.00,07/05/2025,Closed won,default,,,,,,Siona Rabban
+30025999,Indari Mobility - New business,7410036305,7860.00,2025-05-13,Closed won,default,,,,,,Tessia Tuek
+30026099,Cammar Aerospace - New business,7410036716,8100.00,2024-11-02,Closed won,default,,,,,,Chani Hawat
+30026199,Dur Software - New business,7410036853,9264.00,2024-11-25,Closed won,default,,,,,,Chani Idaho
+30026200,Kirana Logistics - Enterprise 2024-12,7410036990,25992.00,2024-11-23,Closed won,enterprise,,,,2024-12-01,2026-11-30,Chani Idaho
+30026299,Kirana Logistics - New business,7410036990,,2024-11-19,Closed won,default,,,,,,Chani Idaho
+30026300,Cedran Devices - Enterprise 2024-10,7410037127,6498.00,2024-09-23,Closed won,enterprise,,,,2024-10-01,2025-03-31,Bijaz Nefud
+30026301,Cedran Devices - Renewal 2025-04,7410037127,3507.00,03/24/2025,Closed won,enterprise,,,,2025-04-01,2025-06-30,Bijaz Nefud
+30026302,Cedran Devices - Renewal 2025-07,7410037127,14580.00,2025-06-23,Closed won,enterprise,,,,2025-07-01,2026-06-30,Bijaz Nefud
+30026303,Cedran Devices - Renewal 2026-07,7410037127,11352.00,06/23/2026,Closed won,enterprise,,,,2026-07-01,2026-12-31,Bijaz Nefud
+30026399,Cedran Devices - New business,7410037127,9264.00,2024-09-22,Closed won,default,,,,,,Bijaz Nefud
+30026499,Muritan Health - New business,7410037264,,2024-07-02,Closed won,default,,,,,,Tessia Moritani
+30026599,Chusuk Fintech - New business,7410037401,2052.00,12/05/2024,Closed won,default,,,,,,Chani Hawat
+30026600,Niushe Health - Enterprise 2025-04,7410037538,3996.00,03/24/2025,Closed won,enterprise,,,,2025-04-01,2026-03-31,Bijaz Nefud
+30026601,Niushe Health - Renewal 2026-04,7410037538,5268.00,2026-03-24,Closed won,enterprise,,,,2026-04-01,2027-03-31,Bijaz Nefud
+30026699,Niushe Health - New business,7410037538,6276.00,03/06/2025,Closed won,default,,,,,,Bijaz Nefud
+30026799,Kreutz Materials - New business,7410037949,2040.00,06/14/2026,Closed won,default,,,,,,Chani Hawat
+30026899,Kaitain Networks - New business,7410038086,,10/15/2025,Closed won,default,,,,,,Siona Kynes
+30026900,Yorba Networks - Enterprise 2025-03,7410038223,14004.00,2025-02-21,Closed won,enterprise,,,,2025-03-01,2026-02-28,Bijaz Nefud
+30026901,Yorba Networks - Renewal 2026-03,7410038223,19452.00,2026-02-21,Closed won,enterprise,,,,2026-03-01,2027-02-28,Bijaz Nefud
+30026999,Yorba Networks - New business,7410038223,34068.00,2025-01-11,Closed won,default,,,,,,Bijaz Nefud
+30027099,Elacca Robotics - New business,7410038360,2052.00,2025-10-02,Closed won,default,,,,,,Tessia Moritani
+30027100,Pilargo Software - Enterprise 2025-08,7410038497,11004.00,07/24/2025,Closed won,enterprise,,,,2025-08-01,2026-07-31,Chani Idaho
+30027101,Pilargo Software - Renewal 2026-08,7410038497,15804.00,2026-07-24,Closed won,enterprise,,,,2026-08-01,2027-07-31,Chani Idaho
+30027199,Pilargo Software - New business,7410038497,36924.00,2025-07-17,Closed won,default,,,,,,Chani Idaho
+30027299,Mordan Analytics - New business,7410038634,8532.00,2024-07-08,Closed won,default,,,,,,Chani Hawat
+30027300,Vertree Labs - Enterprise 2025-09,7410039182,899.10,2025-08-24,Closed won,enterprise,,,,2025-09-01,2025-11-30,Siona Rabban
+30027301,Vertree Labs - Renewal 2025-12,7410039182,3801.60,2025-11-23,Closed won,enterprise,,,,2025-12-01,2026-11-30,Siona Rabban
+30027399,Vertree Labs - New business,7410039182,7764.00,2025-04-17,Closed won,default,,,,,,Siona Rabban
+30027499,Elacca Networks - New business,7410039730,2580.00,2024-06-08,Closed won,default,,,,,,Siona Rabban
+30027500,Muritan Works - Enterprise 2025-11,7410039867,6000.00,2025-10-24,Closed won,enterprise,,,,2025-11-01,2026-10-31,Edric Ordos
+30027599,Muritan Works - New business,7410039867,,10/23/2025,Closed won,default,,,,,,Edric Ordos
+30027699,Giedi Systems - New business,7410040004,7392.00,2024-07-06,Closed won,default,,,,,,Chani Idaho
+30027700,Hulasa Data - Enterprise 2025-02,7410040141,9996.00,2025-01-24,Closed won,enterprise,,,,2025-02-01,2026-01-31,Tessia Tuek
+30027701,Hulasa Data - Renewal 2026-02,7410040141,11124.00,2026-01-24,Closed won,enterprise,,,,2026-02-01,2027-01-31,Tessia Tuek
+30027799,Hulasa Data - New business,7410040141,8328.00,01/21/2025,Closed won,default,,,,,,Tessia Tuek
+30027899,Ginaz Devices - New business,7410040552,2232.00,2026-01-18,Closed won,default,,true,,,,Tessia Moritani
+30027999,Hagal Fintech - New business,7410040689,8796.00,08/03/2024,Closed won,default,,true,,,,Chani Idaho
+30028099,Elacca Analytics - New business,7410040826,2364.00,08/05/2024,Closed won,default,,,,,,Chani Idaho
+30028199,Cammar Mobility - New business,7410040963,1716.00,03/10/2025,Closed won,default,,,,,,Siona Kynes
+30028299,Sansin Devices - New business,7410041100,2328.00,06/24/2024,Closed won,default,,,,,,Tessia Moritani
+30028300,Dur Networks - Enterprise 2025-09,7410041237,12000.00,2025-08-24,Closed won,enterprise,,,,2025-09-01,2026-08-31,Siona Rabban
+30028301,Dur Networks - Renewal 2026-09,7410041237,4638.00,2026-08-24,Closed won,enterprise,,,,2026-09-01,2026-11-30,Siona Rabban
+30028399,Dur Networks - New business,7410041237,26208.00,08/04/2025,Closed won,default,,,,,,Siona Rabban
+30028499,Balut Systems - New business,7410041374,9264.00,07/25/2024,Closed won,default,,,,,,Tessia Moritani
+30028599,Bellos Mobility - New business,7410041511,2364.00,2025-05-15,Closed won,default,,,,,,Chani Idaho
+30028699,Arrakis Works - New business,7410041648,7860.00,08/22/2024,Closed won,default,,,,,,Tessia Moritani
+30028799,Unsidor Works - New business,7410042059,8880.00,02/02/2025,Closed won,default,,,,,,Bijaz Nefud
+30028899,Harmonthep Security - New business,7410042196,2580.00,10/15/2025,Closed won,default,,,,,,Siona Kynes
+30028999,Ecaz Health - New business,7410042333,6276.00,2025-04-25,Closed won,default,,,,,,Edric Ordos
+30029000,Jenning Software - Enterprise 2025-05,7410042470,3996.00,04/23/2025,Closed won,enterprise,,,,2025-05-01,2026-04-30,Edric Ordos
+30029001,Jenning Software - Renewal 2026-05,7410042470,2778.00,2026-04-23,Closed won,enterprise,,,,2026-05-01,2026-10-31,Edric Ordos
+30029099,Jenning Software - New business,7410042470,30288.00,06/12/2024,Closed won,default,,,,,,Edric Ordos
+30029199,Gansireed Data - New business,7410042607,8328.00,2025-07-07,Closed won,default,,,,,,Chani Hawat
+30029299,Mordan Logistics - New business,7410042744,9828.00,10/13/2024,Closed won,default,,,,,,Siona Kynes
+30029399,Unsidor Logistics - New business,7410042881,9828.00,04/08/2025,Closed won,default,,true,,,,Siona Rabban
+30029400,Hulasa Aerospace - Enterprise 2025-09,7410043429,12000.00,2025-08-24,Closed won,enterprise,,,,2025-09-01,2026-08-31,Chani Idaho
+30029401,Hulasa Aerospace - Renewal 2026-09,7410043429,17832.00,2026-08-24,Closed won,enterprise,,,,2026-09-01,2027-08-31,Chani Idaho
+30029499,Hulasa Aerospace - New business,7410043429,35160.00,08/02/2025,Closed won,default,,,,,,Chani Idaho
+30029599,Giedi Foundry - New business,7410043566,9732.00,2025-07-11,Closed won,default,,,,,,Siona Kynes
+30029699,Arrakis Networks - New business,7410043703,9264.00,2024-12-24,Closed won,default,,,,,,Siona Rabban
+30029799,Rossak Systems - New business,7410043840,2928.00,2025-07-22,Closed won,default,,,,,,Siona Rabban
+30029899,Tleilaxu Dynamics - New business,7410043977,1716.00,2024-08-22,Closed won,default,,,,,,Chani Hawat
+30029900,Anbus Robotics - Enterprise 2026-01,7410044114,3996.00,2025-12-24,Closed won,enterprise,,,,2026-01-01,2026-12-31,Tessia Tuek
+30029999,Anbus Robotics - New business,7410044114,37512.00,2025-12-23,Closed won,default,,,,,,Tessia Tuek
+30030099,Chusuk Data - New business,7410044251,9264.00,12/11/2024,Closed won,default,,,,,,Siona Kynes
+30030199,Cammar Networks - New business,7410044388,,07/09/2025,Closed won,default,,,,,,Tessia Moritani
+30030299,Gansireed Energy - New business,7410044525,8796.00,2025-04-07,Closed won,default,,,,,,Chani Idaho
+30030399,Poritrin Health - New business,7410044662,2328.00,2025-02-22,Closed won,default,,,,,,Chani Hawat
+30030400,Jongleur Materials - Enterprise 2025-11,7410044799,999.00,10/24/2025,Closed won,enterprise,,,,2025-11-01,2026-01-31,Tessia Moritani
+30030401,Jongleur Materials - Renewal 2026-02,7410044799,2136.00,2026-01-24,Closed won,enterprise,,,,2026-02-01,2026-07-31,Tessia Moritani
+30030402,Jongleur Materials - Renewal 2026-08,7410044799,4884.00,07/24/2026,Closed won,enterprise,,,,2026-08-01,2027-07-31,Tessia Moritani
+30030499,Jongleur Materials - New business,7410044799,31044.00,10/02/2025,Closed won,default,,,,,,Tessia Moritani
+30030599,Novebruns Security - New business,7410044936,11136.00,12/09/2025,Closed won,default,,,,,,Tessia Tuek
+30030600,Giedi Mobility - Enterprise 2025-07,7410045073,9000.00,06/23/2025,Closed won,enterprise,,,,2025-07-01,2026-06-30,Chani Hawat
+30030601,Giedi Mobility - Renewal 2026-07,7410045073,11796.00,06/23/2026,Closed won,enterprise,,,,2026-07-01,2027-06-30,Chani Hawat
+30030699,Giedi Mobility - New business,7410045073,7860.00,01/04/2025,Closed won,default,,,,,,Chani Hawat
+30030799,Giedi Security - New business,7410045484,2580.00,09/13/2024,Closed won,default,,,,,,Tessia Moritani
+30030899,Quaal Foundry - New business,7410045621,2232.00,06/01/2024,Closed won,default,,,,,,Tessia Tuek
+30030999,Delambre Systems - New business,7410045758,2580.00,01/12/2025,Closed won,default,,,,,,Bijaz Nefud
+30031099,Buzzell Foundry - New business,7410045895,8796.00,02/23/2025,Closed won,default,,,,,,Chani Hawat
+30031100,Lernaeus Networks - Enterprise 2026-06,7410046032,3996.00,05/24/2026,Closed won,enterprise,,,,2026-06-01,2027-05-31,Chani Hawat
+30031199,Lernaeus Networks - New business,7410046032,10260.00,05/04/2026,Closed won,default,,,,,,Chani Hawat
+30031299,Ginaz Health - New business,7410046169,7236.00,2024-12-06,Closed won,default,,,,,,Edric Ordos
+30031300,Quaal Security - Enterprise 2025-03,7410046306,8004.00,2025-02-21,Closed won,enterprise,,,,2025-03-01,2026-02-28,Siona Kynes
+30031301,Quaal Security - Renewal 2026-03,7410046306,4788.00,02/21/2026,Closed won,enterprise,,,,2026-03-01,2026-08-31,Siona Kynes
+30031302,Quaal Security - Renewal 2026-09,7410046306,11664.00,2026-08-24,Closed won,enterprise,,,,2026-09-01,2027-08-31,Siona Kynes
+30031399,Quaal Security - New business,7410046306,29868.00,2025-02-07,Closed won,default,,,,,,Siona Kynes
+30031499,Rhisso Devices - New business,7410046443,8328.00,08/03/2024,Closed won,default,,,,,,Chani Idaho
+30031599,Hulasa Software - New business,7410046580,1884.00,2025-07-04,Closed won,default,,,,,,Bijaz Nefud
+30031699,Romo Aerospace - New business,7410046717,2232.00,06/09/2024,Closed won,default,,,,,,Siona Kynes
+30031799,Wallach Security - New business,7410046854,2580.00,2025-07-12,Closed won,default,,,,,,Siona Rabban
+30031899,Tupile Foundry - New business,7410046991,7236.00,11/02/2024,Closed won,default,,,,,,Tessia Tuek
+30031900,Cammar Payments - Enterprise 2025-09,7410047402,3498.00,2025-08-24,Closed won,enterprise,,,,2025-09-01,2026-02-28,Siona Kynes
+30031901,Cammar Payments - Renewal 2026-03,7410047402,8724.00,02/21/2026,Closed won,enterprise,,,,2026-03-01,2027-02-28,Siona Kynes
+30031999,Cammar Payments - New business,7410047402,10200.00,07/05/2025,Closed won,default,,,,,,Siona Kynes
+30032099,Indari Networks - New business,7410047539,,2025-06-10,Closed won,default,,,,,,Chani Hawat
+30032199,Lernaeus Materials - New business,7410047676,9732.00,2024-11-14,Closed won,default,,,,,,Edric Ordos
+30032299,Anbus Aerospace - New business,7410047813,9732.00,07/25/2025,Closed won,default,,,,,,Tessia Moritani
+30032300,Mordan AI - Enterprise 2025-09,7410047950,4503.60,2025-08-24,Closed won,enterprise,,,,2025-09-01,2026-08-31,Siona Kynes
+30032301,Mordan AI - Renewal 2026-09,7410047950,5767.20,08/24/2026,Closed won,enterprise,,,,2026-09-01,2027-08-31,Siona Kynes
+30032399,Mordan AI - New business,7410047950,31632.00,2025-08-15,Closed won,default,,,,,,Siona Kynes
+30032499,Ecaz Labs - New business,7410048087,1716.00,07/12/2024,Closed won,default,,,,,,Tessia Tuek
+30032599,Mordan Data - New business,7410048224,2040.00,2025-10-01,Closed won,default,,,,,,Tessia Tuek
+30032699,Yorba Data - New business,7410048361,8796.00,2025-08-21,Closed won,default,,,,,,Siona Kynes
+30032700,Ophelion Software - Enterprise 2024-12,7410048772,9996.00,11/23/2024,Closed won,enterprise,,,,2024-12-01,2025-11-30,Chani Hawat
+30032701,Ophelion Software - Renewal 2025-12,7410048772,11832.00,2025-11-23,Closed won,enterprise,,,,2025-12-01,2026-11-30,Chani Hawat
+30032799,Ophelion Software - New business,7410048772,32220.00,07/16/2024,Closed won,default,,,,,,Chani Hawat
+30032899,Gansireed Genomics - New business,7410048909,2328.00,06/21/2024,Closed won,default,,,,,,Chani Idaho
+30032999,Novebruns Energy - New business,7410049046,1716.00,11/11/2024,Closed won,partner,,,,,,Bijaz Nefud
+30033099,Parmentier Health - New business,7410049183,8532.00,2025-05-25,Closed won,partner,,,Fremen,,,Siona Kynes
+30033199,Yorba Robotics - New business,7410049320,2688.00,04/01/2026,Closed won,partner,,,Fremen Distribution GmbH,,,Siona Rabban
+30033299,Naraj Analytics - New business,7410049457,8100.00,2025-03-19,Closed won,partner,,,Fremen Distribution GmbH,,,Tessia Moritani
+30033399,Novebruns Software - New business,7410049594,2040.00,2024-09-03,Closed won,partner,,,Fremen Distribution GmbH,,,Tessia Moritani
+30033499,Romo AI - New business,7410049731,2040.00,12/07/2025,Closed won,partner,,,Fremen Distribution GmbH,,,Siona Kynes
+30033599,Anbus Analytics - New business,7410049868,2364.00,2026-09-21,Closed won,partner,,,,,,Chani Idaho
+30033699,Faldor Media - New business,7410050005,2688.00,08/10/2024,Closed won,partner,,,Fremen,,,Siona Kynes
+30033799,Gansireed Foundry - New business,7410050142,1716.00,2024-11-21,Closed won,partner,,,Fremen Distribution GmbH,,,Chani Hawat
+30033899,Rhisso Dynamics - New business,7410050279,8532.00,2025-01-02,Closed won,partner,,,Fremen Distribution GmbH,,,Chani Hawat
+30033999,Chusuk Logistics - New business,7410050416,7236.00,10/20/2024,Closed won,partner,,,,,,Tessia Moritani
+30034099,Quaal Labs - New business,7410050553,2364.00,2026-08-24,Closed won,partner,,,Fremen Distribution GmbH,,,Siona Kynes
+30034199,Sansin Software - New business,7410050690,,01/04/2025,Closed won,partner,,,Fremen,,,Edric Ordos
+30034299,Sikun Devices - New business,7410050827,8964.00,08/11/2024,Closed won,partner,,,Fremen Distribution GmbH,,,Siona Rabban
+30034399,Pilargo Works - New business,7410050964,7668.00,2024-09-22,Closed won,partner,,,,,,Siona Rabban
+30034499,Anbus Foundry - New business,7410051101,8100.00,2024-10-06,Closed won,partner,,,Fremen Distribution GmbH,,,Edric Ordos
+30034599,Jenning Mobility - New business,7410051238,2364.00,04/07/2026,Closed won,partner,,,,,,Siona Rabban
+30034699,Novebruns Systems - New business,7410051375,8100.00,02/05/2025,Closed won,partner,,,Fremen Distribution GmbH,,,Chani Idaho
+30034799,Orvak Labs - New business,7410051512,,2026-01-19,Closed won,partner,,,Fremen,,,Chani Idaho
+30034899,Cedran Software - New business,7410051649,1716.00,2026-06-23,Closed won,partner,,,,,,Bijaz Nefud
+30034999,Arrakis Energy - New business,7410051786,2040.00,2026-07-12,Closed won,partner,,,Fremen Distribution GmbH,,,Tessia Moritani
+30035299,Naraj Networks - New business,7410052197,6276.00,02/02/2026,Closed won,partner,,,Guild,,,Chani Idaho
+30035399,Rossak Robotics - New business,7410052334,2328.00,03/18/2026,Closed won,partner,,,,,,Bijaz Nefud
+30035499,Elacca Aerospace - New business,7410052471,6276.00,01/05/2026,Closed won,partner,,,Guild Navigators Ltd,,,Bijaz Nefud
+30035599,Tleilaxu Foundry - New business,7410052608,1500.00,2025-01-09,Closed won,partner,,,Guild Navigators Ltd,,,Chani Idaho
+30035699,Ishia Analytics - New business,7410052745,8508.00,2024-09-08,Closed won,partner,,,Guild,,,Chani Hawat
+30035799,Corrin Devices - New business,7410052882,6276.00,2025-11-06,Closed won,partner,,,,,,Siona Kynes
+30035899,Rossak Works - New business,7410053019,1776.00,09/03/2024,Closed won,partner,,,Guild,,,Siona Kynes
+30035999,Pilargo Mobility - New business,7410053156,2328.00,10/07/2024,Closed won,partner,,,Guild,,,Siona Rabban
+30036099,Lampadas Media - New business,7410053293,,2026-06-05,Closed won,partner,,,Guild Navigators Ltd,,,Edric Ordos
+30036199,Bellos Media - New business,7410053430,1776.00,2025-04-24,Closed won,partner,,,,,,Tessia Moritani
+30036299,Jongleur Aerospace - New business,7410053567,2052.00,2025-12-07,Closed won,partner,,,Guild Navigators Ltd,,,Bijaz Nefud
+30036399,Delambre Energy - New business,7410053704,6648.00,2025-08-25,Closed won,partner,,,Guild Navigators Ltd,,,Bijaz Nefud
+30036499,Tleilaxu Devices - New business,7410053841,6276.00,2026-07-16,Closed won,partner,,,Guild Navigators Ltd,,,Edric Ordos
+30036599,Mordan Robotics - New business,7410053978,7764.00,02/22/2025,Closed won,partner,,,,,,Chani Hawat
+30036699,Chusuk Devices - New business,7410054115,7392.00,01/23/2025,Closed won,partner,,,Guild Navigators Ltd,,,Edric Ordos
+30036799,Lampadas Materials - New business,7410054252,1776.00,2025-01-15,Closed won,partner,,,Guild,,,Siona Rabban
+30036899,Ecaz Media - New business,7410054389,7020.00,10/14/2024,Closed won,partner,,,Guild,,,Tessia Moritani
+30036999,Corrin Energy - New business,7410054526,2328.00,2025-10-21,Closed won,partner,,,Guild Navigators Ltd,,,Edric Ordos
+30037199,Kaitain Aerospace - New business,7410054800,2580.00,2025-10-11,Closed won,partner,,,Spacing Partners Inc,,,Tessia Moritani
+30037299,Arrakis Labs - New business,7410054937,,02/17/2025,Closed won,partner,,,Spacing Partners Inc,,,Bijaz Nefud
+30037399,Balut Health - New business,7410055074,2580.00,01/21/2026,Closed won,partner,,,,,,Bijaz Nefud
+30037499,Kirana Software - New business,7410055211,,12/02/2025,Closed won,partner,,,Spacing Partners Inc,,,Chani Hawat
+30037599,Zanovar Security - New business,7410055348,9264.00,2025-08-23,Closed won,partner,,,Spacing,,,Siona Kynes
+30037699,Hagal Devices - New business,7410055485,2580.00,02/06/2025,Closed won,partner,,,,,,Siona Rabban
+30037799,Quaal Software - New business,7410055622,,2024-10-18,Closed won,partner,,,,,,Siona Rabban
+30037899,Mordan Systems - New business,7410055759,11136.00,06/23/2025,Closed won,partner,,,Spacing Partners Inc,,,Bijaz Nefud
+30037999,Rhisso Health - New business,7410055896,10668.00,11/24/2025,Closed won,partner,,,Spacing,,,Edric Ordos
+30038099,Ecaz Works - New business,7410056033,8796.00,2025-10-25,Closed won,partner,,,Spacing,,,Siona Kynes
+30038199,Quaal Health - New business,7410056170,2580.00,2026-03-07,Closed won,partner,,,Spacing,,,Tessia Tuek
+30038299,Ishia Networks - New business,7410056307,10200.00,12/20/2025,Closed won,partner,,,Spacing,,,Edric Ordos
+30038399,Elacca Software - New business,7410056444,8796.00,2025-05-10,Closed won,partner,,,Spacing Partners Inc,,,Tessia Moritani
+30038499,Vertree Cloud - New business,7410056581,7860.00,2025-02-14,Closed won,partner,,,Spacing Partners Inc,,,Tessia Moritani
+30038599,Balut Fintech - New business,7410056718,8328.00,2026-06-25,Closed won,partner,,,Spacing,,,Chani Idaho
+30038700,Ixian Robotics - Enterprise 2026-03,7410056992,39924.00,02/21/2026,Closed won,enterprise,,,,2026-03-01,2027-02-28,Siona Kynes
+30038799,Ixian Robotics - New business,7410056992,,08/18/2024,Closed won,default,,,,,,Siona Kynes
+30038800,Tleilax Biolabs - Enterprise 2025-02,7410057540,54000.00,2025-01-24,Closed won,enterprise,,,,2025-02-01,2026-01-31,Siona Rabban
+30038801,Tleilax Biolabs - Renewal 2026-02,7410057540,21028.00,01/24/2026,Closed won,enterprise,,,,2026-02-01,2026-05-31,Siona Rabban
+30038899,Tleilax Biolabs - New business,7410057540,55740.00,09/09/2024,Closed won,default,,,,,,Siona Rabban
+30038999,Richese Systems - New business,7410057677,11136.00,2024-11-09,Closed won,partner,,,Spacing,,,Bijaz Nefud
+31016440,Hulasa Health SA - New business,7410016440,27000.00,2025-12-01,Closed lost,default,,true,,,,Chani Idaho
+31016714,Kaitain Systems Inc. - New business,7410016714,22000.00,2024-07-31,Closed lost,default,,true,,,,Edric Ordos
+31016851,Kaitain Logistics GmbH - New business,7410016851,31000.00,2025-09-11,Closed lost,default,,true,,,,Chani Idaho
+31016988,Balut Devices SA - New business,7410016988,32000.00,2026-01-02,Closed lost,default,,,,,,Siona Rabban
+31017125,Sansin Data Ltd - New business,7410017125,14000.00,2026-04-24,Closed lost,default,,true,,,,Siona Kynes
+31017673,Anbus Logistics Limited - New business,7410017673,3000.00,2026-03-16,Closed lost,default,,true,,,,Siona Rabban
+31017947,Caladan Fintech B.V. - New business,7410017947,14000.00,2025-06-02,Closed lost,default,,true,,,,Tessia Tuek
+31018632,Poritrin Mobility AG - New business,7410018632,18000.00,2025-09-28,Closed lost,default,,true,,,,Siona Rabban
+31018906,Muritan Analytics Ltd - New business,7410018906,30000.00,2025-01-02,Closed lost,default,,true,,,,Chani Hawat
+31019043,Ecaz Aerospace Inc. - New business,7410019043,35000.00,2025-11-18,Closed lost,default,,,,,,Chani Idaho
+31019180,Gamont Security LLC - New business,7410019180,32000.00,2024-11-23,Closed lost,default,,true,,,,Siona Kynes
+31019591,Faldor Genomics Inc. - New business,7410019591,7000.00,2024-08-28,Closed lost,default,,true,,,,Siona Rabban
+31020276,Lankiveil Data Ltd - New business,7410020276,14000.00,2026-09-15,Closed lost,default,,,,,,Chani Hawat
+31020413,Vertree Logistics GmbH - New business,7410020413,29000.00,2026-07-20,Closed lost,default,,,,,,Edric Ordos
+31020550,Ophelion Fintech B.V. - New business,7410020550,27000.00,2025-02-15,Closed lost,default,,,,,,Siona Kynes
+31020687,Lernaeus AI LLC - New business,7410020687,10000.00,2025-02-23,Closed lost,default,,true,,,,Bijaz Nefud
+31021235,Chusuk Analytics SA - New business,7410021235,22000.00,2026-05-12,Closed lost,default,,true,,,,Chani Idaho
+31022057,Romo Energy Limited - New business,7410022057,5000.00,2026-03-14,Closed lost,default,,,,,,Edric Ordos
+31022468,Rossak Payments Inc. - New business,7410022468,21000.00,2025-03-21,Closed lost,default,,,,,,Tessia Moritani
+31022742,Harmonthep Software SA - New business,7410022742,11000.00,2025-01-30,Closed lost,default,,,,,,Siona Kynes
+31023016,Sansin Energy GmbH - New business,7410023016,32000.00,2026-08-04,Closed lost,default,,true,,,,Tessia Tuek
+31023427,Mordan Devices Corp. - New business,7410023427,29000.00,2025-03-19,Closed lost,default,,,,,,Tessia Tuek
+31023564,Rossak Networks Corp. - New business,7410023564,4000.00,2025-04-28,Closed lost,default,,true,,,,Siona Kynes
+31023701,Ophelion Media GmbH - New business,7410023701,17000.00,2026-09-18,Closed lost,default,,,,,,Siona Rabban
+31023838,Buzzell Analytics Inc. - New business,7410023838,26000.00,2025-05-02,Closed lost,default,,true,,,,Siona Rabban
+31023975,Yorba Genomics Inc. - New business,7410023975,7000.00,2026-08-21,Closed lost,default,,,,,,Siona Rabban
+31024112,Kaitain Labs Corp. - New business,7410024112,22000.00,2024-12-30,Closed lost,default,,,,,,Siona Rabban
+31024249,Ecaz Foundry Ltd - New business,7410024249,30000.00,2026-04-02,Closed lost,default,,,,,,Siona Rabban
+31024523,Jenning Fintech AG - New business,7410024523,9000.00,2024-08-30,Closed lost,default,,,,,,Siona Kynes
+31024797,Tleilaxu Analytics GmbH - New business,7410024797,31000.00,2024-12-21,Closed lost,default,,true,,,,Siona Kynes
+31024934,Kreutz Robotics Inc. - New business,7410024934,26000.00,2024-07-24,Closed lost,default,,,,,,Tessia Moritani
+31025071,Ishia Security Inc. - New business,7410025071,14000.00,2025-12-14,Closed lost,default,,,,,,Chani Idaho
+31025345,Gansireed Labs Corp. - New business,7410025345,3000.00,2026-05-12,Closed lost,default,,true,,,,Chani Hawat
+31025756,Hulasa Materials AG - New business,7410025756,19000.00,2026-05-15,Closed lost,default,,true,,,,Bijaz Nefud
+31025893,Naraj Robotics Ltd - New business,7410025893,36000.00,2026-09-04,Closed lost,default,,true,,,,Chani Hawat
+31026030,Niushe Security Inc. - New business,7410026030,38000.00,2025-11-17,Closed lost,default,,true,,,,Edric Ordos
+31026441,Ishia AI Ltd. - New business,7410026441,25000.00,2025-11-01,Closed lost,default,,,,,,Tessia Tuek
+31026578,Hagal Robotics Corp. - New business,7410026578,6000.00,2026-10-02,Closed lost,default,,,,,,Siona Kynes
+31026715,Anbus Fintech Inc. - New business,7410026715,36000.00,2026-09-28,Closed lost,default,,true,,,,Tessia Moritani
+31026989,Jenning Networks Ltd - New business,7410026989,17000.00,2024-07-28,Closed lost,default,,,,,,Bijaz Nefud
+31027811,Niushe Payments Inc. - New business,7410027811,39000.00,2026-07-17,Closed lost,default,,true,,,,Siona Kynes
+31028907,Quaal AI GmbH - New business,7410028907,11000.00,2024-07-23,Closed lost,default,,,,,,Bijaz Nefud
+31029592,Caladan Foundry AG - New business,7410029592,3000.00,2025-11-11,Closed lost,default,,true,,,,Bijaz Nefud
+31030140,Indari AI Limited - New business,7410030140,7000.00,2026-09-26,Closed lost,default,,true,,,,Edric Ordos
+31059869,Hulasa Networks SA - New business,7410059869,34000.00,2026-06-04,Closed lost,default,,true,,,,Edric Ordos
+31060280,Novebruns Dynamics Ltd - New business,7410060280,9000.00,2025-05-17,Closed lost,default,,true,,,,Tessia Moritani
+31060417,Novebruns Robotics Corp. - New business,7410060417,24000.00,2024-10-27,Closed lost,default,,,,,,Siona Rabban
+31060554,Bellos Logistics GmbH - New business,7410060554,39000.00,2025-01-18,Closed lost,default,,true,,,,Edric Ordos
+31061102,Rossak AI B.V. - New business,7410061102,31000.00,2026-02-15,Closed lost,default,,true,,,,Bijaz Nefud
+31061239,Vertree Mobility Ltd - New business,7410061239,39000.00,2025-03-21,Closed lost,default,,,,,,Chani Idaho
+31061376,Gansireed Security B.V. - New business,7410061376,33000.00,2026-03-07,Closed lost,default,,,,,,Bijaz Nefud
+31062335,Kirana Materials Inc. - New business,7410062335,10000.00,2026-10-05,Closed lost,default,,true,,,,Tessia Moritani
+31062609,Cedran Logistics B.V. - New business,7410062609,29000.00,2025-10-07,Closed lost,default,,true,,,,Edric Ordos
+31063431,Tupile Networks plc - New business,7410063431,39000.00,2025-08-13,Closed lost,default,,,,,,Siona Rabban
+31063705,Tupile Devices Inc. - New business,7410063705,8000.00,2026-02-28,Closed lost,default,,true,,,,Tessia Tuek
+31064116,Zanovar Aerospace LLC - New business,7410064116,9000.00,2026-07-23,Closed lost,default,,true,,,,Bijaz Nefud
+31064527,Ishia Logistics Ltd - New business,7410064527,18000.00,2026-07-12,Closed lost,default,,true,,,,Chani Idaho
+31064664,Kirana Labs GmbH - New business,7410064664,28000.00,2024-10-25,Closed lost,default,,,,,,Siona Rabban
+31064801,Unsidor Systems Corp. - New business,7410064801,26000.00,2025-07-23,Closed lost,default,,,,,,Bijaz Nefud
+31065075,Balut Works SAS - New business,7410065075,6000.00,2024-08-18,Closed lost,default,,,,,,Chani Hawat
+31065349,Harmonthep Payments B.V. - New business,7410065349,8000.00,2026-08-01,Closed lost,default,,true,,,,Tessia Moritani
+31065760,Dur Fintech Ltd - New business,7410065760,31000.00,2026-09-18,Closed lost,default,,,,,,Edric Ordos
+31065897,Rossak Genomics LLC - New business,7410065897,23000.00,2024-11-17,Closed lost,default,,true,,,,Bijaz Nefud
+31066034,Gamont Materials SAS - New business,7410066034,24000.00,2025-10-19,Closed lost,default,,true,,,,Tessia Tuek
+31066171,Corrin Works SA - New business,7410066171,18000.00,2024-10-15,Closed lost,default,,true,,,,Edric Ordos
+31066308,Quaal Analytics LLC - New business,7410066308,37000.00,2024-10-25,Closed lost,default,,true,,,,Tessia Moritani
+31066582,Muritan Payments LLC - New business,7410066582,12000.00,2026-04-20,Closed lost,default,,,,,,Siona Kynes
+31066719,Novebruns Foundry Corp. - New business,7410066719,33000.00,2025-06-05,Closed lost,default,,,,,,Bijaz Nefud
+31066856,Parmentier AI Inc. - New business,7410066856,36000.00,2026-07-15,Closed lost,default,,true,,,,Bijaz Nefud
+31066993,Wallach Media Ltd - New business,7410066993,33000.00,2026-04-15,Closed lost,default,,true,,,,Tessia Tuek
+31067541,Bellos Genomics B.V. - New business,7410067541,13000.00,2026-10-14,Closed lost,default,,true,,,,Siona Kynes
+31067952,Hagal Security Corp. - New business,7410067952,4000.00,2026-05-23,Closed lost,default,,,,,,Chani Idaho
+31068089,Caladan Data Inc. - New business,7410068089,13000.00,2026-10-22,Closed lost,default,,true,,,,Chani Hawat
+31068774,Faldor Analytics GmbH - New business,7410068774,11000.00,2026-06-12,Closed lost,default,,,,,,Tessia Moritani
+31069185,Rhisso Labs Corp. - New business,7410069185,27000.00,2025-07-11,Closed lost,default,,,,,,Tessia Tuek
+31069596,Sansin Payments SA - New business,7410069596,30000.00,2026-08-25,Closed lost,default,,true,,,,Chani Hawat
+31069733,Jongleur Devices Ltd - New business,7410069733,27000.00,2026-08-12,Closed lost,default,,true,,,,Tessia Tuek
+31069870,Delambre Devices Ltd - New business,7410069870,24000.00,2026-05-16,Closed lost,default,,true,,,,Chani Hawat
+31070144,Poritrin Logistics SAS - New business,7410070144,6000.00,2025-09-01,Closed lost,default,,,,,,Chani Idaho
+31070281,Tleilaxu Media SAS - New business,7410070281,36000.00,2026-11-12,Closed lost,default,,,,,,Siona Kynes
+31070418,Delambre Mobility AG - New business,7410070418,39000.00,2025-06-20,Closed lost,default,,true,,,,Bijaz Nefud
+31071651,Kreutz Devices Limited - New business,7410071651,12000.00,2026-04-10,Closed lost,default,,true,,,,Siona Kynes
+31071925,Hagal Cloud plc - New business,7410071925,40000.00,2025-10-23,Closed lost,default,,,,,,Tessia Tuek

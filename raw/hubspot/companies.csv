@@ -1,0 +1,525 @@
+Record ID,Company name,Company Domain Name,Parent Company ID,Segment,Country/Region,Create Date,Company owner,Lifecycle Stage
+7410000137,Sikun Works SA,sikun-works.fr,,mid market,France,2024-08-07 09:46,Edric Ordos,Customer
+7410000274,Ishia Labs plc,ishia-labs.co.uk,,Small business,United Kingdom,2024-07-16 09:09,Tessia Moritani,Customer
+7410000411,Faldor Systems GmbH,https://www.faldor-systems.de/,,mid market,Germany,2024-06-12 05:24,Tessia Tuek,Customer
+7410000548,Ophelion Dynamics GmbH,OPHELION-DYNAMICS.DE,,MM ,Germany,2024-10-17 00:08,Siona Kynes,customer
+7410000685,Ishia Robotics Inc.,ISHIA-ROBOTICS.COM,,Mid Market,United States,2024-11-24 07:41,Tessia Moritani,customer
+7410000822,Ishia Robotics Platform Team,ishia-robotics-platform-team.com,7410000685,MM,United States,2025-01-15 07:44,Tessia Moritani,Customer
+7410000959,Ishia Robotics Research,ishia-robotics-research.com,7410000685,,United States,2025-01-06 08:02,Tessia Moritani,customer
+7410001096,Corrin Security Corp.,www.corrin-security.com,,Mid Market,United States,2024-07-16 06:07,Tessia Moritani,Customer
+7410001233,Poritrin Works Inc.,www.poritrin-works.com,,Ent,United States,2024-11-02 02:21,Siona Kynes,customer
+7410001370,Unsidor Foundry Inc.,unsidor-foundry.com,,Enterprise,United States,2024-09-22 03:35,Chani Idaho,customer
+7410001507,Ecaz Networks LLC,https://www.ecaz-networks.com/,,ENT,United States,2024-06-08 02:56,Tessia Moritani,Customer
+7410001644,Pilargo Dynamics LLC,pilargo-dynamics.com,,Enterprise,United States,2024-10-06 00:13,Tessia Tuek,customer
+7410001781,Mordan Software Inc.,https://www.mordan-software.com/,,Mid Market,United States,2024-10-18 08:04,Tessia Tuek,Customer
+7410001918,Elacca Security Corp.,www.elacca-security.com,,Enterprise,United States,2024-06-15 09:01,Tessia Tuek,customer
+7410002055,Orvak Analytics Corp.,orvak-analytics.com,,Mid Market,United States,2024-07-22 09:34,Edric Ordos,customer
+7410002192,Giedi Labs LLC,giedi-labs.com,,Enterprise,United States,2024-06-16 02:10,Siona Rabban,customer
+7410002329,Tupile Mobility Inc.,tupile-mobility.com,,SMB ,United States,2024-10-16 05:23,Bijaz Nefud,Customer
+7410002466,Niushe Mobility Ltd,https://www.niushe-mobility.co.uk/,,Enterprise,United Kingdom,2024-08-16 07:13,Chani Idaho,customer
+7410002603,Chusuk Mobility Inc.,https://www.chusuk-mobility.com/,,Mid-Market,United States,2024-06-10 05:00,Edric Ordos,Customer
+7410002740,Indari Foundry plc,indari-foundry.co.uk,,ENT,United Kingdom,2024-06-23 08:00,Tessia Tuek,customer
+7410002877,Orvak Software Corp.,orvak-software.com,,SMB,United States,2024-10-23 03:43,Chani Idaho,Customer
+7410003014,Jenning Devices Inc.,jenning-devices.com,,Small business,United States,2026-03-22 07:10,Chani Hawat,Customer
+7410003151,Sansin AI Inc.,SANSIN-AI.COM,,SMB ,United States,2025-06-15 03:45,Chani Hawat,customer
+7410003288,Parmentier Robotics Corp.,https://www.parmentier-robotics.com/,,mid market,United States,2025-03-08 07:02,Bijaz Nefud,customer
+7410003425,Ginaz Genomics GmbH,www.ginaz-genomics.de,,SMB,Germany,2025-04-03 09:56,Chani Hawat,Customer
+7410003562,Jenning Materials SAS,jenning-materials.fr,,smb,France,2024-08-21 07:01,Bijaz Nefud,customer
+7410003699,Poritrin Software Ltd,poritrin-software.co.uk,,MM,United Kingdom,2025-08-13 08:11,Tessia Moritani,customer
+7410003836,Chusuk Energy SAS,CHUSUK-ENERGY.FR,,SMB,France,2025-09-20 08:25,Edric Ordos,customer
+7410003973,Ishia Devices plc,https://www.ishia-devices.co.uk/,,smb,United Kingdom,2025-05-13 00:43,Bijaz Nefud,Customer
+7410004110,Chusuk Materials Ltd,www.chusuk-materials.co.uk,,Small business,United Kingdom,2025-08-25 02:24,Siona Kynes,customer
+7410004247,Hagal Networks Ltd,hagal-networks.co.uk,,Mid Market,United Kingdom,2024-12-09 09:18,Chani Hawat,customer
+7410004384,Tupile Cloud Corp.,tupile-cloud.com,,Ent,United States,2024-12-23 03:58,Tessia Tuek,customer
+7410004521,Lankiveil Media LLC,https://www.lankiveil-media.com/,,SMB ,United States,2026-03-26 10:00,Tessia Tuek,customer
+7410004658,Cedran Cloud Ltd,www.cedran-cloud.co.uk,,Small business,United Kingdom,2024-07-20 05:02,Edric Ordos,Customer
+7410004795,Lampadas Fintech Inc.,www.lampadas-fintech.ca,,Mid Market,Canada,2025-10-01 04:38,Chani Idaho,customer
+7410004932,Salusa Cloud Inc.,https://www.salusa-cloud.com/,,SMB ,United States,2024-06-10 09:26,Tessia Tuek,customer
+7410005069,Rossak Labs GmbH,ROSSAK-LABS.DE,,Ent,Germany,2026-07-05 09:06,Tessia Moritani,customer
+7410005206,Kaitain Payments LLC,kaitain-payments.com,,Ent,United States,2025-05-25 08:59,Bijaz Nefud,customer
+7410005343,Arrakis Aerospace Ltd.,www.arrakis-aerospace.ca,,Mid-Market,Canada,2025-09-18 00:12,Chani Hawat,Customer
+7410005480,Jenning Genomics Corp.,jenning-genomics.com,,Mid-Market,United States,2025-03-25 05:05,Edric Ordos,customer
+7410005617,Sansin Logistics Inc.,sansin-logistics.com,,Small business,United States,2024-08-08 01:13,Chani Idaho,customer
+7410005754,Delambre Analytics GmbH,delambre-analytics.de,,mid market,Germany,2024-10-15 01:10,Siona Rabban,customer
+7410005891,Unsidor Data Ltd,unsidor-data.co.uk,,MM,United Kingdom,2026-06-05 05:28,Siona Kynes,Customer
+7410006028,Romo Labs Ltd,romo-labs.co.uk,,Mid Market,United Kingdom,2024-09-15 04:03,Tessia Moritani,Customer
+7410006165,Niushe Labs SA,NIUSHE-LABS.FR,,MM ,France,2024-10-01 07:51,Tessia Tuek,customer
+7410006302,Jenning Works GmbH,https://www.jenning-works.de/,,SMB,Germany,2025-06-01 03:43,Bijaz Nefud,Customer
+7410006439,Ecaz Cloud Inc.,www.ecaz-cloud.com,,MM ,United States,2024-08-15 05:13,Bijaz Nefud,customer
+7410006576,Romo Software Corp.,https://www.romo-software.com/,,SMB ,United States,2025-05-18 09:27,Siona Kynes,customer
+7410006713,Hagal Mobility Inc.,www.hagal-mobility.com,,Small business,United States,2025-05-21 01:30,Tessia Moritani,customer
+7410006850,Giedi Media GmbH,giedi-media.de,,mid market,Germany,2025-05-09 08:38,Tessia Tuek,customer
+7410006987,Rhisso Works Inc.,www.rhisso-works.com,,smb,United States,2025-01-18 05:59,Siona Kynes,Customer
+7410007124,Arrakis Foundry Ltd,https://www.arrakis-foundry.co.uk/,,ENT,United Kingdom,2024-07-10 07:34,Tessia Tuek,customer
+7410007261,Buzzell Works Corp.,BUZZELL-WORKS.COM,,SMB ,United States,2026-03-19 05:58,Edric Ordos,customer
+7410007398,Chusuk Dynamics Corp.,https://www.chusuk-dynamics.com/,,SMB ,United States,2026-03-12 08:22,Siona Rabban,Customer
+7410007535,Arrakis Dynamics Corp.,https://www.arrakis-dynamics.com/,,SMB,United States,2024-11-07 01:30,Tessia Tuek,customer
+7410007672,Dur Logistics Corp.,dur-logistics.com,,smb,United States,2025-12-28 08:32,Siona Rabban,Customer
+7410007809,Corrin Materials Limited,corrin-materials.co.uk,,Mid-Market,United Kingdom,2025-03-06 08:04,Tessia Moritani,Customer
+7410007946,Wallach Dynamics Corp.,wallach-dynamics.com,,SMB,United States,2024-10-21 09:57,Siona Kynes,customer
+7410008083,Ophelion Cloud Inc.,www.ophelion-cloud.com,,Small business,United States,2024-10-26 08:35,Siona Kynes,customer
+7410008220,Salusa Systems SAS,https://www.salusa-systems.fr/,,Small business,France,2024-06-13 02:01,Tessia Moritani,Customer
+7410008357,Tupile Logistics Inc.,www.tupile-logistics.com,,Mid Market,United States,2024-07-10 02:42,Tessia Tuek,customer
+7410008494,Corrin Analytics GmbH,corrin-analytics.de,,SMB,Germany,2024-12-18 00:53,Chani Idaho,customer
+7410008631,Poritrin AI AG,https://www.poritrin-ai.de/,,mid market,Germany,2024-09-10 03:53,Tessia Tuek,Customer
+7410008768,Jongleur Dynamics LLC,https://www.jongleur-dynamics.com/,,SMB ,United States,2025-11-25 05:28,Siona Rabban,customer
+7410008905,Vertree Energy Inc.,VERTREE-ENERGY.COM,,SMB ,United States,2025-08-27 08:47,Tessia Moritani,customer
+7410009042,Indari Analytics Ltd,indari-analytics.co.uk,,Mid-Market,United Kingdom,2026-02-02 00:49,Chani Idaho,customer
+7410009179,Gansireed Networks Ltd,gansireed-networks.co.uk,,Mid-Market,United Kingdom,2026-01-01 03:50,Siona Rabban,customer
+7410009316,Niushe Aerospace GmbH,https://www.niushe-aerospace.de/,,mid market,Germany,2025-11-06 05:08,Siona Rabban,Customer
+7410009453,Romo Data Ltd,romo-data.co.uk,,Mid Market,United Kingdom,2024-12-28 05:39,Siona Rabban,customer
+7410009590,Tleilaxu Materials Inc.,tleilaxu-materials.com,,SMB ,United States,2024-12-01 04:42,Siona Rabban,customer
+7410009727,Ecaz Energy AG,ecaz-energy.de,,mid market,Germany,2024-10-13 07:25,Chani Hawat,Customer
+7410009864,Cedran Data LLC,www.cedran-data.com,,SMB,United States,2024-08-18 03:45,Edric Ordos,Customer
+7410010001,Balut Data Inc.,balut-data.com,,SMB ,United States,2025-08-09 01:05,Chani Hawat,customer
+7410010138,Corrin AI LLC,corrin-ai.com,,ENT,United States,2025-03-02 07:23,Tessia Tuek,Customer
+7410010275,Quaal Payments Inc.,https://www.quaal-payments.com/,,SMB ,United States,2024-07-20 00:11,Tessia Tuek,Customer
+7410010412,Bellos Software LLC,bellos-software.com,,Enterprise,United States,2026-08-26 08:33,Tessia Tuek,customer
+7410010549,Naraj AI Inc.,naraj-ai.com,,Small business,United States,2024-12-05 06:58,Bijaz Nefud,customer
+7410010686,Wallach Fintech B.V.,https://www.wallach-fintech.nl/,,MM,Netherlands,2025-07-05 01:30,Siona Rabban,Customer
+7410010823,Rhisso Foundry Ltd,rhisso-foundry.co.uk,,MM ,United Kingdom,2025-09-02 06:13,Tessia Tuek,Customer
+7410010960,Orvak Works Ltd,orvak-works.co.uk,,smb,United Kingdom,2025-09-04 04:05,Siona Rabban,Customer
+7410011097,Cammar Software B.V.,cammar-software.nl,,SMB ,Netherlands,2025-01-19 07:56,Tessia Tuek,customer
+7410011234,Quaal Energy Limited,quaal-energy.co.uk,,SMB,United Kingdom,2025-03-19 03:24,Chani Hawat,Customer
+7410011371,Tleilaxu Health Ltd,https://www.tleilaxu-health.co.uk/,,SMB ,United Kingdom,2025-06-10 09:43,Tessia Moritani,customer
+7410011508,Buzzell Health LLC,buzzell-health.com,,MM ,United States,2024-09-20 05:34,Chani Hawat,Customer
+7410011645,Niushe Materials B.V.,niushe-materials.nl,,smb,Netherlands,2026-04-09 05:39,Tessia Tuek,customer
+7410011782,Naraj Data Corp.,naraj-data.com,,Small business,United States,2024-07-14 06:06,Siona Rabban,Customer
+7410011919,Ginaz Cloud AG,ginaz-cloud.de,,mid market,Germany,2024-07-08 02:37,Siona Kynes,Customer
+7410012056,Novebruns Media GmbH,novebruns-media.de,,SMB,Germany,2025-03-28 02:43,Siona Kynes,Customer
+7410012193,Vertree Devices Corp.,https://www.vertree-devices.com/,,Mid Market,United States,2025-11-16 09:33,Edric Ordos,Customer
+7410012330,Poritrin Data LLC,https://www.poritrin-data.com/,,MM,United States,2025-11-20 08:49,Chani Idaho,Customer
+7410012467,Gamont Aerospace plc,gamont-aerospace.co.uk,,SMB ,United Kingdom,2024-10-15 04:25,Tessia Moritani,customer
+7410012604,Muritan Software Ltd,muritan-software.co.uk,,Mid Market,United Kingdom,2024-12-25 09:51,Chani Hawat,customer
+7410012741,Chusuk Security Inc.,chusuk-security.com,,SMB,United States,2024-07-27 00:04,Edric Ordos,Customer
+7410012878,Anbus AI plc,anbus-ai.co.uk,,SMB ,United Kingdom,2025-08-03 09:40,Siona Kynes,Customer
+7410013015,Zanovar Energy Corp.,www.zanovar-energy.com,,SMB,United States,2024-08-15 07:47,Siona Rabban,customer
+7410013152,Lampadas Robotics Inc.,lampadas-robotics.com,,SMB,United States,2025-01-12 09:15,Tessia Tuek,Customer
+7410013289,Ecaz Security Ltd.,ecaz-security.ca,,SMB,Canada,2025-05-05 05:21,Siona Rabban,Customer
+7410013426,Muritan Security Ltd.,muritan-security.ca,,Mid-Market,Canada,2025-10-18 08:49,Chani Idaho,Customer
+7410013563,Ecaz Systems LLC,www.ecaz-systems.com,,MM,United States,2026-04-06 06:56,Tessia Tuek,customer
+7410013700,Vertree Dynamics Corp.,www.vertree-dynamics.com,,MM ,United States,2025-07-01 04:30,Edric Ordos,Customer
+7410013837,Zanovar Mobility SAS,zanovar-mobility.fr,,smb,France,2024-08-20 02:39,Tessia Tuek,Customer
+7410013974,Ishia Foundry Ltd,www.ishia-foundry.co.uk,,Enterprise,United Kingdom,2025-08-26 06:14,Siona Kynes,Customer
+7410014111,Dur Analytics Inc.,www.dur-analytics.com,,Mid Market,United States,2026-02-24 04:55,Chani Hawat,customer
+7410014248,Dur Cloud Ltd,dur-cloud.co.uk,,smb,United Kingdom,2025-03-08 08:09,Chani Hawat,Customer
+7410014385,Harmonthep Logistics Inc.,harmonthep-logistics.com,,Small business,United States,2025-10-21 06:15,Edric Ordos,Customer
+7410014522,Unsidor AI Inc.,https://www.unsidor-ai.com/,,Mid Market,United States,2026-01-02 09:25,Chani Idaho,customer
+7410014659,Kreutz Genomics Inc.,kreutz-genomics.com,,mid market,United States,2025-09-01 08:25,Bijaz Nefud,Customer
+7410014796,Pilargo Labs GmbH,pilargo-labs.de,,SMB ,Germany,2025-09-01 01:34,Edric Ordos,Customer
+7410014933,Yorba Fintech Inc.,https://www.yorba-fintech.com/,,Mid Market,United States,2024-11-05 08:55,Chani Idaho,customer
+7410015070,Wallach Health Limited,wallach-health.co.uk,,SMB ,United Kingdom,2025-06-28 00:28,Edric Ordos,Customer
+7410015207,Salusa Works Ltd.,salusa-works.ca,,Mid-Market,Canada,2024-09-21 01:07,Tessia Tuek,customer
+7410015344,Rhisso AI Inc.,rhisso-ai.com,,Mid-Market,United States,2024-10-12 00:40,Siona Rabban,Customer
+7410015481,Lankiveil Health Ltd,www.lankiveil-health.co.uk,,Mid Market,United Kingdom,2026-06-05 03:21,Siona Kynes,Opportunity
+7410015618,Wallach Networks AG,www.wallach-networks.de,,smb,Germany,2025-07-20 01:31,Edric Ordos,Opportunity
+7410015755,Chusuk Foundry Corp.,chusuk-foundry.com,,SMB,United States,2025-09-10 00:23,Siona Kynes,Opportunity
+7410015892,Parmentier Foundry plc,parmentier-foundry.co.uk,,Small business,United Kingdom,2025-07-23 06:42,Tessia Tuek,Opportunity
+7410016029,Tleilaxu Cloud LLC,tleilaxu-cloud.com,,MM,United States,2026-03-12 05:16,Chani Idaho,Opportunity
+7410016166,Tleilaxu Data Ltd,tleilaxu-data.co.uk,,SMB ,United Kingdom,2024-10-28 09:51,Chani Idaho,Opportunity
+7410016303,Yorba Cloud Limited,yorba-cloud.co.uk,,Mid-Market,United Kingdom,2025-05-04 03:25,Siona Rabban,Opportunity
+7410016440,Hulasa Health SA,https://www.hulasa-health.fr/,,SMB,France,2025-10-22 07:05,Chani Idaho,Opportunity
+7410016577,Kirana Networks Inc.,https://www.kirana-networks.com/,,SMB,United States,2026-01-09 08:53,Tessia Tuek,Opportunity
+7410016714,Kaitain Systems Inc.,kaitain-systems.com,,smb,United States,2024-06-21 01:38,Edric Ordos,Opportunity
+7410016851,Kaitain Logistics GmbH,kaitain-logistics.de,,Small business,Germany,2025-08-02 03:53,Chani Idaho,Opportunity
+7410016988,Balut Devices SA,balut-devices.fr,,SMB,France,2025-11-23 08:40,Siona Rabban,Opportunity
+7410017125,Sansin Data Ltd,sansin-data.co.uk,,smb,United Kingdom,2026-03-15 01:07,Siona Kynes,Opportunity
+7410017262,Kaitain Cloud Inc.,www.kaitain-cloud.com,,SMB,United States,2026-02-19 00:50,Chani Hawat,Opportunity
+7410017399,Faldor Materials Inc.,FALDOR-MATERIALS.COM,,SMB ,United States,2025-11-25 09:30,Chani Hawat,Opportunity
+7410017536,Ishia Dynamics Ltd,ISHIA-DYNAMICS.CO.UK,,MM ,United Kingdom,2025-11-02 06:20,Edric Ordos,Opportunity
+7410017673,Anbus Logistics Limited,www.anbus-logistics.co.uk,,MM,United Kingdom,2026-02-04 06:54,Siona Rabban,Opportunity
+7410017810,Anbus Data Inc.,anbus-data.com,,smb,United States,2026-03-21 07:51,Bijaz Nefud,Opportunity
+7410017947,Caladan Fintech B.V.,caladan-fintech.nl,,SMB,Netherlands,2025-04-23 01:54,Tessia Tuek,Opportunity
+7410018084,Anbus Health LLC,https://www.anbus-health.com/,,SMB,United States,2025-04-23 00:48,Tessia Tuek,Opportunity
+7410018221,Jenning AI plc,jenning-ai.co.uk,,SMB ,United Kingdom,2026-02-11 00:51,Edric Ordos,Opportunity
+7410018358,Dur Dynamics B.V.,www.dur-dynamics.nl,,MM ,Netherlands,2025-01-19 07:45,Chani Idaho,Opportunity
+7410018495,Hagal Analytics LLC,hagal-analytics.com,,MM,United States,2025-03-05 02:41,Bijaz Nefud,Opportunity
+7410018632,Poritrin Mobility AG,https://www.poritrin-mobility.de/,,SMB,Germany,2025-08-19 06:58,Siona Rabban,Opportunity
+7410018769,Tleilaxu Robotics Limited,tleilaxu-robotics.co.uk,,MM ,United Kingdom,2026-05-04 05:08,Tessia Moritani,Opportunity
+7410018906,Muritan Analytics Ltd,muritan-analytics.co.uk,,MM ,United Kingdom,2024-11-23 09:05,Chani Hawat,Opportunity
+7410019043,Ecaz Aerospace Inc.,ecaz-aerospace.com,,SMB ,United States,2025-10-09 05:48,Chani Idaho,Opportunity
+7410019180,Gamont Security LLC,www.gamont-security.com,,smb,United States,2024-10-14 03:56,Siona Kynes,Opportunity
+7410019317,Ecaz AI Inc.,https://www.ecaz-ai.com/,,MM,United States,2025-10-23 02:46,Chani Hawat,Opportunity
+7410019454,Corrin Media GmbH,corrin-media.de,,smb,Germany,2025-05-02 02:32,Siona Rabban,Opportunity
+7410019591,Faldor Genomics Inc.,faldor-genomics.com,,MM ,United States,2024-07-19 07:00,Siona Rabban,Opportunity
+7410019728,Quaal Logistics Inc.,quaal-logistics.ca,,SMB,Canada,2024-08-04 04:20,Chani Idaho,Opportunity
+7410019865,Pilargo Cloud Inc.,pilargo-cloud.com,,SMB,United States,2026-07-13 08:54,Bijaz Nefud,Opportunity
+7410020002,Jongleur Media Inc.,jongleur-media.com,,mid market,United States,2024-08-12 01:14,Chani Idaho,Opportunity
+7410020139,Ginaz Software Corp.,GINAZ-SOFTWARE.COM,,smb,United States,2025-09-15 03:41,Bijaz Nefud,Opportunity
+7410020276,Lankiveil Data Ltd,lankiveil-data.co.uk,,Small business,United Kingdom,2026-08-06 01:10,Chani Hawat,Opportunity
+7410020413,Vertree Logistics GmbH,https://www.vertree-logistics.de/,,Small business,Germany,2026-06-10 08:59,Edric Ordos,Opportunity
+7410020550,Ophelion Fintech B.V.,ophelion-fintech.nl,,MM,Netherlands,2025-01-06 02:20,Siona Kynes,Opportunity
+7410020687,Lernaeus AI LLC,lernaeus-ai.com,,Mid-Market,United States,2025-01-14 01:45,Bijaz Nefud,Opportunity
+7410020824,Jongleur Analytics SAS,jongleur-analytics.fr,,Small business,France,2024-06-24 05:32,Bijaz Nefud,Opportunity
+7410020961,Tupile Fintech Ltd.,tupile-fintech.ca,,Mid-Market,Canada,2025-02-16 05:48,Bijaz Nefud,Opportunity
+7410021098,Sansin Foundry Limited,sansin-foundry.co.uk,,MM ,United Kingdom,2024-10-19 00:22,Chani Hawat,Opportunity
+7410021235,Chusuk Analytics SA,chusuk-analytics.fr,,smb,France,2026-04-02 00:47,Chani Idaho,Opportunity
+7410021372,Anbus Software Inc.,www.anbus-software.com,,MM,United States,2025-09-26 09:00,Siona Rabban,Opportunity
+7410021509,Rossak Media Inc.,rossak-media.com,,Mid Market,United States,2024-12-13 06:24,Chani Hawat,Opportunity
+7410021646,Kreutz Foundry Corp.,https://www.kreutz-foundry.com/,,SMB,United States,2025-06-24 00:23,Tessia Moritani,Opportunity
+7410021783,Delambre Data Inc.,delambre-data.com,,Small business,United States,2025-04-10 06:02,Chani Hawat,Opportunity
+7410021920,Sikun Aerospace Ltd,www.sikun-aerospace.co.uk,,smb,United Kingdom,2025-09-25 00:00,Siona Rabban,Opportunity
+7410022057,Romo Energy Limited,www.romo-energy.co.uk,,smb,United Kingdom,2026-02-02 09:49,Edric Ordos,Opportunity
+7410022194,Faldor Labs Corp.,https://www.faldor-labs.com/,,SMB ,United States,2025-08-12 08:36,Edric Ordos,Opportunity
+7410022331,Tleilaxu Networks Inc.,tleilaxu-networks.com,,MM,United States,2024-07-06 09:39,Edric Ordos,Opportunity
+7410022468,Rossak Payments Inc.,rossak-payments.com,,smb,United States,2025-02-09 02:57,Tessia Moritani,Opportunity
+7410022605,Buzzell Fintech Inc.,buzzell-fintech.com,,SMB ,United States,2026-04-05 05:04,Tessia Moritani,Opportunity
+7410022742,Harmonthep Software SA,harmonthep-software.fr,,SMB,France,2024-12-21 09:43,Siona Kynes,Opportunity
+7410022879,Quaal Works B.V.,quaal-works.nl,,MM ,Netherlands,2024-06-14 05:20,Siona Rabban,Opportunity
+7410023016,Sansin Energy GmbH,sansin-energy.de,,SMB,Germany,2026-06-25 06:18,Tessia Tuek,Opportunity
+7410023153,Naraj Genomics AG,naraj-genomics.de,,SMB,Germany,2025-09-16 02:47,Chani Hawat,Opportunity
+7410023290,Ophelion Foundry LLC,ophelion-foundry.com,,SMB,United States,2026-06-14 06:26,Siona Rabban,Opportunity
+7410023427,Mordan Devices Corp.,mordan-devices.com,,smb,United States,2025-02-07 01:34,Tessia Tuek,Opportunity
+7410023564,Rossak Networks Corp.,rossak-networks.com,,Mid-Market,United States,2025-03-19 03:39,Siona Kynes,Opportunity
+7410023701,Ophelion Media GmbH,ophelion-media.de,,mid market,Germany,2026-08-09 00:55,Siona Rabban,Opportunity
+7410023838,Buzzell Analytics Inc.,buzzell-analytics.com,,mid market,United States,2025-03-23 06:31,Siona Rabban,Opportunity
+7410023975,Yorba Genomics Inc.,yorba-genomics.com,,SMB ,United States,2026-07-12 06:47,Siona Rabban,Opportunity
+7410024112,Kaitain Labs Corp.,kaitain-labs.com,,MM ,United States,2024-11-20 02:55,Siona Rabban,Opportunity
+7410024249,Ecaz Foundry Ltd,https://www.ecaz-foundry.co.uk/,,SMB ,United Kingdom,2026-02-21 02:46,Siona Rabban,Opportunity
+7410024386,Yorba Materials LLC,yorba-materials.com,,SMB ,United States,2024-11-21 02:51,Edric Ordos,Opportunity
+7410024523,Jenning Fintech AG,www.jenning-fintech.de,,SMB ,Germany,2024-07-21 09:59,Siona Kynes,Opportunity
+7410024660,Anbus Media Inc.,www.anbus-media.com,,SMB,United States,2024-08-25 03:17,Chani Idaho,Opportunity
+7410024797,Tleilaxu Analytics GmbH,tleilaxu-analytics.de,,MM,Germany,2024-11-11 03:36,Siona Kynes,Opportunity
+7410024934,Kreutz Robotics Inc.,kreutz-robotics.com,,smb,United States,2024-06-14 04:07,Tessia Moritani,Opportunity
+7410025071,Ishia Security Inc.,https://www.ishia-security.com/,,SMB ,United States,2025-11-04 04:27,Chani Idaho,Opportunity
+7410025208,Rossak Materials LLC,www.rossak-materials.com,,SMB ,United States,2026-02-02 08:02,Siona Rabban,Opportunity
+7410025345,Gansireed Labs Corp.,gansireed-labs.com,,Mid Market,United States,2026-04-02 09:41,Chani Hawat,Opportunity
+7410025482,Buzzell Aerospace LLC,https://www.buzzell-aerospace.com/,,SMB,United States,2026-03-10 09:22,Chani Idaho,Opportunity
+7410025619,Salusa Media Inc.,www.salusa-media.ca,,Small business,Canada,2024-07-11 01:01,Edric Ordos,Opportunity
+7410025756,Hulasa Materials AG,hulasa-materials.de,,smb,Germany,2026-04-05 06:00,Bijaz Nefud,Opportunity
+7410025893,Naraj Robotics Ltd,naraj-robotics.co.uk,,Mid Market,United Kingdom,2026-07-26 04:38,Chani Hawat,Opportunity
+7410026030,Niushe Security Inc.,https://www.niushe-security.com/,,SMB,United States,2025-10-08 07:47,Edric Ordos,Opportunity
+7410026167,Bellos Payments AG,bellos-payments.de,,Small business,Germany,2025-04-22 07:15,Siona Kynes,Opportunity
+7410026304,Rhisso Mobility Inc.,https://www.rhisso-mobility.com/,,Mid Market,United States,2025-06-26 07:43,Tessia Tuek,Opportunity
+7410026441,Ishia AI Ltd.,www.ishia-ai.ca,,SMB ,Canada,2025-09-22 04:48,Tessia Tuek,Opportunity
+7410026578,Hagal Robotics Corp.,hagal-robotics.com,,Small business,United States,2026-08-23 01:33,Siona Kynes,Opportunity
+7410026715,Anbus Fintech Inc.,www.anbus-fintech.com,,mid market,United States,2026-08-19 04:30,Tessia Moritani,Opportunity
+7410026852,Rossak Aerospace LLC,rossak-aerospace.com,,MM ,United States,2025-02-24 00:45,Tessia Moritani,Opportunity
+7410026989,Jenning Networks Ltd,https://www.jenning-networks.co.uk/,,smb,United Kingdom,2024-06-18 01:26,Bijaz Nefud,Opportunity
+7410027126,Faldor Payments Inc.,faldor-payments.com,,smb,United States,2026-03-14 09:23,Siona Kynes,Opportunity
+7410027263,Cammar Materials Inc.,cammar-materials.com,,Mid Market,United States,2025-11-26 09:00,Tessia Moritani,Opportunity
+7410027400,Caladan Payments LLC,caladan-payments.com,,MM ,United States,2025-08-18 03:16,Tessia Moritani,Opportunity
+7410027537,Delambre Materials Inc.,delambre-materials.com,,SMB,United States,2025-05-03 09:05,Chani Hawat,Opportunity
+7410027674,Cedran Genomics LLC,cedran-genomics.com,,smb,United States,2025-02-02 04:11,Bijaz Nefud,Opportunity
+7410027811,Niushe Payments Inc.,niushe-payments.com,,SMB ,United States,2026-06-07 02:11,Siona Kynes,Opportunity
+7410027948,Kreutz AI Inc.,www.kreutz-ai.com,,MM ,United States,2026-07-12 09:28,Chani Hawat,Opportunity
+7410028085,Gamont Energy AG,https://www.gamont-energy.de/,,MM,Germany,2025-12-03 03:26,Chani Idaho,Opportunity
+7410028222,Buzzell Security Inc.,https://www.buzzell-security.ca/,,SMB ,Canada,2025-12-02 00:13,Bijaz Nefud,Opportunity
+7410028359,Jenning Analytics Inc.,jenning-analytics.com,,MM ,United States,2025-04-20 05:44,Siona Kynes,Opportunity
+7410028496,Arrakis Devices Inc.,arrakis-devices.com,,Small business,United States,2026-01-15 05:10,Siona Kynes,Opportunity
+7410028633,Balut Software LLC,balut-software.com,,SMB,United States,2025-07-16 08:07,Siona Rabban,Opportunity
+7410028770,Arrakis AI SA,https://www.arrakis-ai.fr/,,MM ,France,2026-02-13 07:00,Siona Rabban,Opportunity
+7410028907,Quaal AI GmbH,quaal-ai.de,,SMB ,Germany,2024-06-13 01:19,Bijaz Nefud,Opportunity
+7410029044,Corrin Health Corp.,https://www.corrin-health.com/,,SMB ,United States,2026-07-08 03:31,Tessia Tuek,Opportunity
+7410029181,Yorba Devices Inc.,https://www.yorba-devices.com/,,smb,United States,2025-05-10 02:30,Edric Ordos,Opportunity
+7410029318,Niushe Logistics LLC,niushe-logistics.com,,Small business,United States,2024-08-18 04:15,Tessia Tuek,Opportunity
+7410029455,Ishia Works GmbH,https://www.ishia-works.de/,,Small business,Germany,2026-01-25 03:17,Bijaz Nefud,Opportunity
+7410029592,Caladan Foundry AG,caladan-foundry.de,,SMB,Germany,2025-10-02 09:31,Bijaz Nefud,Opportunity
+7410029729,Dur Payments Inc.,dur-payments.com,,Mid Market,United States,2025-12-27 06:56,Siona Kynes,Opportunity
+7410029866,Lampadas Labs Limited,lampadas-labs.co.uk,,SMB,United Kingdom,2025-02-11 02:21,Tessia Tuek,Opportunity
+7410030003,Gansireed Cloud GmbH,gansireed-cloud.de,,SMB,Germany,2026-03-22 04:55,Edric Ordos,Opportunity
+7410030140,Indari AI Limited,indari-ai.co.uk,,SMB,United Kingdom,2026-08-17 08:44,Edric Ordos,Opportunity
+7410030277,Romo Payments SAS,www.romo-payments.fr,,SMB ,France,2025-04-14 09:17,Tessia Moritani,Opportunity
+7410030414,Ishia Systems Corp.,ishia-systems.com,,smb,United States,2025-03-22 07:40,Siona Rabban,Opportunity
+7410030551,Salusa Robotics AG,salusa-robotics.de,,MM,Germany,2025-05-12 09:16,Chani Hawat,customer
+7410030688,Cammar Analytics plc,www.cammar-analytics.co.uk,,MM ,United Kingdom,2024-08-04 09:56,Chani Hawat,Customer
+7410030825,Tupile Dynamics Inc.,tupile-dynamics.com,,SMB,United States,2024-07-09 08:39,Tessia Tuek,customer
+7410030962,Poritrin Devices LLC,poritrin-devices.com,,Mid Market,United States,2024-07-25 06:13,Chani Hawat,customer
+7410031099,Orvak Payments Corp.,orvak-payments.com,,MM,United States,2024-08-28 01:10,Chani Hawat,Customer
+7410031236,Kreutz Security Ltd,https://www.kreutz-security.co.uk/,,SMB,United Kingdom,2025-07-04 05:28,Siona Rabban,Customer
+7410031373,Kreutz Security Platform Team,kreutz-security-platform-team.co.uk,7410031236,,United Kingdom,2025-08-04 05:23,Siona Rabban,customer
+7410031510,Kreutz Security Research,kreutz-security-research.co.uk,7410031236,SMB,United Kingdom,2025-08-22 08:58,Siona Rabban,Customer
+7410031647,Faldor Fintech Corp.,faldor-fintech.com,,Small business,United States,2025-03-06 03:05,Edric Ordos,customer
+7410031784,Cedran Networks GmbH,www.cedran-networks.de,,Small business,Germany,2025-08-05 07:26,Chani Hawat,Customer
+7410031921,Ophelion Genomics Corp.,ophelion-genomics.com,,Mid Market,United States,2024-09-09 07:54,Tessia Moritani,Customer
+7410032058,Ophelion Genomics Platform Team,ophelion-genomics-platform-team.com,7410031921,,United States,2024-10-08 05:44,Tessia Moritani,Customer
+7410032195,Ophelion Genomics Research,ophelion-genomics-research.com,7410031921,,United States,2024-11-08 04:20,Tessia Moritani,customer
+7410032332,Caladan Systems Inc.,caladan-systems.com,,Small business,United States,2024-09-27 06:56,Edric Ordos,customer
+7410032469,Giedi Data Inc.,https://www.giedi-data.com/,,Mid Market,United States,2025-05-17 04:24,Chani Idaho,Customer
+7410032606,Ginaz Energy plc,https://www.ginaz-energy.co.uk/,,Small business,United Kingdom,2024-06-15 07:48,Edric Ordos,customer
+7410032743,Anbus Genomics Limited,www.anbus-genomics.co.uk,,SMB ,United Kingdom,2024-10-11 08:53,Edric Ordos,customer
+7410032880,Cammar AI LLC,cammar-ai.com,,Mid Market,United States,2024-06-02 03:13,Edric Ordos,customer
+7410033017,Dur Aerospace Inc.,dur-aerospace.com,,MM,United States,2024-06-23 07:16,Edric Ordos,customer
+7410033154,Hulasa Mobility Corp.,hulasa-mobility.com,,MM ,United States,2024-06-14 04:52,Chani Hawat,Customer
+7410033291,Naraj Health GmbH,naraj-health.de,,enterprise ,Germany,2025-08-27 00:49,Siona Kynes,customer
+7410033428,Kreutz Labs AG,www.kreutz-labs.de,,enterprise ,Germany,2025-09-20 08:08,Bijaz Nefud,customer
+7410033565,Pilargo Genomics Ltd,https://www.pilargo-genomics.co.uk/,,Enterprise,United Kingdom,2024-12-13 05:18,Chani Hawat,customer
+7410033702,Orvak AI AG,orvak-ai.de,,Mid Market,Germany,2025-06-06 08:04,Chani Idaho,customer
+7410033839,Novebruns Logistics Inc.,novebruns-logistics.com,,SMB ,United States,2025-06-17 06:44,Edric Ordos,customer
+7410033976,Niushe Genomics Inc.,niushe-genomics.com,,smb,United States,2025-06-28 08:50,Bijaz Nefud,Customer
+7410034113,Mordan Works Corp.,https://www.mordan-works.com/,,SMB,United States,2025-09-18 07:15,Chani Idaho,customer
+7410034250,Niushe AI Inc.,niushe-ai.com,,Mid Market,United States,2024-06-25 05:48,Chani Hawat,Customer
+7410034387,Lampadas Payments B.V.,lampadas-payments.nl,,enterprise ,Netherlands,2025-02-12 00:34,Siona Kynes,customer
+7410034524,Chusuk Aerospace Ltd.,chusuk-aerospace.ca,,SMB,Canada,2024-12-10 03:41,Edric Ordos,customer
+7410034661,Balut Foundry Ltd,balut-foundry.co.uk,,enterprise ,United Kingdom,2024-09-22 05:51,Bijaz Nefud,Customer
+7410034798,Poritrin Aerospace Ltd,poritrin-aerospace.co.uk,,MM,United Kingdom,2025-05-06 02:15,Tessia Moritani,Customer
+7410034935,Jenning Systems B.V.,jenning-systems.nl,,mid market,Netherlands,2025-10-23 01:21,Tessia Tuek,Customer
+7410035072,Romo Fintech plc,romo-fintech.co.uk,,Mid Market,United Kingdom,2025-09-27 01:43,Chani Hawat,Customer
+7410035209,Rossak Analytics Inc.,rossak-analytics.com,,MM ,United States,2025-06-15 00:50,Chani Hawat,customer
+7410035346,Sansin Analytics Inc.,SANSIN-ANALYTICS.COM,,Enterprise,United States,2025-03-27 08:19,Tessia Tuek,Customer
+7410035483,Ophelion Labs Corp.,https://www.ophelion-labs.com/,,Mid Market,United States,2024-06-19 00:35,Tessia Moritani,Customer
+7410035620,Faldor Aerospace LLC,FALDOR-AEROSPACE.COM,,SMB ,United States,2025-07-16 02:48,Tessia Moritani,customer
+7410035757,Ginaz Analytics Corp.,https://www.ginaz-analytics.com/,,Ent,United States,2024-06-27 08:28,Siona Kynes,customer
+7410035894,Lernaeus Mobility Ltd.,LERNAEUS-MOBILITY.CA,,Ent,Canada,2024-07-25 03:32,Tessia Moritani,Customer
+7410036031,Salusa Dynamics GmbH,SALUSA-DYNAMICS.DE,,MM,Germany,2025-01-19 07:14,Edric Ordos,customer
+7410036168,Novebruns Cloud Ltd,https://www.novebruns-cloud.co.uk/,,Small business,United Kingdom,2025-06-24 01:58,Siona Rabban,Customer
+7410036305,Indari Mobility LLC,indari-mobility.com,,MM,United States,2025-04-01 02:06,Tessia Tuek,Customer
+7410036442,Indari Mobility Platform Team,indari-mobility-platform-team.com,7410036305,,United States,2025-04-06 06:08,Tessia Tuek,customer
+7410036579,Indari Mobility Research,indari-mobility-research.com,7410036305,,United States,2025-04-27 02:26,Tessia Tuek,customer
+7410036716,Cammar Aerospace B.V.,www.cammar-aerospace.nl,,enterprise ,Netherlands,2024-10-28 01:44,Chani Hawat,Customer
+7410036853,Dur Software Inc.,dur-software.com,,Mid-Market,United States,2024-10-12 07:24,Chani Idaho,Customer
+7410036990,Kirana Logistics SA,https://www.kirana-logistics.fr/,,mid market,France,2024-10-23 07:23,Chani Idaho,customer
+7410037127,Cedran Devices Inc.,cedran-devices.com,,mid market,United States,2024-08-21 03:22,Bijaz Nefud,customer
+7410037264,Muritan Health Ltd,muritan-health.co.uk,,Small business,United Kingdom,2024-06-25 00:15,Tessia Moritani,customer
+7410037401,Chusuk Fintech Ltd,chusuk-fintech.co.uk,,SMB ,United Kingdom,2024-11-12 02:23,Chani Hawat,customer
+7410037538,Niushe Health Limited,https://www.niushe-health.co.uk/,,SMB ,United Kingdom,2025-02-14 05:48,Bijaz Nefud,customer
+7410037675,Niushe Health Platform Team,niushe-health-platform-team.co.uk,7410037538,,United Kingdom,2025-03-24 01:52,Bijaz Nefud,Customer
+7410037812,Niushe Health Research,niushe-health-research.co.uk,7410037538,SMB,United Kingdom,2025-03-20 09:17,Bijaz Nefud,customer
+7410037949,Kreutz Materials AG,kreutz-materials.de,,MM,Germany,2026-05-25 06:34,Chani Hawat,Customer
+7410038086,Kaitain Networks Inc.,www.kaitain-networks.com,,Mid-Market,United States,2025-09-14 00:36,Siona Kynes,Customer
+7410038223,Yorba Networks AG,yorba-networks.de,,Enterprise,Germany,2024-12-02 05:37,Bijaz Nefud,customer
+7410038360,Elacca Robotics Ltd,www.elacca-robotics.co.uk,,MM ,United Kingdom,2025-09-14 08:31,Tessia Moritani,Customer
+7410038497,Pilargo Software Inc.,pilargo-software.com,,Enterprise,United States,2025-06-05 04:14,Chani Idaho,customer
+7410038634,Mordan Analytics B.V.,MORDAN-ANALYTICS.NL,,smb,Netherlands,2024-06-22 01:03,Chani Hawat,customer
+7410038771,Mordan Analytics Platform Team,mordan-analytics-platform-team.nl,7410038634,MM,Netherlands,2024-07-24 07:41,Chani Hawat,Customer
+7410038908,Mordan Analytics Research,mordan-analytics-research.nl,7410038634,,Netherlands,2024-06-29 09:21,Chani Hawat,customer
+7410039045,Mordan Analytics Europe,mordan-analytics-europe.nl,7410038634,MM,Netherlands,2024-07-27 05:29,Chani Hawat,Customer
+7410039182,Vertree Labs Ltd,vertree-labs.co.uk,,SMB,United Kingdom,2025-03-02 08:35,Siona Rabban,Customer
+7410039319,Vertree Labs Platform Team,vertree-labs-platform-team.co.uk,7410039182,SMB,United Kingdom,2025-03-05 09:37,Siona Rabban,Customer
+7410039456,Vertree Labs Research,vertree-labs-research.co.uk,7410039182,,United Kingdom,2025-03-19 03:13,Siona Rabban,customer
+7410039593,Vertree Labs Europe,vertree-labs-europe.co.uk,7410039182,MM,United Kingdom,2025-04-20 00:03,Siona Rabban,customer
+7410039730,Elacca Networks Inc.,elacca-networks.com,,Small business,United States,2024-06-02 04:22,Siona Rabban,Customer
+7410039867,Muritan Works Ltd,muritan-works.co.uk,,Enterprise,United Kingdom,2025-09-01 01:42,Edric Ordos,Customer
+7410040004,Giedi Systems Ltd,www.giedi-systems.co.uk,,MM ,United Kingdom,2024-06-22 08:10,Chani Idaho,customer
+7410040141,Hulasa Data Inc.,www.hulasa-data.com,,Mid Market,United States,2024-12-13 09:25,Tessia Tuek,Customer
+7410040278,Hulasa Data Platform Team,hulasa-data-platform-team.com,7410040141,SMB,United States,2025-02-10 08:28,Tessia Tuek,customer
+7410040415,Hulasa Data Research,hulasa-data-research.com,7410040141,,United States,2025-01-28 02:48,Tessia Tuek,customer
+7410040552,Ginaz Devices Inc.,www.ginaz-devices.com,,smb,United States,2025-12-02 00:03,Tessia Moritani,Customer
+7410040689,Hagal Fintech Corp.,www.hagal-fintech.com,,Mid Market,United States,2024-07-24 02:04,Chani Idaho,customer
+7410040826,Elacca Analytics GmbH,ELACCA-ANALYTICS.DE,,Small business,Germany,2024-07-24 05:11,Chani Idaho,customer
+7410040963,Cammar Mobility AG,cammar-mobility.de,,Small business,Germany,2025-02-09 00:36,Siona Kynes,Customer
+7410041100,Sansin Devices Limited,sansin-devices.co.uk,,smb,United Kingdom,2024-06-15 03:30,Tessia Moritani,customer
+7410041237,Dur Networks plc,www.dur-networks.co.uk,,ENT,United Kingdom,2025-07-18 05:19,Siona Rabban,customer
+7410041374,Balut Systems Inc.,balut-systems.ca,,enterprise ,Canada,2024-06-01 04:22,Tessia Moritani,Customer
+7410041511,Bellos Mobility SA,https://www.bellos-mobility.fr/,,SMB ,France,2025-04-21 09:19,Chani Idaho,customer
+7410041648,Arrakis Works LLC,arrakis-works.com,,Small business,United States,2024-07-18 01:25,Tessia Moritani,customer
+7410041785,Arrakis Works Platform Team,arrakis-works-platform-team.com,7410041648,,United States,2024-08-10 08:13,Tessia Moritani,Customer
+7410041922,Arrakis Works Research,arrakis-works-research.com,7410041648,,United States,2024-08-08 05:20,Tessia Moritani,Customer
+7410042059,Unsidor Works plc,https://www.unsidor-works.co.uk/,,Mid-Market,United Kingdom,2025-01-16 07:55,Bijaz Nefud,customer
+7410042196,Harmonthep Security Corp.,harmonthep-security.com,,smb,United States,2025-09-03 01:51,Siona Kynes,customer
+7410042333,Ecaz Health plc,ecaz-health.co.uk,,mid market,United Kingdom,2025-03-07 03:18,Edric Ordos,Customer
+7410042470,Jenning Software SAS,jenning-software.fr,,Mid-Market,France,2024-06-15 09:25,Edric Ordos,Customer
+7410042607,Gansireed Data Inc.,gansireed-data.com,,ENT,United States,2025-06-26 04:02,Chani Hawat,Customer
+7410042744,Mordan Logistics GmbH,MORDAN-LOGISTICS.DE,,Small business,Germany,2024-09-10 08:27,Siona Kynes,Customer
+7410042881,Unsidor Logistics GmbH,unsidor-logistics.de,,smb,Germany,2025-03-15 02:18,Siona Rabban,Customer
+7410043018,Unsidor Logistics Platform Team,unsidor-logistics-platform-team.de,7410042881,,Germany,2025-05-04 05:54,Siona Rabban,Customer
+7410043155,Unsidor Logistics Research,unsidor-logistics-research.de,7410042881,SMB,Germany,2025-04-26 04:03,Siona Rabban,Customer
+7410043292,Unsidor Logistics Europe,unsidor-logistics-europe.de,7410042881,,Germany,2025-05-14 03:49,Siona Rabban,Customer
+7410043429,Hulasa Aerospace Inc.,hulasa-aerospace.com,,ENT,United States,2025-07-04 06:26,Chani Idaho,customer
+7410043566,Giedi Foundry LLC,giedi-foundry.com,,mid market,United States,2025-06-16 01:22,Siona Kynes,Customer
+7410043703,Arrakis Networks Inc.,arrakis-networks.com,,mid market,United States,2024-11-01 05:34,Siona Rabban,Customer
+7410043840,Rossak Systems Inc.,https://www.rossak-systems.com/,,Mid Market,United States,2025-06-24 08:29,Siona Rabban,customer
+7410043977,Tleilaxu Dynamics B.V.,www.tleilaxu-dynamics.nl,,SMB ,Netherlands,2024-07-09 03:23,Chani Hawat,customer
+7410044114,Anbus Robotics Ltd.,anbus-robotics.ca,,ENT,Canada,2025-11-03 04:58,Tessia Tuek,customer
+7410044251,Chusuk Data Inc.,chusuk-data.com,,enterprise ,United States,2024-11-12 00:23,Siona Kynes,Customer
+7410044388,Cammar Networks Limited,cammar-networks.co.uk,,MM ,United Kingdom,2025-06-18 01:12,Tessia Moritani,customer
+7410044525,Gansireed Energy Ltd.,gansireed-energy.ca,,smb,Canada,2025-03-02 03:16,Chani Idaho,customer
+7410044662,Poritrin Health Limited,poritrin-health.co.uk,,Mid Market,United Kingdom,2025-01-06 07:50,Chani Hawat,customer
+7410044799,Jongleur Materials LLC,jongleur-materials.com,,enterprise ,United States,2025-09-03 04:04,Tessia Moritani,Customer
+7410044936,Novebruns Security LLC,novebruns-security.com,,SMB ,United States,2025-11-06 08:57,Tessia Tuek,customer
+7410045073,Giedi Mobility Inc.,giedi-mobility.com,,MM ,United States,2024-12-12 02:29,Chani Hawat,customer
+7410045210,Giedi Mobility Platform Team,giedi-mobility-platform-team.com,7410045073,SMB,United States,2024-12-29 09:03,Chani Hawat,customer
+7410045347,Giedi Mobility Research,giedi-mobility-research.com,7410045073,,United States,2025-01-23 06:52,Chani Hawat,customer
+7410045484,Giedi Security Inc.,www.giedi-security.com,,SMB,United States,2024-08-03 05:10,Tessia Moritani,Customer
+7410045621,Quaal Foundry Inc.,https://www.quaal-foundry.com/,,SMB,United States,2024-06-19 09:46,Tessia Tuek,customer
+7410045758,Delambre Systems Inc.,delambre-systems.com,,smb,United States,2024-12-23 03:11,Bijaz Nefud,Customer
+7410045895,Buzzell Foundry Inc.,www.buzzell-foundry.com,,smb,United States,2025-01-05 03:53,Chani Hawat,customer
+7410046032,Lernaeus Networks SAS,lernaeus-networks.fr,,SMB ,France,2026-04-15 08:58,Chani Hawat,customer
+7410046169,Ginaz Health SA,https://www.ginaz-health.fr/,,MM,France,2024-11-18 00:42,Edric Ordos,Customer
+7410046306,Quaal Security LLC,https://www.quaal-security.com/,,enterprise ,United States,2025-01-13 08:38,Siona Kynes,customer
+7410046443,Rhisso Devices Corp.,rhisso-devices.com,,Small business,United States,2024-07-15 05:41,Chani Idaho,customer
+7410046580,Hulasa Software Corp.,hulasa-software.com,,SMB ,United States,2025-06-22 07:45,Bijaz Nefud,customer
+7410046717,Romo Aerospace Ltd.,romo-aerospace.ca,,smb,Canada,2024-06-24 01:34,Siona Kynes,Customer
+7410046854,Wallach Security Inc.,wallach-security.com,,smb,United States,2025-06-24 02:38,Siona Rabban,Customer
+7410046991,Tupile Foundry GmbH,tupile-foundry.de,,Small business,Germany,2024-10-05 02:00,Tessia Tuek,Customer
+7410047128,Tupile Foundry Platform Team,tupile-foundry-platform-team.de,7410046991,,Germany,2024-11-27 09:23,Tessia Tuek,Customer
+7410047265,Tupile Foundry Research,tupile-foundry-research.de,7410046991,SMB,Germany,2024-10-11 00:43,Tessia Tuek,Customer
+7410047402,Cammar Payments Inc.,CAMMAR-PAYMENTS.COM,,mid market,United States,2025-06-26 08:27,Siona Kynes,Customer
+7410047539,Indari Networks AG,indari-networks.de,,Mid-Market,Germany,2025-05-05 05:24,Chani Hawat,Customer
+7410047676,Lernaeus Materials LLC,lernaeus-materials.com,,mid market,United States,2024-10-25 05:40,Edric Ordos,Customer
+7410047813,Anbus Aerospace Inc.,https://www.anbus-aerospace.com/,,smb,United States,2025-06-07 09:04,Tessia Moritani,Customer
+7410047950,Mordan AI Inc.,mordan-ai.com,,ENT,United States,2025-07-24 06:11,Siona Kynes,Customer
+7410048087,Ecaz Labs B.V.,www.ecaz-labs.nl,,Mid-Market,Netherlands,2024-06-22 02:14,Tessia Tuek,Customer
+7410048224,Mordan Data GmbH,www.mordan-data.de,,MM ,Germany,2025-09-11 07:23,Tessia Tuek,Customer
+7410048361,Yorba Data Inc.,yorba-data.com,,MM,United States,2025-07-23 08:21,Siona Kynes,customer
+7410048498,Yorba Data Platform Team,yorba-data-platform-team.com,7410048361,MM,United States,2025-07-24 03:53,Siona Kynes,customer
+7410048635,Yorba Data Research,yorba-data-research.com,7410048361,SMB,United States,2025-08-29 02:46,Siona Kynes,Customer
+7410048772,Ophelion Software Corp.,ophelion-software.com,,Mid-Market,United States,2024-06-26 02:59,Chani Hawat,customer
+7410048909,Gansireed Genomics Limited,gansireed-genomics.co.uk,,smb,United Kingdom,2024-06-14 06:36,Chani Idaho,Customer
+7410049046,Novebruns Energy GmbH,https://www.novebruns-energy.de/,,MM ,Germany,2024-10-12 09:52,Bijaz Nefud,Customer
+7410049183,Parmentier Health GmbH,parmentier-health.at,,Enterprise,Austria,2025-04-25 09:36,Siona Kynes,Customer
+7410049320,Yorba Robotics GmbH,yorba-robotics.de,,Small business,Germany,2026-03-20 00:23,Siona Rabban,customer
+7410049457,Naraj Analytics GmbH,https://www.naraj-analytics.de/,,smb,Germany,2025-02-08 04:56,Tessia Moritani,customer
+7410049594,Novebruns Software GmbH,novebruns-software.de,,Small business,Germany,2024-08-24 02:52,Tessia Moritani,customer
+7410049731,Romo AI GmbH,ROMO-AI.AT,,SMB,Austria,2025-11-22 02:54,Siona Kynes,customer
+7410049868,Anbus Analytics GmbH,https://www.anbus-analytics.de/,,Small business,Germany,2026-08-17 03:13,Chani Idaho,Customer
+7410050005,Faldor Media GmbH,faldor-media.de,,Mid Market,Germany,2024-07-11 00:03,Siona Kynes,Customer
+7410050142,Gansireed Foundry GmbH,gansireed-foundry.de,,SMB,Germany,2024-10-25 05:51,Chani Hawat,Customer
+7410050279,Rhisso Dynamics AG,https://www.rhisso-dynamics.de/,,Mid Market,Germany,2024-12-02 04:54,Chani Hawat,customer
+7410050416,Chusuk Logistics AG,chusuk-logistics.de,,SMB ,Germany,2024-09-19 06:41,Tessia Moritani,Customer
+7410050553,Quaal Labs GmbH,quaal-labs.at,,SMB ,Austria,2026-07-03 05:18,Siona Kynes,Customer
+7410050690,Sansin Software GmbH,https://www.sansin-software.at/,,SMB,Austria,2024-12-25 09:11,Edric Ordos,customer
+7410050827,Sikun Devices GmbH,https://www.sikun-devices.de/,,Enterprise,Germany,2024-07-13 02:11,Siona Rabban,customer
+7410050964,Pilargo Works GmbH,pilargo-works.de,,MM,Germany,2024-08-24 07:04,Siona Rabban,Customer
+7410051101,Anbus Foundry AG,anbus-foundry.de,,mid market,Germany,2024-09-24 01:46,Edric Ordos,customer
+7410051238,Jenning Mobility GmbH,jenning-mobility.de,,SMB ,Germany,2026-03-11 01:35,Siona Rabban,Customer
+7410051375,Novebruns Systems GmbH,novebruns-systems.at,,SMB,Austria,2025-01-07 01:31,Chani Idaho,customer
+7410051512,Orvak Labs GmbH,orvak-labs.de,,Mid-Market,Germany,2025-12-21 08:47,Chani Idaho,customer
+7410051649,Cedran Software GmbH,https://www.cedran-software.de/,,SMB ,Germany,2026-05-05 00:15,Bijaz Nefud,Customer
+7410051786,Arrakis Energy GmbH,arrakis-energy.at,,SMB ,Austria,2026-06-08 04:34,Tessia Moritani,Customer
+7410052197,Naraj Networks Ltd,NARAJ-NETWORKS.CO.UK,,Small business,United Kingdom,2026-01-11 03:37,Chani Idaho,customer
+7410052334,Rossak Robotics Ltd,https://www.rossak-robotics.co.uk/,,smb,United Kingdom,2026-02-20 00:43,Bijaz Nefud,customer
+7410052471,Elacca Aerospace Ltd,elacca-aerospace.co.uk,,ENT,United Kingdom,2025-12-13 04:14,Bijaz Nefud,Customer
+7410052608,Tleilaxu Foundry plc,tleilaxu-foundry.co.uk,,SMB ,United Kingdom,2024-12-03 05:42,Chani Idaho,customer
+7410052745,Ishia Analytics Ltd,ishia-analytics.co.uk,,Mid-Market,United Kingdom,2024-08-24 08:37,Chani Hawat,Customer
+7410052882,Corrin Devices plc,corrin-devices.co.uk,,Enterprise,United Kingdom,2025-10-23 09:32,Siona Kynes,customer
+7410053019,Rossak Works Limited,rossak-works.co.uk,,Small business,United Kingdom,2024-08-07 01:22,Siona Kynes,Customer
+7410053156,Pilargo Mobility plc,https://www.pilargo-mobility.co.uk/,,smb,United Kingdom,2024-09-17 05:55,Siona Rabban,Customer
+7410053293,Lampadas Media plc,https://www.lampadas-media.co.uk/,,SMB,United Kingdom,2026-05-24 08:17,Edric Ordos,customer
+7410053430,Bellos Media Ltd,https://www.bellos-media.co.uk/,,smb,United Kingdom,2025-03-25 04:55,Tessia Moritani,customer
+7410053567,Jongleur Aerospace Ltd,jongleur-aerospace.co.uk,,MM,United Kingdom,2025-11-26 08:55,Bijaz Nefud,Customer
+7410053704,Delambre Energy Ltd,https://www.delambre-energy.co.uk/,,MM ,United Kingdom,2025-07-20 06:01,Bijaz Nefud,Customer
+7410053841,Tleilaxu Devices Ltd,www.tleilaxu-devices.co.uk,,mid market,United Kingdom,2026-06-26 04:50,Edric Ordos,Customer
+7410053978,Mordan Robotics plc,mordan-robotics.co.uk,,MM ,United Kingdom,2025-01-19 08:44,Chani Hawat,customer
+7410054115,Chusuk Devices plc,chusuk-devices.co.uk,,Small business,United Kingdom,2024-12-27 00:56,Edric Ordos,customer
+7410054252,Lampadas Materials Ltd,lampadas-materials.co.uk,,Small business,United Kingdom,2024-12-25 02:18,Siona Rabban,Customer
+7410054389,Ecaz Media Ltd,ecaz-media.co.uk,,MM ,United Kingdom,2024-09-18 04:43,Tessia Moritani,customer
+7410054526,Corrin Energy Ltd,corrin-energy.co.uk,,SMB,United Kingdom,2025-09-19 06:56,Edric Ordos,customer
+7410054800,Kaitain Aerospace LLC,kaitain-aerospace.com,,smb,United States,2025-09-16 05:35,Tessia Moritani,customer
+7410054937,Arrakis Labs Corp.,arrakis-labs.com,,smb,United States,2025-01-07 00:25,Bijaz Nefud,Customer
+7410055074,Balut Health LLC,balut-health.com,,Mid Market,United States,2025-12-01 02:08,Bijaz Nefud,customer
+7410055211,Kirana Software Corp.,kirana-software.com,,ENT,United States,2025-11-04 07:19,Chani Hawat,customer
+7410055348,Zanovar Security Inc.,zanovar-security.com,,Enterprise,United States,2025-07-19 00:44,Siona Kynes,Customer
+7410055485,Hagal Devices LLC,hagal-devices.com,,SMB ,United States,2025-01-25 09:51,Siona Rabban,customer
+7410055622,Quaal Software LLC,quaal-software.com,,Mid Market,United States,2024-09-17 08:50,Siona Rabban,customer
+7410055759,Mordan Systems Inc.,mordan-systems.ca,,MM,Canada,2025-05-06 00:13,Bijaz Nefud,Customer
+7410055896,Rhisso Health LLC,rhisso-health.com,,SMB,United States,2025-10-23 03:11,Edric Ordos,customer
+7410056033,Ecaz Works LLC,ecaz-works.com,,MM,United States,2025-09-14 01:38,Siona Kynes,customer
+7410056170,Quaal Health Inc.,www.quaal-health.com,,MM ,United States,2026-02-07 01:59,Tessia Tuek,Customer
+7410056307,Ishia Networks Corp.,https://www.ishia-networks.com/,,smb,United States,2025-11-10 02:37,Edric Ordos,customer
+7410056444,Elacca Software Inc.,elacca-software.ca,,mid market,Canada,2025-04-26 00:09,Tessia Moritani,Customer
+7410056581,Vertree Cloud LLC,https://www.vertree-cloud.com/,,MM,United States,2025-01-25 03:25,Tessia Moritani,Customer
+7410056718,Balut Fintech LLC,balut-fintech.com,,Ent,United States,2026-05-04 07:04,Chani Idaho,Customer
+7410056992,Ixian Robotics Inc.,IXIAN-ROBOTICS.COM,,Ent,United States,2024-07-06 02:31,Siona Kynes,customer
+7410057129,Ixian Robotics Platform Team,ixian-robotics-platform-team.com,7410056992,MM,United States,2024-07-18 07:56,Siona Kynes,Customer
+7410057266,Ixian Robotics Research,ixian-robotics-research.com,7410056992,SMB,United States,2024-07-27 03:15,Siona Kynes,Customer
+7410057403,Ixian Robotics Europe,ixian-robotics-europe.com,7410056992,,United States,2024-08-02 00:08,Siona Kynes,Customer
+7410057540,Tleilax Biolabs Inc.,tleilax-biolabs.com,,enterprise ,United States,2024-08-25 05:28,Siona Rabban,Customer
+7410057677,Richese Systems Corp.,https://www.richese-systems.com/,,smb,United States,2024-10-06 08:26,Bijaz Nefud,customer
+7410057814,PORITRIN AEROSPACE LTD,poritrinaerospace.io,,,United Kingdom,2025-06-23 00:38,Tessia Moritani,Customer
+7410057951,WALLACH HEALTH LIMITED,wallachhealth.io,,Ent,United Kingdom,2025-10-07 09:33,Edric Ordos,Customer
+7410058088,Muritan Security,muritansecurity.io,,MM,Canada,2026-03-05 05:03,Chani Idaho,Customer
+7410058225,BELLOS SOFTWARE LLC,bellossoftware.io,,,United States,2027-02-09 09:39,Tessia Tuek,customer
+7410058362,salusa cloud inc.,salusacloud.io,,SMB,United States,2025-04-04 09:46,Tessia Tuek,customer
+7410058499,orvak analytics corp.,orvakanalytics.io,,Ent,United States,2024-12-14 04:31,Edric Ordos,Customer
+7410058636,Cedran Networks GmbH,cedrannetworks.io,,MM,Germany,2026-02-13 00:32,Chani Hawat,Customer
+7410058773,Poritrin Health Limited,poritrinhealth.io,,Ent,United Kingdom,2025-07-17 00:59,Chani Hawat,Customer
+7410058910,ecaz security ltd.,ecazsecurity.io,,MM,Canada,2026-01-23 08:38,Siona Rabban,customer
+7410059047,ISHIA DEVICES PLC,ishiadevices.io,,MM,United Kingdom,2026-03-03 06:31,Bijaz Nefud,customer
+7410059184,ginaz cloud ag,ginazcloud.io,,SMB,Germany,2024-12-19 09:36,Siona Kynes,Customer
+7410059321,Lernaeus Materials LLC,lernaeusmaterials.io,,,United States,2025-05-11 07:24,Edric Ordos,Customer
+7410059458,Rhisso Foundry Ltd,rhissofoundry.io,,SMB,United Kingdom,2025-11-23 08:37,Tessia Tuek,customer
+7410059595,Hulasa Aerospace,hulasaaerospace.io,,,United States,2025-09-15 05:31,Chani Idaho,customer
+7410059732,Salusa Mobility Ltd,,,,United Kingdom,2026-08-22 06:59,Chani Idaho,Opportunity
+7410059869,Hulasa Networks SA,hulasa-networks.fr,,MM,France,2026-04-25 08:35,Edric Ordos,Lead
+7410060006,Parmentier Works Inc.,,,smb,United States,2025-06-08 01:15,Siona Rabban,Opportunity
+7410060143,Jongleur Networks LLC,jongleur-networks.com,,smb,United States,2024-09-22 09:55,Chani Idaho,Opportunity
+7410060280,Novebruns Dynamics Ltd,novebruns-dynamics.co.uk,,smb,United Kingdom,2025-04-07 06:06,Tessia Moritani,Lead
+7410060417,Novebruns Robotics Corp.,novebruns-robotics.com,,,United States,2024-09-17 05:31,Siona Rabban,Lead
+7410060554,Bellos Logistics GmbH,bellos-logistics.de,,SMB,Germany,2024-12-09 02:20,Edric Ordos,Lead
+7410060691,Novebruns Materials GmbH,novebruns-materials.de,,Ent,Germany,2025-05-02 10:00,Tessia Moritani,Lead
+7410060828,Parmentier Software Inc.,parmentier-software.com,,SMB,United States,2026-10-19 03:48,Edric Ordos,Lead
+7410060965,Arrakis Data Inc.,,,Ent,United States,2024-07-12 09:00,Siona Kynes,Lead
+7410061102,Rossak AI B.V.,,,smb,Netherlands,2026-01-06 07:49,Bijaz Nefud,Opportunity
+7410061239,Vertree Mobility Ltd,vertree-mobility.co.uk,,MM,United Kingdom,2025-02-09 03:13,Chani Idaho,Lead
+7410061376,Gansireed Security B.V.,gansireed-security.nl,,SMB,Netherlands,2026-01-26 00:40,Bijaz Nefud,Lead
+7410061513,Parmentier Security Ltd,,,smb,United Kingdom,2024-07-06 00:43,Siona Rabban,Lead
+7410061650,Tleilaxu Mobility Inc.,tleilaxu-mobility.com,,SMB,United States,2025-07-23 03:20,Edric Ordos,Lead
+7410061787,Niushe Robotics SA,niushe-robotics.fr,,MM,France,2024-10-05 01:25,Edric Ordos,Lead
+7410061924,Lernaeus Works GmbH,lernaeus-works.de,,SMB,Germany,2026-04-26 05:50,Edric Ordos,Lead
+7410062061,Arrakis Logistics Limited,arrakis-logistics.co.uk,,smb,United Kingdom,2025-06-25 03:06,Tessia Moritani,Opportunity
+7410062198,Romo Cloud Ltd,romo-cloud.co.uk,,Ent,United Kingdom,2026-09-08 05:46,Bijaz Nefud,Lead
+7410062335,Kirana Materials Inc.,,,MM,United States,2026-08-26 03:41,Tessia Moritani,Lead
+7410062472,Lankiveil Robotics B.V.,,,smb,Netherlands,2026-02-28 09:08,Bijaz Nefud,Lead
+7410062609,Cedran Logistics B.V.,cedran-logistics.nl,,SMB,Netherlands,2025-08-28 07:43,Edric Ordos,Lead
+7410062746,Unsidor Media SAS,unsidor-media.fr,,SMB,France,2026-08-23 02:55,Chani Idaho,Lead
+7410062883,Buzzell Networks plc,,,SMB,United Kingdom,2026-01-01 00:56,Tessia Moritani,Lead
+7410063020,Giedi Genomics B.V.,giedi-genomics.nl,,smb,Netherlands,2026-10-14 00:06,Chani Idaho,Opportunity
+7410063157,Harmonthep Fintech B.V.,harmonthep-fintech.nl,,Ent,Netherlands,2025-07-08 08:18,Bijaz Nefud,Opportunity
+7410063294,Lernaeus Labs plc,lernaeus-labs.co.uk,,,United Kingdom,2025-06-04 01:23,Chani Hawat,Lead
+7410063431,Tupile Networks plc,tupile-networks.co.uk,,Ent,United Kingdom,2025-07-04 04:31,Siona Rabban,Lead
+7410063568,Caladan Dynamics GmbH,caladan-dynamics.de,,Ent,Germany,2026-10-26 06:26,Tessia Moritani,Lead
+7410063705,Tupile Devices Inc.,tupile-devices.com,,SMB,United States,2026-01-19 09:14,Tessia Tuek,Lead
+7410063842,Lampadas Systems B.V.,lampadas-systems.nl,,Ent,Netherlands,2025-07-05 01:13,Chani Hawat,Opportunity
+7410063979,Tleilaxu Payments AG,tleilaxu-payments.de,,smb,Germany,2026-05-10 09:19,Chani Hawat,Lead
+7410064116,Zanovar Aerospace LLC,zanovar-aerospace.com,,SMB,United States,2026-06-13 01:49,Bijaz Nefud,Opportunity
+7410064253,Vertree Materials Limited,vertree-materials.co.uk,,smb,United Kingdom,2026-02-19 07:10,Tessia Moritani,Opportunity
+7410064390,Lankiveil Aerospace Inc.,lankiveil-aerospace.com,,Ent,United States,2026-04-01 00:09,Siona Rabban,Lead
+7410064527,Ishia Logistics Ltd,ishia-logistics.co.uk,,MM,United Kingdom,2026-06-02 00:27,Chani Idaho,Lead
+7410064664,Kirana Labs GmbH,kirana-labs.de,,SMB,Germany,2024-09-15 02:38,Siona Rabban,Lead
+7410064801,Unsidor Systems Corp.,unsidor-systems.com,,,United States,2025-06-13 08:29,Bijaz Nefud,Opportunity
+7410064938,Harmonthep Networks SA,harmonthep-networks.fr,,MM,France,2024-11-16 05:56,Tessia Moritani,Lead
+7410065075,Balut Works SAS,balut-works.fr,,smb,France,2024-07-09 09:16,Chani Hawat,Opportunity
+7410065212,Sikun Labs AG,,,Ent,Germany,2025-11-28 08:57,Tessia Moritani,Opportunity
+7410065349,Harmonthep Payments B.V.,harmonthep-payments.nl,,SMB,Netherlands,2026-06-22 05:19,Tessia Moritani,Lead
+7410065486,Hagal Systems Corp.,,,MM,United States,2026-10-26 07:21,Tessia Moritani,Lead
+7410065623,Jongleur Systems Ltd,,,Ent,United Kingdom,2026-01-17 03:17,Siona Rabban,Opportunity
+7410065760,Dur Fintech Ltd,dur-fintech.co.uk,,MM,United Kingdom,2026-08-09 00:21,Edric Ordos,Opportunity
+7410065897,Rossak Genomics LLC,rossak-genomics.com,,smb,United States,2024-10-08 07:07,Bijaz Nefud,Lead
+7410066034,Gamont Materials SAS,gamont-materials.fr,,MM,France,2025-09-09 04:45,Tessia Tuek,Lead
+7410066171,Corrin Works SA,corrin-works.fr,,smb,France,2024-09-05 04:01,Edric Ordos,Lead
+7410066308,Quaal Analytics LLC,quaal-analytics.com,,SMB,United States,2024-09-15 08:22,Tessia Moritani,Opportunity
+7410066445,Jongleur Energy Inc.,jongleur-energy.com,,MM,United States,2026-05-11 07:03,Siona Kynes,Lead
+7410066582,Muritan Payments LLC,muritan-payments.com,,Ent,United States,2026-03-11 04:24,Siona Kynes,Lead
+7410066719,Novebruns Foundry Corp.,novebruns-foundry.com,,Ent,United States,2025-04-26 09:52,Bijaz Nefud,Lead
+7410066856,Parmentier AI Inc.,parmentier-ai.com,,MM,United States,2026-06-05 03:04,Bijaz Nefud,Lead
+7410066993,Wallach Media Ltd,wallach-media.co.uk,,MM,United Kingdom,2026-03-06 08:25,Tessia Tuek,Opportunity
+7410067130,Tleilaxu Works GmbH,tleilaxu-works.de,,SMB,Germany,2025-10-27 09:50,Tessia Moritani,Lead
+7410067267,Tleilaxu Fintech GmbH,tleilaxu-fintech.de,,MM,Germany,2024-10-04 04:28,Edric Ordos,Opportunity
+7410067404,Hagal Genomics LLC,,,smb,United States,2025-06-25 05:42,Edric Ordos,Lead
+7410067541,Bellos Genomics B.V.,bellos-genomics.nl,,SMB,Netherlands,2026-09-04 09:39,Siona Kynes,Opportunity
+7410067678,Dur Security B.V.,dur-security.nl,,SMB,Netherlands,2026-08-18 04:32,Chani Hawat,Lead
+7410067815,Yorba Dynamics Ltd,yorba-dynamics.co.uk,,,United Kingdom,2026-02-10 02:27,Edric Ordos,Lead
+7410067952,Hagal Security Corp.,hagal-security.com,,MM,United States,2026-04-13 02:45,Chani Idaho,Lead
+7410068089,Caladan Data Inc.,caladan-data.com,,MM,United States,2026-09-12 04:37,Chani Hawat,Lead
+7410068226,Naraj Mobility LLC,naraj-mobility.com,,SMB,United States,2026-03-13 07:24,Siona Rabban,Opportunity
+7410068363,Buzzell Data Ltd,buzzell-data.co.uk,,SMB,United Kingdom,2025-10-27 06:25,Edric Ordos,Lead
+7410068500,Kreutz Data B.V.,kreutz-data.nl,,,Netherlands,2025-03-28 07:26,Bijaz Nefud,Lead
+7410068637,Jenning Logistics plc,jenning-logistics.co.uk,,Ent,United Kingdom,2026-03-18 03:50,Chani Idaho,Lead
+7410068774,Faldor Analytics GmbH,faldor-analytics.de,,SMB,Germany,2026-05-03 02:08,Tessia Moritani,Opportunity
+7410068911,Vertree Analytics GmbH,vertree-analytics.de,,smb,Germany,2024-09-21 02:54,Tessia Moritani,Opportunity
+7410069048,Cedran Works Inc.,,,Ent,United States,2026-06-28 02:07,Chani Hawat,Lead
+7410069185,Rhisso Labs Corp.,rhisso-labs.com,,SMB,United States,2025-06-01 07:04,Tessia Tuek,Lead
+7410069322,Elacca Works Limited,elacca-works.co.uk,,smb,United Kingdom,2024-12-23 00:00,Siona Rabban,Lead
+7410069459,Hagal Dynamics SA,hagal-dynamics.fr,,Ent,France,2024-09-13 06:22,Tessia Moritani,Lead
+7410069596,Sansin Payments SA,,,,France,2026-07-16 00:12,Chani Hawat,Opportunity
+7410069733,Jongleur Devices Ltd,,,Ent,United Kingdom,2026-07-03 00:29,Tessia Tuek,Lead
+7410069870,Delambre Devices Ltd,delambre-devices.co.uk,,,United Kingdom,2026-04-06 04:03,Chani Hawat,Opportunity
+7410070007,Balut Payments Inc.,balut-payments.com,,SMB,United States,2025-04-07 03:41,Chani Idaho,Lead
+7410070144,Poritrin Logistics SAS,poritrin-logistics.fr,,,France,2025-07-23 03:16,Chani Idaho,Lead
+7410070281,Tleilaxu Media SAS,tleilaxu-media.fr,,,France,2026-10-03 06:50,Siona Kynes,Lead
+7410070418,Delambre Mobility AG,delambre-mobility.de,,Ent,Germany,2025-05-11 06:08,Bijaz Nefud,Opportunity
+7410070555,Giedi Works AG,,,SMB,Germany,2025-10-28 06:01,Chani Hawat,Opportunity
+7410070692,Elacca Genomics B.V.,elacca-genomics.nl,,MM,Netherlands,2024-09-19 03:31,Siona Kynes,Lead
+7410070829,Kirana Dynamics Corp.,kirana-dynamics.com,,smb,United States,2026-08-15 02:16,Bijaz Nefud,Lead
+7410070966,Hulasa Payments B.V.,hulasa-payments.nl,,MM,Netherlands,2025-07-14 03:44,Tessia Tuek,Lead
+7410071103,Arrakis Materials Inc.,arrakis-materials.com,,,United States,2025-03-17 03:18,Edric Ordos,Opportunity
+7410071240,Anbus Networks GmbH,anbus-networks.de,,SMB,Germany,2025-10-03 03:49,Bijaz Nefud,Opportunity
+7410071377,Balut Logistics LLC,balut-logistics.com,,Ent,United States,2025-09-11 06:32,Chani Hawat,Lead
+7410071514,Yorba Aerospace Inc.,yorba-aerospace.com,,smb,United States,2025-10-10 06:53,Tessia Tuek,Opportunity
+7410071651,Kreutz Devices Limited,kreutz-devices.co.uk,,SMB,United Kingdom,2026-03-01 04:53,Siona Kynes,Lead
+7410071788,Indari Devices SA,indari-devices.fr,,smb,France,2025-09-25 01:35,Chani Idaho,Lead
+7410071925,Hagal Cloud plc,hagal-cloud.co.uk,,MM,United Kingdom,2025-09-13 00:53,Tessia Tuek,Opportunity
+7410072062,Fremen Distribution GmbH,fremen-partners.com,,Partner,Germany,2024-07-10 04:14,Chani Idaho,Partner
+7410072199,Guild Navigators Ltd,guild-partners.com,,Partner,United Kingdom,2024-07-10 08:22,Chani Idaho,Partner
+7410072336,Spacing Partners Inc,spacing-partners.com,,Partner,United States,2024-07-10 02:01,Chani Idaho,Partner

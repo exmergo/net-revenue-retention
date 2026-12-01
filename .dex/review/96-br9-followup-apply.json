@@ -1,0 +1,56 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p79e81bf2f2",
+    "written": [
+      "models/staging/resellers/stg_reseller__fremen.yml"
+    ],
+    "conflicts_overridden": [],
+    "decisions": [
+      {
+        "model": "stg_reseller__fremen",
+        "decision": "Population",
+        "chosen": "every line of the Fremen statements as found (no other reseller's lines are its parent)",
+        "evidence": "contract",
+        "column": "period_month",
+        "detail": "docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product."
+      },
+      {
+        "model": "stg_reseller__fremen",
+        "decision": "Fremen's November 2026 statement format",
+        "chosen": "read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)",
+        "evidence": "data",
+        "column": "end_customer_name",
+        "detail": "maintain check (#6): column_added Kunde on raw.reseller_fremen; every statement before November keeps parsing exactly as before"
+      }
+    ],
+    "commit_trailer": "Co-authored-by: Dex <dex@exmergo.com>"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "models/staging/resellers/stg_reseller__fremen.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/resellers/stg_reseller__fremen.yml\n+++ b/models/staging/resellers/stg_reseller__fremen.yml\n@@ -13,6 +13,11 @@\n           population:\n             rule: Every row of its source, as the description says; nothing is filtered.\n           assumptions:\n+            - decision: Population\n+              chosen: every line of the Fremen statements as found (no other reseller's lines are its parent)\n+              evidence: contract\n+              detail: 'docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product.'\n+              column: period_month\n             - decision: Fremen's November 2026 statement format\n               chosen: read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)\n               evidence: data\n",
+      "additions": 5,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

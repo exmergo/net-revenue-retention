@@ -29,3 +29,14 @@ seeds:
         unit_amount: bigint
         included_credits_per_month: bigint
         overage_per_1k_credits: bigint
+  - name: reviewed_parent_companies
+    description: >
+      The corporate groups finance reviewed for the published numbers, emitted by the generator:
+      every HubSpot company that is another company's parent at export, with its number of child
+      companies. A parent not listed here is a hierarchy nobody reviewed yet.
+    config:
+      column_types:
+        hubspot_company_id: varchar
+        child_companies: integer
+        reviewed_by: varchar
+        reviewed_at: date

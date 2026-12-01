@@ -1,0 +1,213 @@
+{
+  "status": "ok",
+  "data": {
+    "findings": [
+      {
+        "axis": "grain",
+        "code": "fully_null_column",
+        "identifier": "analytics.main.stg_reseller__spacing",
+        "column": "gross_minor",
+        "severity": "high",
+        "detail": "gross_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+        "exact": true,
+        "data": {
+          "null_fraction": 1.0,
+          "row_count": 539
+        },
+        "impacted_models": [
+          "dim_parent_account",
+          "fct_arr_monthly",
+          "fct_arr_movements",
+          "fct_nrr_account_month",
+          "fct_nrr_bridge",
+          "int_bridge_arr_monthly",
+          "int_parent_arr_local_monthly",
+          "int_reseller_customer_map",
+          "int_reseller_lines",
+          "int_revenue_lines",
+          "stg_reseller__spacing"
+        ],
+        "impacted_metrics": []
+      },
+      {
+        "axis": "grain",
+        "code": "fully_null_column",
+        "identifier": "analytics.main.stg_reseller__spacing",
+        "column": "margin_minor",
+        "severity": "high",
+        "detail": "margin_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+        "exact": true,
+        "data": {
+          "null_fraction": 1.0,
+          "row_count": 539
+        },
+        "impacted_models": [
+          "dim_parent_account",
+          "fct_arr_monthly",
+          "fct_arr_movements",
+          "fct_nrr_account_month",
+          "fct_nrr_bridge",
+          "int_bridge_arr_monthly",
+          "int_parent_arr_local_monthly",
+          "int_reseller_customer_map",
+          "int_reseller_lines",
+          "int_revenue_lines",
+          "stg_reseller__spacing"
+        ],
+        "impacted_metrics": []
+      },
+      {
+        "axis": "grain",
+        "code": "mostly_null_column",
+        "identifier": "analytics.raw.hubspot_deals",
+        "column": "Is design partner",
+        "severity": "low",
+        "detail": "Is design partner on analytics.raw.hubspot_deals is 96.6% NULL",
+        "exact": true,
+        "data": {
+          "null_fraction": 0.965675057208238,
+          "row_count": 437
+        },
+        "impacted_models": [
+          "stg_hubspot__deals"
+        ],
+        "impacted_metrics": []
+      }
+    ],
+    "finding_count": 3,
+    "axes_run": [
+      "grain",
+      "schema",
+      "semantic",
+      "volume"
+    ],
+    "axes": {
+      "schema": {
+        "run_at": "2026-12-01T04:13:43.219002+00:00",
+        "scope": null,
+        "findings": [],
+        "finding_count": 0
+      },
+      "volume": {
+        "run_at": "2026-12-01T04:13:43.219002+00:00",
+        "scope": null,
+        "findings": [],
+        "finding_count": 0
+      },
+      "grain": {
+        "run_at": "2026-12-01T04:13:43.219002+00:00",
+        "scope": null,
+        "findings": [
+          {
+            "axis": "grain",
+            "code": "fully_null_column",
+            "identifier": "analytics.main.stg_reseller__spacing",
+            "column": "gross_minor",
+            "severity": "high",
+            "detail": "gross_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+            "exact": true,
+            "data": {
+              "null_fraction": 1.0,
+              "row_count": 539
+            },
+            "impacted_models": [
+              "dim_parent_account",
+              "fct_arr_monthly",
+              "fct_arr_movements",
+              "fct_nrr_account_month",
+              "fct_nrr_bridge",
+              "int_bridge_arr_monthly",
+              "int_parent_arr_local_monthly",
+              "int_reseller_customer_map",
+              "int_reseller_lines",
+              "int_revenue_lines",
+              "stg_reseller__spacing"
+            ],
+            "impacted_metrics": []
+          },
+          {
+            "axis": "grain",
+            "code": "fully_null_column",
+            "identifier": "analytics.main.stg_reseller__spacing",
+            "column": "margin_minor",
+            "severity": "high",
+            "detail": "margin_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+            "exact": true,
+            "data": {
+              "null_fraction": 1.0,
+              "row_count": 539
+            },
+            "impacted_models": [
+              "dim_parent_account",
+              "fct_arr_monthly",
+              "fct_arr_movements",
+              "fct_nrr_account_month",
+              "fct_nrr_bridge",
+              "int_bridge_arr_monthly",
+              "int_parent_arr_local_monthly",
+              "int_reseller_customer_map",
+              "int_reseller_lines",
+              "int_revenue_lines",
+              "stg_reseller__spacing"
+            ],
+            "impacted_metrics": []
+          },
+          {
+            "axis": "grain",
+            "code": "mostly_null_column",
+            "identifier": "analytics.raw.hubspot_deals",
+            "column": "Is design partner",
+            "severity": "low",
+            "detail": "Is design partner on analytics.raw.hubspot_deals is 96.6% NULL",
+            "exact": true,
+            "data": {
+              "null_fraction": 0.965675057208238,
+              "row_count": 437
+            },
+            "impacted_models": [
+              "stg_hubspot__deals"
+            ],
+            "impacted_metrics": []
+          }
+        ],
+        "finding_count": 3
+      },
+      "semantic": {
+        "run_at": "2026-12-01T04:13:43.219002+00:00",
+        "scope": null,
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    "baseline": {
+      "snapshot_created_at": "2026-12-01T04:13:41.079188+00:00",
+      "from": "cache"
+    },
+    "drift_path": ".data/drift-2026-11/project/.dex/drift.json",
+    "declaration_drift": {
+      "checked": true,
+      "baseline_declared_models": 36,
+      "declared_models": 36
+    },
+    "hint": "run `maintain reconcile [<class>]` for proposed fixes as reviewable diffs"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": ".data/drift-2026-11/warehouse/analytics.duckdb"
+    },
+    "source": "flag"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

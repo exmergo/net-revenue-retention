@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "plan_id": "p6be2a07ee6",
+  "created_at": "2026-12-01T03:39:45.991436+00:00",
+  "intent": "BR-8 revision 2 (#6): stg_plan_catalog, a pass-through of the reviewed catalogue, as the one target of the coverage contract stg_stripe__subscription_items.price_id -> catalogue",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "models/staging/other/stg_plan_catalog.sql",
+      "new_content": "-- One row per price in the reviewed catalogue (seeds/plan_catalog.csv): the prices CHOAM AI\n-- sells, with tier, component and the included and overage credit terms. Read by the coverage\n-- contract on stg_stripe__subscription_items.price_id (#6): every price sold is catalogued.\nwith catalogue as (\n    select * from {{ ref('plan_catalog') }}\n)\n\nselect\n    price_id,\n    tier,\n    component,\n    billing_interval,\n    currency,\n    unit_amount,\n    included_credits_per_month,\n    overage_per_1k_credits\nfrom catalogue\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__subscription_items.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__subscription_items\n    description: 'One row per subscription item: a price on a subscription for a span of time. A quantity or tier change ends one item and starts another.'\n    config:\n      meta:\n        dex:\n          grain:\n            - subscription_item_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: subscription_item_id\n        description: Stripe subscription item id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 9ef0ec42e8f762a4\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 2e9453eb5f8cb673\n      - name: subscription_id\n        description: Subscription the item belongs to.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n              references: stg_stripe__subscriptions.subscription_id\n        data_tests:\n          - relationships:\n              arguments:\n                to: ref('stg_stripe__subscriptions')\n                field: subscription_id\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 38b4a09112f34835\n      - name: price_id\n        description: Price of the item.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n              references: stg_stripe__prices.price_id\n        data_tests:\n          - relationships:\n              arguments:\n                to: ref('stg_stripe__prices')\n                field: price_id\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: ba45bbda15baffc6\n          # Coverage (#6): every price sold is in the reviewed catalogue. A price nobody\n          # catalogued (a new product) warns, so the build shows it until someone decides it.\n          - relationships:\n              arguments:\n                to: ref('stg_plan_catalog')\n                field: price_id\n              config:\n                severity: warn\n                meta:\n                  disable_test_samples: true\n      - name: quantity\n        description: Seats or units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: created_at\n        description: Item start instant.\n        config:\n          meta:\n            dex:\n              role: time\n      - name: ended_at\n        description: Item end instant; NULL while live.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": "ded6950cd6049ebbdfd886c2b959840b4202e39ce0a23a0149da427a35fd8844",
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/other/stg_plan_catalog.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_plan_catalog\n    description: 'One row per price in the reviewed catalogue: tier, component, included and overage credit terms.'\n    config:\n      meta:\n        dex:\n          grain:\n            - price_id\n          population:\n            rule: Every row of the reviewed seed; nothing is filtered.\n            parent:\n              model: plan_catalog\n              key:\n                price_id: price_id\n          assumptions:\n            - decision: Why a staging model over the seed\n              chosen: a pass-through view the coverage contract can name\n              evidence: data\n              detail: choam-nrr load also copies the seeds into schema seeds for exploration, so a join to plan_catalog matches two objects and Dex skips it rather than guess\n    columns:\n      - name: price_id\n        description: Stripe price id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: c902ca6eacf58e19\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 4757492e05f8a07c\n      - name: tier\n        description: sietch, landsraad or imperium.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: component\n        description: platform, seat or overage.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: billing_interval\n        description: month or year; empty for overage prices.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: currency\n        description: usd, eur or gbp.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: unit_amount\n        description: Unit amount, minor units of the price currency.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: included_credits_per_month\n        description: Agent compute credits included per month (platform prices).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: overage_per_1k_credits\n        description: Overage price per 1,000 credits, minor units (overage prices).\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    }
+  ],
+  "applied_at": "2026-12-01T03:39:52.726654+00:00",
+  "refactor_models": null,
+  "refactor_baseline_ready": null,
+  "comparisons": {},
+  "identifier_conversions": null,
+  "change_scope": null,
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": null,
+  "retirement": null,
+  "toggle": null
+}

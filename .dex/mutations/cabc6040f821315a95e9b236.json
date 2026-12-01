@@ -1,0 +1,11 @@
+{
+  "downstream_tests": {},
+  "engine_version": "1.19.2",
+  "model": "stg_stripe__invoices",
+  "model_id": "model.choam_nrr.stg_stripe__invoices",
+  "recorded_at": "2026-12-01T04:10:31+00:00",
+  "refused": "no_mutable_sql",
+  "score": null,
+  "sql_digest": "9778bbee883e605e",
+  "tests_digest": "be19f3d081d4ec17"
+}

@@ -1,0 +1,35 @@
+{
+  "cap": {
+    "elided": 19,
+    "generated": 20,
+    "limit": 20
+  },
+  "complete": true,
+  "connector": "duckdb",
+  "counts": {
+    "caught_downstream": 0,
+    "generated": 20,
+    "killed": 1,
+    "not_run": 0,
+    "rejected": 0,
+    "survived": 19
+  },
+  "downstream": true,
+  "downstream_tests": {
+    "test.choam_nrr.relationships_fct_arr_movements_parent_account_id__parent_account_id__ref_dim_parent_account_.fa9b1b39f1": "8f7d8e569adba2af"
+  },
+  "engine_version": "1.19.2",
+  "equivalence_checked": true,
+  "incremental_counts": null,
+  "incremental_score": null,
+  "model": "fct_nrr_account_month",
+  "model_id": "model.choam_nrr.fct_nrr_account_month",
+  "not_run": 0,
+  "recorded_at": "2026-12-01T04:06:26+00:00",
+  "score": 0.05,
+  "score_with_downstream": 0.05,
+  "sql_digest": "26ae8be406a822f9",
+  "survivors": 19,
+  "tests_digest": "14e1bc7dbb34ad04",
+  "unsupported_sites": 0
+}

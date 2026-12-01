@@ -103,3 +103,30 @@ documented ad-hoc reads with `dex explore query`. See `docs/requests/009-cli-rec
 
 `tests/test_recipes.py` rebuilds all of it from a fresh generator run in an isolated workspace
 and checks every recipe's numbers against `tests/fixtures/truth.json`.
+
+## Phase 5 (#6): drift baseline and the November drift story
+
+Dex Enterprise's Drift Check, run by hand. The narrative is `docs/drift-story.md`; the records are
+`docs/requests/011-drift-baseline.md` and `012-november-reconcile.md`. Envelopes were written by
+`choam_nrr.drift.save`: machine-local paths shortened, the Phase 2 policy columns withheld.
+`.dex/snapshot.json` is the committed baseline; `.dex/mutations/` holds the mutation records
+`dex maintain coverage` reads.
+
+| Files | Command | What it shows |
+|---|---|---|
+| `72`–`74` | BR-8 `p729f779b14` plan / apply / build | the catalogue contract on `stg_stripe__prices` (superseded: Dex folds that join instead of measuring it) |
+| `75`–`77` | BR-8 `pd4bc0d1c20` | the contract moved to the prices sold, `stg_stripe__subscription_items.price_id` |
+| `78`–`80` | BR-8 `p6be2a07ee6` | `stg_plan_catalog`, the one target the contract can name; validated, 87 tests pass |
+| `81`–`85` | `explore map --full`, `explore relationships --verify --use-project`, `maintain snapshot`, `maintain check`, `maintain verify` | the October baseline: 27 declared joins measured; the check reports only the three Standing Findings |
+| `86` | `transform test --mutate <model>` per model | 264 defects planted in 24 models: 32 caught by their own tests, 54 with downstream tests |
+| `87` | `choam-nrr generate --drift 2026-11` | the overlay's manifest: what was planted |
+| `88` | `maintain check` (November, before any fix) | 13 findings: the four planted drifts, three consequences, three recurring, three standing; nothing missing or unexplained |
+| `89` | `maintain reconcile` | plan `p2163081342`: 0 mechanical, 13 advisory |
+| `90`–`94` | BR-9 `pdcd8e92315` plan, `compare` ×2, apply, build | Fremen's renamed column and English amounts; usage re-deliveries; both rewrites equivalent on October |
+| `95`–`97` | BR-9 follow-up `p79e81bf2f2` | restores BR-1's Fremen `Population` assumption, which `94` showed BR-9 had replaced |
+| `98` | `transform build --verify` on November | validated: only the Standing Violation and the two coverage contracts warn |
+| `99`–`103` | the baseline steps on November | the new baseline, accepted after review: only the Standing Findings |
+| `104`–`108` | the baseline steps on October | the committed `.dex/snapshot.json`, re-pinned on the reconciled project |
+| `109` | `choam-nrr drift` | against the committed baseline: four planted findings, no consequence, `held: true` |
+
+`tests/test_drift.py` replays all of it on a fresh generator run in an isolated workspace.

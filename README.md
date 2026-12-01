@@ -15,7 +15,8 @@ uv run --frozen choam-nrr generate   # deterministic raw sources + tests/fixture
 uv run --frozen choam-nrr load       # raw/ -> warehouse/analytics.duckdb, schemas raw and seeds
 uv run --frozen choam-nrr scope      # replay the Dex exploration -> .dex/review/, docs/data-quality.md
 uv run --frozen choam-nrr build      # load + `dex transform build --verify`: staging -> spine -> ARR -> NRR
-uv run --frozen choam-nrr check      # `dex maintain verify`; every governed metric answers
+uv run --frozen choam-nrr check      # `dex maintain verify`, every metric answers, `maintain check` vs .dex/snapshot.json
+uv run --frozen choam-nrr drift      # November 2026 lands with planted drift: `maintain check` + `reconcile`
 uv run --frozen choam-nrr question headline
 uv run --frozen dex explore semantic query nrr,grr,arr,nrr_naive --group-by metric_time__month
 uv run --frozen pytest
@@ -40,6 +41,15 @@ at a time through `dex transform plan` / `apply`: see
 [docs/requests/002-staging.md](docs/requests/002-staging.md) through
 [008-semantic-arr-nrr.md](docs/requests/008-semantic-arr-nrr.md). They reproduce
 `tests/fixtures/truth.json` to the cent.
+
+Keeping it healthy is Phase 5: `.dex/snapshot.json` is the committed drift baseline, taken with
+`dex maintain snapshot` on the October build, and `choam-nrr drift` replays **Dex Enterprise's
+Drift Check by hand**: `choam-nrr generate --drift 2026-11` lands November with four planted
+changes (a reseller renames a column, Stripe sells an uncatalogued price, HubSpot re-parents two
+companies, metering re-delivers a closed month), `dex maintain check` reports each, and
+`dex maintain reconcile` proposes the fixes. Mechanical ones went through `dex transform`; the
+three business decisions are [#13](https://github.com/exmergo/net-revenue-retention/issues/13).
+The story is [docs/drift-story.md](docs/drift-story.md).
 
 ## License
 

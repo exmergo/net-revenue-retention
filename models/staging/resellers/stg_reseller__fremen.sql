@@ -1,5 +1,7 @@
 -- Fremen Distribution GmbH statements: one row per period x end customer x product. EUR, German
--- headers, `1.234,50` amounts, gross plus `Provision %`; net = gross x (100 - Provision %) / 100.
+-- headers, gross plus `Provision %`; net = gross x (100 - Provision %) / 100.
+-- From November 2026 (#6) the end customer column is `Kunde` (it was `Endkunde`) and amounts are
+-- written `1,234.50` (they were `1.234,50`). Both spellings are read, statement by statement.
 with source as (
     select * from {{ source('raw', 'reseller_fremen') }}
 ),
@@ -7,13 +9,20 @@ with source as (
 parsed as (
     select
         strptime('01/' || trim("Abrechnungsmonat"), '%d/%m/%Y')::date as period_month,
-        "Endkunde" as end_customer_name,
+        -- whichever of the two names the loaded statements carry (the loader unions by name)
+        coalesce(*columns('^(Endkunde|Kunde)$')) as end_customer_name,
         trim("Produkt") as product_raw,
         try_cast(trim("Menge") as bigint) as quantity,
-        -- German locale: '.' groups thousands, ',' is the decimal mark
+        -- the mark before the last two digits is the decimal mark: ',' in German amounts
+        -- (`1.234,50`, '.' groups thousands), '.' in English ones (`1,234.50`, ',' groups)
         cast(
-            cast(replace(replace(trim("Betrag brutto (EUR)"), '.', ''), ',', '.') as decimal(18, 2))
-            * 100 as bigint
+            cast(
+                case
+                    when trim("Betrag brutto (EUR)") like '%,__'
+                        then replace(replace(trim("Betrag brutto (EUR)"), '.', ''), ',', '.')
+                    else replace(trim("Betrag brutto (EUR)"), ',', '')
+                end as decimal(18, 2)
+            ) * 100 as bigint
         ) as gross_minor,
         cast(trim("Provision %") as integer) as margin_pct,
         _source_file as source_file

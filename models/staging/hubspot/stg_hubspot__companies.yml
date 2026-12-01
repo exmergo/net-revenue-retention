@@ -10,6 +10,12 @@ models:
             - hubspot_company_id
           population:
             rule: Every row of its source, as the description says; nothing is filtered.
+          assumptions:
+            - decision: Which companies the model holds
+              chosen: every HubSpot company; it is not a child of reviewed_parent_companies
+              evidence: contract
+              detail: reviewed_parent_companies lists the corporate groups finance reviewed; it is the target of the coverage contract on parent_company_id (#6), not the population of companies
+              column: hubspot_company_id
     columns:
       - name: hubspot_company_id
         description: HubSpot Record ID.
@@ -48,6 +54,17 @@ models:
           meta:
             dex:
               role: attribute
+        data_tests:
+          # Coverage (#6): every corporate group is one finance reviewed. A company re-parented
+          # under a new group restates history, so it warns until someone decides it.
+          - relationships:
+              arguments:
+                to: ref('reviewed_parent_companies')
+                field: hubspot_company_id
+              config:
+                severity: warn
+                meta:
+                  disable_test_samples: true
       - name: segment
         description: Enterprise, Mid-Market, SMB, Partner or Unknown, from the free-text Segment.
         config:

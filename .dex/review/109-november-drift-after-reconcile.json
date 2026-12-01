@@ -1,0 +1,173 @@
+{
+  "checked_at": "2026-12-01T04:14:35+00:00",
+  "classified": {
+    "consequences": {},
+    "missing": [],
+    "planted": {
+      "grain|join_orphans_increased|main.stg_hubspot__companies|parent_company_id": {
+        "detail": "analytics.main.stg_hubspot__companies.parent_company_id -> analytics.main.reviewed_parent_companies.hubspot_company_id: orphaned foreign keys 0.0% -> 5.9%",
+        "drift": "spine",
+        "severity": "medium"
+      },
+      "grain|join_orphans_increased|main.stg_stripe__subscription_items|price_id": {
+        "detail": "analytics.main.stg_stripe__subscription_items.price_id -> analytics.main.stg_plan_catalog.price_id: orphaned foreign keys 0.0% -> 0.9%",
+        "drift": "semantic",
+        "severity": "medium"
+      },
+      "schema|column_added|raw.reseller_fremen|Kunde": {
+        "detail": "Kunde was added to analytics.raw.reseller_fremen (VARCHAR)",
+        "drift": "schema",
+        "severity": "low"
+      },
+      "volume|row_count_changed|raw.usage_daily|": {
+        "detail": "analytics.raw.usage_daily: rows 121170 -> 135678 (+12.0%)",
+        "drift": "volume",
+        "severity": "low"
+      }
+    },
+    "recurring": {
+      "grain|join_orphans_increased|main.stg_stripe__subscription_items|subscription_id": {
+        "detail": "analytics.main.stg_stripe__subscription_items.subscription_id -> analytics.main.int_dunning_carries.subscription_id: orphaned foreign keys 96.8% -> 96.8%",
+        "reason": "a join Dex inferred from a shared column name and measured 97% orphaned at the baseline; any new row moves it",
+        "severity": "high"
+      },
+      "grain|join_orphans_increased|main.stg_usage_daily|workspace_id": {
+        "detail": "analytics.main.stg_usage_daily.workspace_id -> analytics.main.int_stripe_workspace_map.workspace_id: orphaned foreign keys 15.3% -> 15.6%",
+        "reason": "usage of reseller-managed workspaces has no Stripe workspace (reseller usage comes from the statements), and their share of each month grows with the reseller channel",
+        "severity": "medium"
+      },
+      "grain|join_orphans_increased|raw.usage_daily|workspace_id": {
+        "detail": "analytics.raw.usage_daily.workspace_id -> analytics.main.int_stripe_workspace_map.workspace_id: orphaned foreign keys 15.3% -> 15.7%",
+        "reason": "usage of reseller-managed workspaces has no Stripe workspace (reseller usage comes from the statements), and their share of each month grows with the reseller channel",
+        "severity": "medium"
+      }
+    },
+    "standing": {
+      "grain|fully_null_column|main.stg_reseller__spacing|gross_minor": {
+        "detail": "gross_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+        "reason": "Spacing Partners reports net amounts only (docs/requests/002-staging.md)",
+        "severity": "high"
+      },
+      "grain|fully_null_column|main.stg_reseller__spacing|margin_minor": {
+        "detail": "margin_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+        "reason": "Spacing Partners reports net amounts only (docs/requests/002-staging.md)",
+        "severity": "high"
+      },
+      "grain|mostly_null_column|raw.hubspot_deals|Is design partner": {
+        "detail": "Is design partner on analytics.raw.hubspot_deals is 96.6% NULL",
+        "reason": "the flag is set on design-partner deals only (docs/data-quality.md)",
+        "severity": "low"
+      }
+    },
+    "unexplained": []
+  },
+  "manifest": {
+    "month": "2026-11",
+    "schema": {
+      "fremen": {
+        "amount_format": {
+          "after": "1,234.50",
+          "before": "1.234,50"
+        },
+        "file": "raw/resellers/fremen/2026-11.csv",
+        "renamed": {
+          "Endkunde": "Kunde"
+        },
+        "rows": 69,
+        "rows_at_or_over_1000_eur": 0
+      }
+    },
+    "seed": 20240601,
+    "semantic": {
+      "agent_seat_items": [
+        "si_1wG1ZoUOTtBRQl",
+        "si_2bfUppuP2hiiQY",
+        "si_6wKxxA45H1TnIX",
+        "si_7KXlfFwpKjw3x9",
+        "si_8SHp4tqCRTmhqw",
+        "si_IxELJzZmeIxJpd",
+        "si_RrhYmSKVEksR9M",
+        "si_TQu2vUmbYLS4kW",
+        "si_ceFr8kIH9TUoIA",
+        "si_kpQaTFrSl6bKvM",
+        "si_mWkjyEcSYa6W8c",
+        "si_vcUiy3kRFTDm0a"
+      ],
+      "agent_seat_prices": {
+        "eur": "price_Nu2E1XQZFIkbdtYW00000000",
+        "gbp": "price_MPLaluB3L11pHEj710000000",
+        "usd": "price_ur9ULi01MupNZ7tr00000000"
+      },
+      "agent_seat_subscriptions": [
+        "sub_0J6E1azS16IqQh",
+        "sub_1Ex4N4ckvslRsB",
+        "sub_FjEQRop9AxN0Hn",
+        "sub_H81x339CEqbNYt",
+        "sub_ILtmZ9z8i6wRUD",
+        "sub_QTdDMiJSGvPaLw",
+        "sub_TJNigBpyCN2BHc",
+        "sub_cjN0YFDvtOMONM",
+        "sub_g89UZKK63wo0Dt",
+        "sub_jxMY4szkxInmw7",
+        "sub_l5sus9ttQBV17R",
+        "sub_wAoL0zufrM3VnT"
+      ]
+    },
+    "spine": {
+      "reparented": [
+        {
+          "child_arr_oct_2026": "52374.52",
+          "child_first_paid_month": "2025-12",
+          "hubspot_company_id": "7410044114",
+          "new_parent_company_id": "7410041237"
+        },
+        {
+          "child_arr_oct_2026": "14950.37",
+          "child_first_paid_month": "2025-11",
+          "hubspot_company_id": "7410010960",
+          "new_parent_company_id": "7410038497"
+        }
+      ]
+    },
+    "volume": {
+      "backfill_ingested": [
+        "2026-11-18T13:00:00Z",
+        "2026-11-18T15:22:14Z"
+      ],
+      "november_rows": 5973,
+      "september_backfilled_credits": 582596,
+      "september_dropped_days_backfilled": 2614,
+      "september_redelivered_rows": 5921
+    }
+  },
+  "summary": {
+    "consequences": [],
+    "findings": 10,
+    "held": true,
+    "missing": [],
+    "month": "2026-11",
+    "planted_reported": [
+      "schema",
+      "semantic",
+      "spine",
+      "volume"
+    ],
+    "reconcile": {
+      "advisory_count": 10,
+      "mechanical_count": 0,
+      "plan_id": null
+    },
+    "recurring": [
+      "grain|join_orphans_increased|main.stg_stripe__subscription_items|subscription_id",
+      "grain|join_orphans_increased|main.stg_usage_daily|workspace_id",
+      "grain|join_orphans_increased|raw.usage_daily|workspace_id"
+    ],
+    "standing": [
+      "grain|fully_null_column|main.stg_reseller__spacing|gross_minor",
+      "grain|fully_null_column|main.stg_reseller__spacing|margin_minor",
+      "grain|mostly_null_column|raw.hubspot_deals|Is design partner"
+    ],
+    "unexplained": [],
+    "warehouse": ".data/drift-2026-11/warehouse/analytics.duckdb"
+  }
+}

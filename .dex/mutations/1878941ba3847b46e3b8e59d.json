@@ -1,0 +1,33 @@
+{
+  "cap": {
+    "elided": 0,
+    "generated": 1,
+    "limit": 20
+  },
+  "complete": true,
+  "connector": "duckdb",
+  "counts": {
+    "caught_downstream": 0,
+    "generated": 1,
+    "killed": 0,
+    "not_run": 0,
+    "rejected": 0,
+    "survived": 1
+  },
+  "downstream": false,
+  "downstream_tests": {},
+  "engine_version": "1.19.2",
+  "equivalence_checked": true,
+  "incremental_counts": null,
+  "incremental_score": null,
+  "model": "stg_hubspot__deals",
+  "model_id": "model.choam_nrr.stg_hubspot__deals",
+  "not_run": 0,
+  "recorded_at": "2026-12-01T04:07:32+00:00",
+  "score": 0.0,
+  "score_with_downstream": null,
+  "sql_digest": "6699caf55b378dbf",
+  "survivors": 1,
+  "tests_digest": "ac581d9bf7b23145",
+  "unsupported_sites": 0
+}

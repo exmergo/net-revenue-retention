@@ -1,0 +1,62 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pdcd8e92315",
+    "model": "stg_reseller__fremen",
+    "target": "dev",
+    "status": "equivalent",
+    "reason_code": "equivalent_on_compared_inputs",
+    "detail": null,
+    "compared_at": "2026-12-01T04:12:02.046825+00:00",
+    "baseline_compiled": "1979604dcbde5a89",
+    "proposed_compiled": "83491e36753cb5d3",
+    "input_scope": [
+      "analytics.raw.reseller_fremen"
+    ],
+    "inputs_built_by": null,
+    "schema": {
+      "only_in_left": [],
+      "only_in_right": [],
+      "type_mismatches": [],
+      "accepted_type_changes": []
+    },
+    "multiset": {
+      "left_rows": 937,
+      "right_rows": 937,
+      "only_in_left": 0,
+      "only_in_right": 0
+    },
+    "key_columns": [
+      "period_month",
+      "end_customer_name",
+      "product_raw"
+    ],
+    "key_source": "declaration",
+    "keyed": {
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "changed": 0
+    },
+    "keyed_reason": null,
+    "profiled_on_demand": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

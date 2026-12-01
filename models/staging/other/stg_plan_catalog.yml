@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: stg_plan_catalog
+    description: 'One row per price in the reviewed catalogue: tier, component, included and overage credit terms.'
+    config:
+      meta:
+        dex:
+          grain:
+            - price_id
+          population:
+            rule: Every row of the reviewed seed; nothing is filtered.
+            parent:
+              model: plan_catalog
+              key:
+                price_id: price_id
+          assumptions:
+            - decision: Why a staging model over the seed
+              chosen: a pass-through view the coverage contract can name
+              evidence: data
+              detail: choam-nrr load also copies the seeds into schema seeds for exploration, so a join to plan_catalog matches two objects and Dex skips it rather than guess
+    columns:
+      - name: price_id
+        description: Stripe price id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: c902ca6eacf58e19
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 4757492e05f8a07c
+      - name: tier
+        description: sietch, landsraad or imperium.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: component
+        description: platform, seat or overage.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: billing_interval
+        description: month or year; empty for overage prices.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: currency
+        description: usd, eur or gbp.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: unit_amount
+        description: Unit amount, minor units of the price currency.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: included_credits_per_month
+        description: Agent compute credits included per month (platform prices).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: overage_per_1k_credits
+        description: Overage price per 1,000 credits, minor units (overage prices).
+        config:
+          meta:
+            dex:
+              role: attribute

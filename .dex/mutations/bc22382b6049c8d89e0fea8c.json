@@ -1,0 +1,33 @@
+{
+  "cap": {
+    "elided": 0,
+    "generated": 15,
+    "limit": 20
+  },
+  "complete": true,
+  "connector": "duckdb",
+  "counts": {
+    "caught_downstream": 0,
+    "generated": 15,
+    "killed": 5,
+    "not_run": 0,
+    "rejected": 0,
+    "survived": 10
+  },
+  "downstream": false,
+  "downstream_tests": {},
+  "engine_version": "1.19.2",
+  "equivalence_checked": true,
+  "incremental_counts": null,
+  "incremental_score": null,
+  "model": "fct_arr_movements",
+  "model_id": "model.choam_nrr.fct_arr_movements",
+  "not_run": 0,
+  "recorded_at": "2026-12-01T04:04:41+00:00",
+  "score": 0.3333333333333333,
+  "score_with_downstream": null,
+  "sql_digest": "56048c1da74e5fb4",
+  "survivors": 10,
+  "tests_digest": "0cff87e8e3f52a56",
+  "unsupported_sites": 0
+}

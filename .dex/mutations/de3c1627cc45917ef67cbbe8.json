@@ -1,0 +1,11 @@
+{
+  "downstream_tests": {},
+  "engine_version": "1.19.2",
+  "model": "int_reseller_lines",
+  "model_id": "model.choam_nrr.int_reseller_lines",
+  "recorded_at": "2026-12-01T03:51:38+00:00",
+  "refused": "no_mutable_sql",
+  "score": null,
+  "sql_digest": "7a269a5f5f5f6d25",
+  "tests_digest": "77eb389d0fbdb3d3"
+}

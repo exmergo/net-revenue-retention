@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pd4bc0d1c20",
+    "written": [
+      "models/staging/stripe/stg_stripe__prices.yml",
+      "models/staging/stripe/stg_stripe__subscription_items.yml"
+    ],
+    "conflicts_overridden": [],
+    "decisions": [],
+    "commit_trailer": "Co-authored-by: Dex <dex@exmergo.com>"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "models/staging/stripe/stg_stripe__prices.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/stripe/stg_stripe__prices.yml\n+++ b/models/staging/stripe/stg_stripe__prices.yml\n@@ -30,16 +30,6 @@\n                   disable_test_samples: true\n                   dex:\n                     claim: ac41cee464ad4b62\n-          # Coverage (#6): every Stripe price is in the reviewed catalogue. A price nobody\n-          # catalogued (a new product) warns, so the build shows it until someone decides it.\n-          - relationships:\n-              arguments:\n-                to: ref('plan_catalog')\n-                field: price_id\n-              config:\n-                severity: warn\n-                meta:\n-                  disable_test_samples: true\n       - name: unit_amount\n         description: Unit amount, minor units.\n         config:\n",
+      "additions": 0,
+      "deletions": 10
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__subscription_items.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/stripe/stg_stripe__subscription_items.yml\n+++ b/models/staging/stripe/stg_stripe__subscription_items.yml\n@@ -64,6 +64,16 @@\n                   disable_test_samples: true\n                   dex:\n                     claim: ba45bbda15baffc6\n+          # Coverage (#6): every price sold is in the reviewed catalogue. A price nobody\n+          # catalogued (a new product) warns, so the build shows it until someone decides it.\n+          - relationships:\n+              arguments:\n+                to: ref('plan_catalog')\n+                field: price_id\n+              config:\n+                severity: warn\n+                meta:\n+                  disable_test_samples: true\n       - name: quantity\n         description: Seats or units.\n         config:\n",
+      "additions": 10,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

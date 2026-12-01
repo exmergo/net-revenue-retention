@@ -11,12 +11,17 @@ models:
             - event_date
             - credit_type
           population:
-            rule: Every row of its source, as the description says; nothing is filtered.
+            rule: 'One row per workspace x event date x credit type: when a row is delivered more than once, the latest delivery (ingested_at) replaces the earlier ones.'
           assumptions:
             - decision: Usage grain
               chosen: workspace x event_date x credit_type, not Dex's ingested_at x workspace_id
               evidence: data
               detail: 'Scope Report #3: Dex''s proposal is unique by accident.'
+            - decision: A usage row delivered twice
+              chosen: the latest delivery (ingested_at) replaces the earlier one
+              evidence: precedent
+              detail: stg_reseller__spacing keeps the latest statement_version of a period; the declared grain (workspace x event_date x credit_type) and assert_usage_daily_grain_unique hold it. Whether a closed month may be restated at all is a business decision, raised as its own issue (#6)
+              column: ingested_at
     columns:
       - name: workspace_id
         description: Workspace, lowercased, '-' -> '_'.

@@ -1,0 +1,11 @@
+{
+  "downstream_tests": {},
+  "engine_version": "1.19.2",
+  "model": "int_month_ends",
+  "model_id": "model.choam_nrr.int_month_ends",
+  "recorded_at": "2026-12-01T03:49:12+00:00",
+  "refused": "no_mutable_sql",
+  "score": null,
+  "sql_digest": "36959ad0b8055a68",
+  "tests_digest": "43d84552723fc554"
+}

@@ -64,6 +64,16 @@ models:
                   disable_test_samples: true
                   dex:
                     claim: ba45bbda15baffc6
+          # Coverage (#6): every price sold is in the reviewed catalogue. A price nobody
+          # catalogued (a new product) warns, so the build shows it until someone decides it.
+          - relationships:
+              arguments:
+                to: ref('stg_plan_catalog')
+                field: price_id
+              config:
+                severity: warn
+                meta:
+                  disable_test_samples: true
       - name: quantity
         description: Seats or units.
         config:

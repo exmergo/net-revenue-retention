@@ -1,0 +1,39 @@
+{
+  "cap": {
+    "elided": 10,
+    "generated": 20,
+    "limit": 20
+  },
+  "complete": true,
+  "connector": "duckdb",
+  "counts": {
+    "caught_downstream": 0,
+    "generated": 20,
+    "killed": 5,
+    "not_run": 0,
+    "rejected": 1,
+    "survived": 14
+  },
+  "downstream": true,
+  "downstream_tests": {
+    "test.choam_nrr.assert_arr_non_negative": "9af0b9924bf98451",
+    "test.choam_nrr.assert_bridge_sums_naive_to_governed": "98751a1fc13b3fe4",
+    "test.choam_nrr.assert_capped_le_base": "14c0f33610ef46e1",
+    "test.choam_nrr.assert_grr_le_nrr": "02daf5f231175bb5",
+    "test.choam_nrr.assert_movements_tie_to_nrr": "18b1333183507d8d"
+  },
+  "engine_version": "1.19.2",
+  "equivalence_checked": true,
+  "incremental_counts": null,
+  "incremental_score": null,
+  "model": "dim_parent_account",
+  "model_id": "model.choam_nrr.dim_parent_account",
+  "not_run": 0,
+  "recorded_at": "2026-12-01T04:02:43+00:00",
+  "score": 0.2631578947368421,
+  "score_with_downstream": 0.2631578947368421,
+  "sql_digest": "a7416880502fe1ca",
+  "survivors": 14,
+  "tests_digest": "26e2edbc7a8b4425",
+  "unsupported_sites": 0
+}

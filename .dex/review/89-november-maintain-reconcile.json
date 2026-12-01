@@ -1,0 +1,171 @@
+{
+  "status": "ok",
+  "data": {
+    "proposals": [
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "join_orphans_increased",
+        "identifier": "analytics.main.stg_stripe__subscription_items",
+        "column": "subscription_id",
+        "action": "investigate the upstream load; a dbt `relationships` test would make the orphaned keys visible in builds",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "fully_null_column",
+        "identifier": "analytics.main.stg_reseller__spacing",
+        "column": "gross_minor",
+        "action": "review the finding; no automatic fix applies",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "fully_null_column",
+        "identifier": "analytics.main.stg_reseller__spacing",
+        "column": "margin_minor",
+        "action": "review the finding; no automatic fix applies",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "key_lost_uniqueness",
+        "identifier": "analytics.main.int_reseller_lines",
+        "column": "reseller_line_id",
+        "action": "decide: dedup upstream, change the declared grain, or accept the duplicates; the existing unique test on reseller_line_id in models/intermediate/int_reseller_lines.yml fails on these duplicates unless they are NULL keys, which dbt's unique test ignores",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "key_lost_uniqueness",
+        "identifier": "analytics.main.int_reseller_customer_map",
+        "column": "end_customer_name",
+        "action": "decide: dedup upstream, change the declared grain, or accept the duplicates; the unique test keeps the break visible in builds",
+        "paths": [
+          "models/intermediate/int_reseller_customer_map.yml"
+        ],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "join_orphans_increased",
+        "identifier": "analytics.main.stg_hubspot__companies",
+        "column": "parent_company_id",
+        "action": "investigate the upstream load; a dbt `relationships` test would make the orphaned keys visible in builds",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "join_orphans_increased",
+        "identifier": "analytics.main.stg_stripe__subscription_items",
+        "column": "price_id",
+        "action": "investigate the upstream load; a dbt `relationships` test would make the orphaned keys visible in builds",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "join_orphans_increased",
+        "identifier": "analytics.main.stg_usage_daily",
+        "column": "workspace_id",
+        "action": "investigate the upstream load; a dbt `relationships` test would make the orphaned keys visible in builds",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "join_orphans_increased",
+        "identifier": "analytics.raw.usage_daily",
+        "column": "workspace_id",
+        "action": "investigate the upstream load; a dbt `relationships` test would make the orphaned keys visible in builds",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "volume",
+        "kind": "advisory",
+        "finding_code": "row_count_changed",
+        "identifier": "analytics.main.stg_usage_daily",
+        "column": null,
+        "action": "check the load or pipeline; if the new volume is expected, re-run `explore map` and `maintain snapshot` to accept it",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "volume",
+        "kind": "advisory",
+        "finding_code": "row_count_changed",
+        "identifier": "analytics.raw.usage_daily",
+        "column": null,
+        "action": "check the load or pipeline; if the new volume is expected, re-run `explore map` and `maintain snapshot` to accept it",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "grain",
+        "kind": "advisory",
+        "finding_code": "mostly_null_column",
+        "identifier": "analytics.raw.hubspot_deals",
+        "column": "Is design partner",
+        "action": "review the finding; no automatic fix applies",
+        "paths": [],
+        "plan_id": null
+      },
+      {
+        "axis": "schema",
+        "kind": "advisory",
+        "finding_code": "column_added",
+        "identifier": "analytics.raw.reseller_fremen",
+        "column": "Kunde",
+        "action": "no dex-scaffolded staging model at models/staging/stg_reseller_fremen.sql; adjust the referencing models by hand or with `transform plan`",
+        "paths": [],
+        "plan_id": null
+      }
+    ],
+    "proposal_count": 13,
+    "mechanical_count": 0,
+    "advisory_count": 13,
+    "plan_id": "p2163081342",
+    "hint": "review the diffs, then apply with `transform apply p2163081342` (human edits since detection surface as a conflict, never a silent overwrite)"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": ".data/drift-2026-11/warehouse/analytics.duckdb"
+    },
+    "source": "flag"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "models/intermediate/int_reseller_customer_map.yml",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_reseller_customer_map.yml\n+++ b/models/intermediate/int_reseller_customer_map.yml\n@@ -30,6 +30,7 @@\n           meta:\n             dex:\n               role: key\n+        data_tests: [{unique: {config: {meta: {disable_test_samples: true}}}}]\n       - name: resolved_by\n         description: name, override or placeholder.\n         config:\n",
+      "additions": 1,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

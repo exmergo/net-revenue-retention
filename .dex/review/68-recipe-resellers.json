@@ -1,0 +1,438 @@
+{
+  "recipe": "resellers",
+  "question": "NRR per reseller, statement margin, unmapped share, channel moves",
+  "period": {
+    "month": "2026-10",
+    "base_month": "2025-10",
+    "trend": null,
+    "latest_complete_month": "2026-10"
+  },
+  "metrics": [
+    "nrr",
+    "grr",
+    "nrr_committed",
+    "logo_retention",
+    "eligible_parents",
+    "retained_parents",
+    "nrr_base_arr",
+    "nrr_retained_arr",
+    "parent_accounts",
+    "reseller_arr_reported_currency",
+    "unmapped_reseller_arr_reported_currency",
+    "unmapped_reseller_share"
+  ],
+  "coverage": {
+    "resellers": [
+      "fremen",
+      "guild",
+      "spacing"
+    ],
+    "unmapped_arr": "18396.98",
+    "net_only_statements": [
+      "spacing"
+    ],
+    "channel_moves": 12
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr",
+        "grr",
+        "nrr_committed",
+        "logo_retention",
+        "eligible_parents",
+        "retained_parents",
+        "nrr_base_arr",
+        "nrr_retained_arr",
+        "parent_accounts",
+        "reseller_arr_reported_currency",
+        "unmapped_reseller_arr_reported_currency",
+        "unmapped_reseller_share"
+      ],
+      "group_by": [
+        "metric_time__month",
+        "parent_account__reseller"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2026-10-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01'",
+      "rows": 4
+    },
+    {
+      "via": "dex explore query",
+      "name": "reseller_margin",
+      "why": "Statement gross and margin are not ARR; no semantic model reads reseller lines.",
+      "sql": "select reseller, any_value(currency) as currency, count(*) as statement_lines,\n       sum(net_minor) as net_minor, sum(gross_minor) as gross_minor,\n       sum(gross_minor - net_minor) as margin_minor\nfrom main.int_reseller_lines\nwhere period_month > (date '2026-10-01' + interval 1 month - interval 1 day)::date - interval 12 month and period_month <= (date '2026-10-01' + interval 1 month - interval 1 day)::date\ngroup by reseller\norder by reseller",
+      "rows": 3
+    },
+    {
+      "via": "dex explore query",
+      "name": "channel_moves",
+      "why": "A parent's channel at its first paid month is not a semantic attribute.",
+      "sql": "with reseller_committed as (\n    select parent_account_id, month_end\n    from main.int_revenue_lines\n    where revenue_source = 'reseller' and committed_arr_micro <> 0\n    group by all\n),\n\nstarted as (\n    select\n        parents.parent_account_id,\n        parents.parent_account_name,\n        parents.reseller,\n        parents.channel as to_channel,\n        case when reseller_committed.parent_account_id is null then 'direct' else 'reseller' end\n            as from_channel\n    from main.dim_parent_account as parents\n    left join reseller_committed\n        on reseller_committed.parent_account_id = parents.parent_account_id\n        and reseller_committed.month_end = parents.first_paid_month\n    where parents.first_paid_month is not null\n)\n\nselect * from started where from_channel <> to_channel order by parent_account_id",
+      "rows": 12
+    },
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr",
+        "grr",
+        "nrr_committed",
+        "logo_retention",
+        "eligible_parents",
+        "retained_parents",
+        "nrr_base_arr",
+        "nrr_retained_arr"
+      ],
+      "group_by": [
+        "metric_time__month"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2026-10-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01' AND {{ Entity('parent_account') }} IN ('7410036031', '7410036716', '7410047539', '7410048087', '7410050005', '7410050690', '7410052608', '7410052745', '7410055485', '7410055622', '7410055759', '7410057677')",
+      "rows": 1
+    }
+  ],
+  "result": {
+    "month": "2026-10",
+    "by_reseller": {
+      "fremen": {
+        "nrr": 1.090113,
+        "grr": 0.895126,
+        "nrr_committed": 0.956857,
+        "logo_retention": 0.9375,
+        "eligible_parents": 16,
+        "retained_parents": 15,
+        "base_arr": "90304.61",
+        "current_arr": "98442.19",
+        "parent_accounts": 23,
+        "reseller_arr": "118815.74",
+        "unmapped_arr": "10407.69",
+        "unmapped_share": 0.087595,
+        "currency": "eur",
+        "statement_lines_t12m": 589,
+        "net_t12m": "87542.96",
+        "gross_t12m": "109428.70",
+        "margin_t12m": "21885.74",
+        "margin_rate": 0.2
+      },
+      "guild": {
+        "nrr": 1.245266,
+        "grr": 1.0,
+        "nrr_committed": 1.055858,
+        "logo_retention": 1.0,
+        "eligible_parents": 8,
+        "retained_parents": 8,
+        "base_arr": "34996.24",
+        "current_arr": "43579.62",
+        "parent_accounts": 16,
+        "reseller_arr": "80702.09",
+        "unmapped_arr": "6387.89",
+        "unmapped_share": 0.079154,
+        "currency": "gbp",
+        "statement_lines_t12m": 423,
+        "net_t12m": "49438.99",
+        "gross_t12m": "65918.85",
+        "margin_t12m": "16479.86",
+        "margin_rate": 0.250002
+      },
+      "spacing": {
+        "nrr": 0.887039,
+        "grr": 0.675727,
+        "nrr_committed": 0.809733,
+        "logo_retention": 0.75,
+        "eligible_parents": 8,
+        "retained_parents": 6,
+        "base_arr": "53844.92",
+        "current_arr": "47762.52",
+        "parent_accounts": 13,
+        "reseller_arr": "75266.44",
+        "unmapped_arr": "1601.40",
+        "unmapped_share": 0.021276,
+        "currency": "usd",
+        "statement_lines_t12m": 361,
+        "net_t12m": "67352.79",
+        "gross_t12m": null,
+        "margin_t12m": null,
+        "margin_rate": null
+      }
+    },
+    "channel_moves": [
+      {
+        "parent_account_id": "7410036031",
+        "name": "[withheld] 7410036031",
+        "from_channel": "direct",
+        "to_channel": "reseller",
+        "reseller": "fremen"
+      },
+      {
+        "parent_account_id": "7410036716",
+        "name": "[withheld] 7410036716",
+        "from_channel": "direct",
+        "to_channel": "reseller",
+        "reseller": "fremen"
+      },
+      {
+        "parent_account_id": "7410047539",
+        "name": "[withheld] 7410047539",
+        "from_channel": "direct",
+        "to_channel": "reseller",
+        "reseller": "fremen"
+      },
+      {
+        "parent_account_id": "7410048087",
+        "name": "[withheld] 7410048087",
+        "from_channel": "direct",
+        "to_channel": "reseller",
+        "reseller": "fremen"
+      },
+      {
+        "parent_account_id": "7410050005",
+        "name": "[withheld] 7410050005",
+        "from_channel": "reseller",
+        "to_channel": "direct",
+        "reseller": "fremen"
+      },
+      {
+        "parent_account_id": "7410050690",
+        "name": "[withheld] 7410050690",
+        "from_channel": "reseller",
+        "to_channel": "direct",
+        "reseller": "fremen"
+      },
+      {
+        "parent_account_id": "7410052608",
+        "name": "[withheld] 7410052608",
+        "from_channel": "reseller",
+        "to_channel": "direct",
+        "reseller": "guild"
+      },
+      {
+        "parent_account_id": "7410052745",
+        "name": "[withheld] 7410052745",
+        "from_channel": "reseller",
+        "to_channel": "direct",
+        "reseller": "guild"
+      },
+      {
+        "parent_account_id": "7410055485",
+        "name": "[withheld] 7410055485",
+        "from_channel": "reseller",
+        "to_channel": "direct",
+        "reseller": "spacing"
+      },
+      {
+        "parent_account_id": "7410055622",
+        "name": "[withheld] 7410055622",
+        "from_channel": "reseller",
+        "to_channel": "direct",
+        "reseller": "spacing"
+      },
+      {
+        "parent_account_id": "7410055759",
+        "name": "[withheld] 7410055759",
+        "from_channel": "reseller",
+        "to_channel": "direct",
+        "reseller": "spacing"
+      },
+      {
+        "parent_account_id": "7410057677",
+        "name": "[withheld] 7410057677",
+        "from_channel": "reseller",
+        "to_channel": "direct",
+        "reseller": "spacing"
+      }
+    ],
+    "channel_moves_retention": {
+      "nrr": 0.973518,
+      "grr": 0.719048,
+      "nrr_committed": 0.865779,
+      "logo_retention": 0.833333,
+      "eligible_parents": 6,
+      "retained_parents": 5,
+      "base_arr": "38479.07",
+      "current_arr": "37460.06"
+    }
+  },
+  "notes": [
+    "Reseller revenue counts at the end customer, net of the reseller's margin (locked).",
+    "Margin T12M = (gross - net) / gross over the statement lines of the last 12 periods; net-only statements (Spacing Partners) do not report it.",
+    "Unmapped share = ARR of the reseller's UNMAPPED placeholder parent / ARR from its statements; a Standing Violation until the reviewed seed maps the names."
+  ],
+  "tables": [
+    {
+      "title": "Retention by reseller, 2026-10 (end customers, net of margin)",
+      "columns": [
+        {
+          "name": "Reseller",
+          "kind": "text"
+        },
+        {
+          "name": "NRR",
+          "kind": "pct"
+        },
+        {
+          "name": "GRR",
+          "kind": "pct"
+        },
+        {
+          "name": "Logos",
+          "kind": "pct"
+        },
+        {
+          "name": "Base",
+          "kind": "int"
+        },
+        {
+          "name": "Reseller ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "Unmapped",
+          "kind": "pct"
+        },
+        {
+          "name": "Margin T12M",
+          "kind": "pct"
+        }
+      ],
+      "rows": [
+        [
+          "fremen",
+          1.090113,
+          0.895126,
+          0.9375,
+          16,
+          "118815.74",
+          0.087595,
+          0.2
+        ],
+        [
+          "guild",
+          1.245266,
+          1.0,
+          1.0,
+          8,
+          "80702.09",
+          0.079154,
+          0.250002
+        ],
+        [
+          "spacing",
+          0.887039,
+          0.675727,
+          0.75,
+          8,
+          "75266.44",
+          0.021276,
+          null
+        ]
+      ]
+    },
+    {
+      "title": "Channel moves (12 parents; NRR 2026-10: 97.4%)",
+      "columns": [
+        {
+          "name": "Parent account",
+          "kind": "text"
+        },
+        {
+          "name": "From",
+          "kind": "text"
+        },
+        {
+          "name": "To",
+          "kind": "text"
+        },
+        {
+          "name": "Reseller",
+          "kind": "text"
+        }
+      ],
+      "rows": [
+        [
+          "[withheld] 7410036031",
+          "direct",
+          "reseller",
+          "fremen"
+        ],
+        [
+          "[withheld] 7410036716",
+          "direct",
+          "reseller",
+          "fremen"
+        ],
+        [
+          "[withheld] 7410047539",
+          "direct",
+          "reseller",
+          "fremen"
+        ],
+        [
+          "[withheld] 7410048087",
+          "direct",
+          "reseller",
+          "fremen"
+        ],
+        [
+          "[withheld] 7410050005",
+          "reseller",
+          "direct",
+          "fremen"
+        ],
+        [
+          "[withheld] 7410050690",
+          "reseller",
+          "direct",
+          "fremen"
+        ],
+        [
+          "[withheld] 7410052608",
+          "reseller",
+          "direct",
+          "guild"
+        ],
+        [
+          "[withheld] 7410052745",
+          "reseller",
+          "direct",
+          "guild"
+        ],
+        [
+          "[withheld] 7410055485",
+          "reseller",
+          "direct",
+          "spacing"
+        ],
+        [
+          "[withheld] 7410055622",
+          "reseller",
+          "direct",
+          "spacing"
+        ],
+        [
+          "[withheld] 7410055759",
+          "reseller",
+          "direct",
+          "spacing"
+        ],
+        [
+          "[withheld] 7410057677",
+          "reseller",
+          "direct",
+          "spacing"
+        ]
+      ]
+    }
+  ]
+}

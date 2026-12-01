@@ -1,27 +1,29 @@
-"""``choam-nrr build``: build the governed dbt project into the DuckDB warehouse.
+"""``choam-nrr build``: load the raw sources and build the governed dbt project through Dex.
 
-Runs ``dbt build`` (seeds, models, data tests) in a subprocess against the ``dev`` profile, which reads
-the warehouse path from ``$CHOAM_NRR_WAREHOUSE``, then reads the headline month back from the
-marts. The models themselves were authored through ``dex transform plan`` / ``apply``
-(docs/requests/002-008); this command only rebuilds them, for people and for the tests.
+1. ``choam-nrr load``: raw/ and the reviewed seeds into the DuckDB warehouse, as found;
+2. ``dex transform build --target dev --verify``: seeds, models and data tests (``dbt build``),
+   then Dex's verification of the built nodes (row population, grain, joins, warned tests).
 
-The data tests' outcome is part of the summary: a failing test fails the command, and the
-Standing Violation (unmapped reseller names) is reported with its count while it only warns.
+The models were authored through ``dex transform plan`` / ``apply`` (docs/requests/002-008);
+this command only rebuilds them, for people, for the recipes and for the tests.
+
+The summary keeps the data tests' outcome: a failing test, or a verification finding of high or
+critical severity, fails the command; the Standing Violation (unmapped reseller names) is
+reported with its count while it only warns. ``.data/build.json`` records the summary with the
+source revision and code digest the recipes cite; ``.data/dex-build.json`` keeps Dex's envelope.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import shutil
-import subprocess
-import sys
 from decimal import Decimal
 from pathlib import Path
 
 import duckdb
 
-from choam_nrr.load import warehouse_path
+from choam_nrr import dex, lifecycle
+from choam_nrr.load import load, warehouse_path
 
 # What a copy of the dbt project needs (``workspace``); everything else stays behind.
 PROJECT_FILES = ("dbt_project.yml", "profiles.yml")
@@ -47,57 +49,102 @@ def workspace(root: Path, dest: Path, warehouse: Path) -> Path:
     return dest
 
 
-def _dbt() -> str:
-    exe = Path(sys.executable).with_name("dbt")
-    return str(exe) if exe.exists() else (shutil.which("dbt") or "dbt")
+def _run_results(root: Path, envelope: dict) -> list[dict]:
+    artifacts = envelope.get("data", {}).get("artifact_directory")
+    path = (root / artifacts / "run_results.json") if artifacts else None
+    return json.loads(path.read_text())["results"] if path and path.exists() else []
 
 
-def build(root: Path, warehouse: str | None = None) -> dict:
-    """Run ``dbt build`` for the project at ``root``; return the summary (see ``main``)."""
+def build(
+    root: Path,
+    warehouse: str | None = None,
+    *,
+    raw_root: Path | None = None,
+    load_raw: bool = True,
+) -> dict:
+    """Load ``raw_root`` (default ``root``) and build the project at ``root`` through Dex."""
     root = Path(root).resolve()
+    raw_root = Path(raw_root or root).resolve()
     db = warehouse_path(root, warehouse)
-    if not db.exists():
+    if load_raw:
+        load(raw_root, str(db))
+    elif not db.exists():
         raise FileNotFoundError(f"no warehouse at {db}; run `choam-nrr load` first")
-    target = root / "target"
-    cmd = [
-        _dbt(),
-        "build",
-        "--project-dir",
-        str(root),
-        "--profiles-dir",
-        str(root),
-        "--target-path",
-        str(target),
-        "--log-path",
-        str(root / "logs"),
-    ]
-    env = dict(os.environ, CHOAM_NRR_WAREHOUSE=str(db), DBT_SEND_ANONYMOUS_USAGE_STATS="false")
-    proc = subprocess.run(cmd, check=False, cwd=root, env=env, capture_output=True, text=True)
+
+    envelope = dex.run(
+        root, "transform", "build", "--target", "dev", "--verify", warehouse=db, check=False
+    )
+    data = envelope.get("data", {})
     statuses: dict[str, int] = {}
     failed, warned = [], {}
-    results_file = target / "run_results.json"
-    results = json.loads(results_file.read_text())["results"] if results_file.exists() else []
-    for node in results:
+    by_name = {node["unique_id"]: node for node in _run_results(root, envelope)}
+    for node in data.get("nodes") or by_name.values():
         status = node["status"]
         statuses[status] = statuses.get(status, 0) + 1
         name = node["unique_id"].split(".")[-1]
-        if status in ("error", "fail", "skipped"):
+        if status in ("error", "fail", "skipped", "runtime error"):
             failed.append(name)
         elif status == "warn":
-            warned[name] = int(node.get("failures") or 0)
+            warned[name] = int(by_name.get(node["unique_id"], node).get("failures") or 0)
+    verification = data.get("verification") or {}
+    findings = verification.get("findings", [])
+    blocking = lifecycle.blocking(findings)
+    ok = (
+        envelope.get("status") == "ok"
+        and data.get("success") is True
+        and verification.get("ran") is True
+    )
     summary = {
         "warehouse": str(db),
-        "success": proc.returncode == 0 and not failed,
+        "success": ok and not failed and not blocking,
+        "outcome": data.get("outcome"),
         "nodes": dict(sorted(statuses.items())),
         "failed": sorted(failed),
         "standing_violations": {k: v for k, v in warned.items() if k in STANDING_VIOLATIONS},
         "other_warnings": {k: v for k, v in warned.items() if k not in STANDING_VIOLATIONS},
+        "verification": {
+            "ran": verification.get("ran") is True,
+            "by_severity": dict(
+                sorted(
+                    {
+                        s: sum(1 for f in findings if f.get("severity") == s)
+                        for s in {f.get("severity") for f in findings}
+                    }.items()
+                )
+            ),
+            "findings": [
+                {k: f.get(k) for k in ("axis", "code", "identifier", "severity")} for f in findings
+            ],
+            "blocking": [
+                {k: f.get(k) for k in ("code", "identifier", "severity", "detail")}
+                for f in blocking
+            ],
+        },
     }
-    if proc.returncode != 0 and not failed:
-        summary["error"] = (proc.stdout + proc.stderr)[-2000:]
+    if envelope.get("status") != "ok" or not data.get("success"):
+        summary["error"] = envelope.get("reason") or envelope.get("errors") or data.get("notes")
     if summary["success"]:
         summary["headline"] = headline(db)
+    record = {
+        "built_at": lifecycle.now(),
+        "code_digest": lifecycle.code_digest(root),
+        "source_revision": lifecycle.source_revision(raw_root),
+        "calendar": calendar(db) if summary["success"] else None,
+        "summary": summary,
+    }
+    lifecycle.write_record(root, "build", record)
+    lifecycle.write_record(root, "dex-build", envelope)
     return summary
+
+
+def calendar(db: Path) -> dict:
+    """First and last month of the governed calendar (the last is the latest complete month)."""
+    with duckdb.connect(str(db), read_only=True) as con:
+        first, last = con.execute(
+            "select strftime(min(month_end), '%Y-%m'), strftime(max(month_end), '%Y-%m') "
+            "from main.int_month_ends"
+        ).fetchone()
+    return {"first_month": first, "last_month": last}
 
 
 def _ratio(num, den) -> float | None:

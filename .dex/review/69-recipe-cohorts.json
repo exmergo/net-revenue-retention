@@ -1,0 +1,344 @@
+{
+  "recipe": "cohorts",
+  "question": "NRR by first-paid-quarter cohort",
+  "period": {
+    "month": "2026-10",
+    "base_month": "2025-10",
+    "trend": null,
+    "latest_complete_month": "2026-10"
+  },
+  "metrics": [
+    "nrr",
+    "grr",
+    "nrr_committed",
+    "logo_retention",
+    "eligible_parents",
+    "retained_parents",
+    "nrr_base_arr",
+    "nrr_retained_arr",
+    "parent_accounts",
+    "arr_reported_currency"
+  ],
+  "coverage": {
+    "cohorts": 11,
+    "cohorts_in_headline": 7,
+    "cohorts_not_in_headline": [
+      "2026-Q1",
+      "2026-Q2",
+      "2026-Q3",
+      "2026-Q4"
+    ]
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr",
+        "grr",
+        "nrr_committed",
+        "logo_retention",
+        "eligible_parents",
+        "retained_parents",
+        "nrr_base_arr",
+        "nrr_retained_arr",
+        "parent_accounts",
+        "arr_reported_currency"
+      ],
+      "group_by": [
+        "metric_time__month",
+        "parent_account__first_paid_quarter"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2026-10-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01'",
+      "rows": 11
+    }
+  ],
+  "result": {
+    "month": "2026-10",
+    "by_cohort": {
+      "2024-Q2": {
+        "nrr": 1.210078,
+        "grr": 0.93477,
+        "nrr_committed": 1.103643,
+        "logo_retention": 0.8,
+        "eligible_parents": 10,
+        "retained_parents": 8,
+        "base_arr": "109147.58",
+        "current_arr": "132077.09",
+        "parent_accounts": 8,
+        "arr_reported_currency": "131140.26"
+      },
+      "2024-Q3": {
+        "nrr": 0.944721,
+        "grr": 0.635559,
+        "nrr_committed": 0.843736,
+        "logo_retention": 0.787879,
+        "eligible_parents": 33,
+        "retained_parents": 26,
+        "base_arr": "404592.92",
+        "current_arr": "382227.55",
+        "parent_accounts": 26,
+        "arr_reported_currency": "379511.55"
+      },
+      "2024-Q4": {
+        "nrr": 1.183229,
+        "grr": 0.908032,
+        "nrr_committed": 1.007326,
+        "logo_retention": 0.878049,
+        "eligible_parents": 41,
+        "retained_parents": 36,
+        "base_arr": "414648.08",
+        "current_arr": "490623.60",
+        "parent_accounts": 36,
+        "arr_reported_currency": "484854.36"
+      },
+      "2025-Q1": {
+        "nrr": 1.239058,
+        "grr": 0.939434,
+        "nrr_committed": 1.098863,
+        "logo_retention": 0.909091,
+        "eligible_parents": 44,
+        "retained_parents": 40,
+        "base_arr": "577392.52",
+        "current_arr": "715423.03",
+        "parent_accounts": 40,
+        "arr_reported_currency": "708286.16"
+      },
+      "2025-Q2": {
+        "nrr": 1.138488,
+        "grr": 0.873416,
+        "nrr_committed": 0.961812,
+        "logo_retention": 0.8,
+        "eligible_parents": 25,
+        "retained_parents": 20,
+        "base_arr": "276807.16",
+        "current_arr": "315141.71",
+        "parent_accounts": 20,
+        "arr_reported_currency": "311322.15"
+      },
+      "2025-Q3": {
+        "nrr": 1.216345,
+        "grr": 0.945211,
+        "nrr_committed": 1.132539,
+        "logo_retention": 0.864865,
+        "eligible_parents": 37,
+        "retained_parents": 32,
+        "base_arr": "399934.62",
+        "current_arr": "486458.36",
+        "parent_accounts": 32,
+        "arr_reported_currency": "481559.71"
+      },
+      "2025-Q4": {
+        "nrr": 1.361052,
+        "grr": 1.0,
+        "nrr_committed": 1.24754,
+        "logo_retention": 1.0,
+        "eligible_parents": 18,
+        "retained_parents": 18,
+        "base_arr": "165397.29",
+        "current_arr": "225114.31",
+        "parent_accounts": 37,
+        "arr_reported_currency": "405553.75"
+      },
+      "2026-Q1": {
+        "nrr": null,
+        "grr": null,
+        "nrr_committed": null,
+        "logo_retention": null,
+        "eligible_parents": 0,
+        "retained_parents": 0,
+        "base_arr": "0.00",
+        "current_arr": "0.00",
+        "parent_accounts": 14,
+        "arr_reported_currency": "75520.60"
+      },
+      "2026-Q2": {
+        "nrr": null,
+        "grr": null,
+        "nrr_committed": null,
+        "logo_retention": null,
+        "eligible_parents": 0,
+        "retained_parents": 0,
+        "base_arr": "0.00",
+        "current_arr": "0.00",
+        "parent_accounts": 15,
+        "arr_reported_currency": "70354.20"
+      },
+      "2026-Q3": {
+        "nrr": null,
+        "grr": null,
+        "nrr_committed": null,
+        "logo_retention": null,
+        "eligible_parents": 0,
+        "retained_parents": 0,
+        "base_arr": "0.00",
+        "current_arr": "0.00",
+        "parent_accounts": 7,
+        "arr_reported_currency": "35671.42"
+      },
+      "2026-Q4": {
+        "nrr": null,
+        "grr": null,
+        "nrr_committed": null,
+        "logo_retention": null,
+        "eligible_parents": 0,
+        "retained_parents": 0,
+        "base_arr": "0.00",
+        "current_arr": "0.00",
+        "parent_accounts": 1,
+        "arr_reported_currency": "7916.40"
+      }
+    }
+  },
+  "notes": [
+    "A cohort enters the NRR base 12 months after its first paid month."
+  ],
+  "tables": [
+    {
+      "title": "NRR by first-paid-quarter cohort, 2026-10",
+      "columns": [
+        {
+          "name": "Cohort",
+          "kind": "text"
+        },
+        {
+          "name": "NRR",
+          "kind": "pct"
+        },
+        {
+          "name": "GRR",
+          "kind": "pct"
+        },
+        {
+          "name": "Logos",
+          "kind": "pct"
+        },
+        {
+          "name": "Base",
+          "kind": "int"
+        },
+        {
+          "name": "Paying now",
+          "kind": "int"
+        },
+        {
+          "name": "ARR (reported)",
+          "kind": "usd"
+        }
+      ],
+      "rows": [
+        [
+          "2024-Q2",
+          1.210078,
+          0.93477,
+          0.8,
+          10,
+          8,
+          "131140.26"
+        ],
+        [
+          "2024-Q3",
+          0.944721,
+          0.635559,
+          0.787879,
+          33,
+          26,
+          "379511.55"
+        ],
+        [
+          "2024-Q4",
+          1.183229,
+          0.908032,
+          0.878049,
+          41,
+          36,
+          "484854.36"
+        ],
+        [
+          "2025-Q1",
+          1.239058,
+          0.939434,
+          0.909091,
+          44,
+          40,
+          "708286.16"
+        ],
+        [
+          "2025-Q2",
+          1.138488,
+          0.873416,
+          0.8,
+          25,
+          20,
+          "311322.15"
+        ],
+        [
+          "2025-Q3",
+          1.216345,
+          0.945211,
+          0.864865,
+          37,
+          32,
+          "481559.71"
+        ],
+        [
+          "2025-Q4",
+          1.361052,
+          1.0,
+          1.0,
+          18,
+          37,
+          "405553.75"
+        ],
+        [
+          "2026-Q1",
+          null,
+          null,
+          null,
+          0,
+          14,
+          "75520.60"
+        ],
+        [
+          "2026-Q2",
+          null,
+          null,
+          null,
+          0,
+          15,
+          "70354.20"
+        ],
+        [
+          "2026-Q3",
+          null,
+          null,
+          null,
+          0,
+          7,
+          "35671.42"
+        ],
+        [
+          "2026-Q4",
+          null,
+          null,
+          null,
+          0,
+          1,
+          "7916.40"
+        ]
+      ]
+    }
+  ]
+}

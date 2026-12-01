@@ -1,0 +1,3320 @@
+{
+  "recipe": "accounts",
+  "question": "Account leaderboard: top expanders and detractors by $ contribution, class counts",
+  "period": {
+    "month": "2026-10",
+    "base_month": "2025-10",
+    "trend": null,
+    "latest_complete_month": "2026-10"
+  },
+  "metrics": [
+    "eligible_parents",
+    "nrr_base_arr",
+    "nrr_retained_arr"
+  ],
+  "coverage": {
+    "eligible_parents": 208,
+    "class_counts_match_rows": true,
+    "under_12_months_not_in_headline": 56
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore query",
+      "name": "account_leaderboard",
+      "why": "A leaderboard is one row per parent account; MetricFlow answers aggregates.",
+      "sql": "select n.parent_account_id, d.parent_account_name, n.base_arr, n.current_arr, n.capped_arr,\n       n.account_nrr, n.account_class, n.delta_arr, n.contribution_pts\nfrom main.fct_nrr_account_month as n\njoin main.dim_parent_account as d using (parent_account_id)\nwhere n.month_end = (date '2026-10-01' + interval 1 month - interval 1 day)::date and n.is_eligible",
+      "rows": 208
+    },
+    {
+      "via": "dex explore query",
+      "name": "under_12_months",
+      "why": "Parents paying for under 12 months, one row each (not in the headline).",
+      "sql": "select n.parent_account_id, strftime(d.first_paid_month, '%Y-%m') as first_paid_month,\n       n.first_paid_arr, n.current_arr_at_first_paid_rates, n.since_first_paid_ratio\nfrom main.fct_nrr_account_month as n\njoin main.dim_parent_account as d using (parent_account_id)\nwhere n.month_end = (date '2026-10-01' + interval 1 month - interval 1 day)::date and n.is_under_12_months",
+      "rows": 56
+    },
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "eligible_parents",
+        "nrr_base_arr",
+        "nrr_retained_arr"
+      ],
+      "group_by": [
+        "metric_time__month",
+        "nrr_account_month__account_class"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2026-10-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01'",
+      "rows": 5
+    }
+  ],
+  "result": {
+    "month": "2026-10",
+    "classes": {
+      "expanding": {
+        "parents": 149,
+        "base_arr": "1808905.05",
+        "current_arr": "2486045.64",
+        "delta_arr": "677140.59",
+        "contribution_pts": 28.84
+      },
+      "stable": {
+        "parents": 15,
+        "base_arr": "190439.72",
+        "current_arr": "192394.32",
+        "delta_arr": "1954.60",
+        "contribution_pts": 0.0832
+      },
+      "contracting": {
+        "parents": 16,
+        "base_arr": "111140.40",
+        "current_arr": "68625.69",
+        "delta_arr": "-42514.71",
+        "contribution_pts": -1.8107
+      },
+      "churned": {
+        "parents": 28,
+        "base_arr": "237435.00",
+        "current_arr": "0.00",
+        "delta_arr": "-237435.00",
+        "contribution_pts": -10.1126
+      }
+    },
+    "top_expanders": [
+      {
+        "parent_account_id": "7410056992",
+        "name": "[withheld] 7410056992",
+        "base_arr": "34191.72",
+        "current_arr": "84301.32",
+        "capped_arr": "34191.72",
+        "ratio": 2.465548,
+        "class": "expanding",
+        "delta_arr": "50109.60",
+        "contribution_pts": 2.1342
+      },
+      {
+        "parent_account_id": "7410002192",
+        "name": "[withheld] 7410002192",
+        "base_arr": "45956.96",
+        "current_arr": "72365.68",
+        "capped_arr": "45956.96",
+        "ratio": 1.57464,
+        "class": "expanding",
+        "delta_arr": "26408.72",
+        "contribution_pts": 1.1248
+      },
+      {
+        "parent_account_id": "7410001781",
+        "name": "[withheld] 7410001781",
+        "base_arr": "47568.00",
+        "current_arr": "69641.20",
+        "capped_arr": "47568.00",
+        "ratio": 1.464035,
+        "class": "expanding",
+        "delta_arr": "22073.20",
+        "contribution_pts": 0.9401
+      },
+      {
+        "parent_account_id": "7410033428",
+        "name": "[withheld] 7410033428",
+        "base_arr": "33891.56",
+        "current_arr": "51696.00",
+        "capped_arr": "33891.56",
+        "ratio": 1.525336,
+        "class": "expanding",
+        "delta_arr": "17804.44",
+        "contribution_pts": 0.7583
+      },
+      {
+        "parent_account_id": "7410002466",
+        "name": "[withheld] 7410002466",
+        "base_arr": "42374.89",
+        "current_arr": "60167.33",
+        "capped_arr": "42374.89",
+        "ratio": 1.419882,
+        "class": "expanding",
+        "delta_arr": "17792.44",
+        "contribution_pts": 0.7578
+      },
+      {
+        "parent_account_id": "7410000548",
+        "name": "[withheld] 7410000548",
+        "base_arr": "44801.77",
+        "current_arr": "61493.90",
+        "capped_arr": "44801.77",
+        "ratio": 1.372577,
+        "class": "expanding",
+        "delta_arr": "16692.13",
+        "contribution_pts": 0.7109
+      },
+      {
+        "parent_account_id": "7410001644",
+        "name": "[withheld] 7410001644",
+        "base_arr": "20494.08",
+        "current_arr": "36326.24",
+        "capped_arr": "20494.08",
+        "ratio": 1.772524,
+        "class": "expanding",
+        "delta_arr": "15832.16",
+        "contribution_pts": 0.6743
+      },
+      {
+        "parent_account_id": "7410041237",
+        "name": "[withheld] 7410041237",
+        "base_arr": "50341.03",
+        "current_arr": "65748.53",
+        "capped_arr": "50341.03",
+        "ratio": 1.306062,
+        "class": "expanding",
+        "delta_arr": "15407.50",
+        "contribution_pts": 0.6562
+      },
+      {
+        "parent_account_id": "7410038497",
+        "name": "[withheld] 7410038497",
+        "base_arr": "48516.00",
+        "current_arr": "63074.44",
+        "capped_arr": "48516.00",
+        "ratio": 1.300075,
+        "class": "expanding",
+        "delta_arr": "14558.44",
+        "contribution_pts": 0.6201
+      },
+      {
+        "parent_account_id": "7410039182",
+        "name": "[withheld] 7410039182",
+        "base_arr": "31742.26",
+        "current_arr": "45061.06",
+        "capped_arr": "31742.26",
+        "ratio": 1.419592,
+        "class": "expanding",
+        "delta_arr": "13318.80",
+        "contribution_pts": 0.5673
+      }
+    ],
+    "top_detractors": [
+      {
+        "parent_account_id": "7410057540",
+        "name": "[withheld] 7410057540",
+        "base_arr": "112599.96",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-112599.96",
+        "contribution_pts": -4.7957
+      },
+      {
+        "parent_account_id": "7410055759",
+        "name": "[withheld] 7410055759",
+        "base_arr": "9983.88",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-9983.88",
+        "contribution_pts": -0.4252
+      },
+      {
+        "parent_account_id": "7410040689",
+        "name": "[withheld] 7410040689",
+        "base_arr": "9732.00",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-9732.00",
+        "contribution_pts": -0.4145
+      },
+      {
+        "parent_account_id": "7410047813",
+        "name": "[withheld] 7410047813",
+        "base_arr": "9732.00",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-9732.00",
+        "contribution_pts": -0.4145
+      },
+      {
+        "parent_account_id": "7410007124",
+        "name": "[withheld] 7410007124",
+        "base_arr": "9206.53",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-9206.53",
+        "contribution_pts": -0.3921
+      },
+      {
+        "parent_account_id": "7410042059",
+        "name": "[withheld] 7410042059",
+        "base_arr": "12731.92",
+        "current_arr": "3870.44",
+        "capped_arr": "3870.44",
+        "ratio": 0.303995,
+        "class": "contracting",
+        "delta_arr": "-8861.48",
+        "contribution_pts": -0.3774
+      },
+      {
+        "parent_account_id": "7410046443",
+        "name": "[withheld] 7410046443",
+        "base_arr": "8796.00",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-8796.00",
+        "contribution_pts": -0.3746
+      },
+      {
+        "parent_account_id": "7410051101",
+        "name": "[withheld] 7410051101",
+        "base_arr": "7503.90",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-7503.90",
+        "contribution_pts": -0.3196
+      },
+      {
+        "parent_account_id": "7410056444",
+        "name": "[withheld] 7410056444",
+        "base_arr": "7476.60",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-7476.60",
+        "contribution_pts": -0.3184
+      },
+      {
+        "parent_account_id": "7410003562",
+        "name": "[withheld] 7410003562",
+        "base_arr": "7955.08",
+        "current_arr": "621.63",
+        "capped_arr": "621.63",
+        "ratio": 0.078143,
+        "class": "contracting",
+        "delta_arr": "-7333.45",
+        "contribution_pts": -0.3123
+      }
+    ],
+    "eligible": [
+      {
+        "parent_account_id": "7410056992",
+        "name": "[withheld] 7410056992",
+        "base_arr": "34191.72",
+        "current_arr": "84301.32",
+        "capped_arr": "34191.72",
+        "ratio": 2.465548,
+        "class": "expanding",
+        "delta_arr": "50109.60",
+        "contribution_pts": 2.1342
+      },
+      {
+        "parent_account_id": "7410002192",
+        "name": "[withheld] 7410002192",
+        "base_arr": "45956.96",
+        "current_arr": "72365.68",
+        "capped_arr": "45956.96",
+        "ratio": 1.57464,
+        "class": "expanding",
+        "delta_arr": "26408.72",
+        "contribution_pts": 1.1248
+      },
+      {
+        "parent_account_id": "7410001781",
+        "name": "[withheld] 7410001781",
+        "base_arr": "47568.00",
+        "current_arr": "69641.20",
+        "capped_arr": "47568.00",
+        "ratio": 1.464035,
+        "class": "expanding",
+        "delta_arr": "22073.20",
+        "contribution_pts": 0.9401
+      },
+      {
+        "parent_account_id": "7410033428",
+        "name": "[withheld] 7410033428",
+        "base_arr": "33891.56",
+        "current_arr": "51696.00",
+        "capped_arr": "33891.56",
+        "ratio": 1.525336,
+        "class": "expanding",
+        "delta_arr": "17804.44",
+        "contribution_pts": 0.7583
+      },
+      {
+        "parent_account_id": "7410002466",
+        "name": "[withheld] 7410002466",
+        "base_arr": "42374.89",
+        "current_arr": "60167.33",
+        "capped_arr": "42374.89",
+        "ratio": 1.419882,
+        "class": "expanding",
+        "delta_arr": "17792.44",
+        "contribution_pts": 0.7578
+      },
+      {
+        "parent_account_id": "7410000548",
+        "name": "[withheld] 7410000548",
+        "base_arr": "44801.77",
+        "current_arr": "61493.90",
+        "capped_arr": "44801.77",
+        "ratio": 1.372577,
+        "class": "expanding",
+        "delta_arr": "16692.13",
+        "contribution_pts": 0.7109
+      },
+      {
+        "parent_account_id": "7410001644",
+        "name": "[withheld] 7410001644",
+        "base_arr": "20494.08",
+        "current_arr": "36326.24",
+        "capped_arr": "20494.08",
+        "ratio": 1.772524,
+        "class": "expanding",
+        "delta_arr": "15832.16",
+        "contribution_pts": 0.6743
+      },
+      {
+        "parent_account_id": "7410041237",
+        "name": "[withheld] 7410041237",
+        "base_arr": "50341.03",
+        "current_arr": "65748.53",
+        "capped_arr": "50341.03",
+        "ratio": 1.306062,
+        "class": "expanding",
+        "delta_arr": "15407.50",
+        "contribution_pts": 0.6562
+      },
+      {
+        "parent_account_id": "7410038497",
+        "name": "[withheld] 7410038497",
+        "base_arr": "48516.00",
+        "current_arr": "63074.44",
+        "capped_arr": "48516.00",
+        "ratio": 1.300075,
+        "class": "expanding",
+        "delta_arr": "14558.44",
+        "contribution_pts": 0.6201
+      },
+      {
+        "parent_account_id": "7410039182",
+        "name": "[withheld] 7410039182",
+        "base_arr": "31742.26",
+        "current_arr": "45061.06",
+        "capped_arr": "31742.26",
+        "ratio": 1.419592,
+        "class": "expanding",
+        "delta_arr": "13318.80",
+        "contribution_pts": 0.5673
+      },
+      {
+        "parent_account_id": "7410039867",
+        "name": "[withheld] 7410039867",
+        "base_arr": "36996.86",
+        "current_arr": "50313.31",
+        "capped_arr": "36996.86",
+        "ratio": 1.359935,
+        "class": "expanding",
+        "delta_arr": "13316.45",
+        "contribution_pts": 0.5672
+      },
+      {
+        "parent_account_id": "7410043429",
+        "name": "[withheld] 7410043429",
+        "base_arr": "47160.00",
+        "current_arr": "59797.84",
+        "capped_arr": "47160.00",
+        "ratio": 1.267978,
+        "class": "expanding",
+        "delta_arr": "12637.84",
+        "contribution_pts": 0.5383
+      },
+      {
+        "parent_account_id": "7410001918",
+        "name": "[withheld] 7410001918",
+        "base_arr": "14323.12",
+        "current_arr": "26554.92",
+        "capped_arr": "14323.12",
+        "ratio": 1.85399,
+        "class": "expanding",
+        "delta_arr": "12231.80",
+        "contribution_pts": 0.521
+      },
+      {
+        "parent_account_id": "7410037127",
+        "name": "[withheld] 7410037127",
+        "base_arr": "25176.84",
+        "current_arr": "37300.24",
+        "capped_arr": "25176.84",
+        "ratio": 1.48153,
+        "class": "expanding",
+        "delta_arr": "12123.40",
+        "contribution_pts": 0.5163
+      },
+      {
+        "parent_account_id": "7410033291",
+        "name": "[withheld] 7410033291",
+        "base_arr": "43614.44",
+        "current_arr": "55421.74",
+        "capped_arr": "43614.44",
+        "ratio": 1.27072,
+        "class": "expanding",
+        "delta_arr": "11807.30",
+        "contribution_pts": 0.5029
+      },
+      {
+        "parent_account_id": "7410001233",
+        "name": "[withheld] 7410001233",
+        "base_arr": "19266.24",
+        "current_arr": "30789.76",
+        "capped_arr": "19266.24",
+        "ratio": 1.59812,
+        "class": "expanding",
+        "delta_arr": "11523.52",
+        "contribution_pts": 0.4908
+      },
+      {
+        "parent_account_id": "7410001507",
+        "name": "[withheld] 7410001507",
+        "base_arr": "43548.00",
+        "current_arr": "54019.12",
+        "capped_arr": "43548.00",
+        "ratio": 1.24045,
+        "class": "expanding",
+        "delta_arr": "10471.12",
+        "contribution_pts": 0.446
+      },
+      {
+        "parent_account_id": "7410000274",
+        "name": "[withheld] 7410000274",
+        "base_arr": "31722.44",
+        "current_arr": "42163.29",
+        "capped_arr": "31722.44",
+        "ratio": 1.329131,
+        "class": "expanding",
+        "delta_arr": "10440.85",
+        "contribution_pts": 0.4447
+      },
+      {
+        "parent_account_id": "7410000685",
+        "name": "[withheld] 7410000685",
+        "base_arr": "26124.00",
+        "current_arr": "36475.24",
+        "capped_arr": "26124.00",
+        "ratio": 1.396235,
+        "class": "expanding",
+        "delta_arr": "10351.24",
+        "contribution_pts": 0.4409
+      },
+      {
+        "parent_account_id": "7410038223",
+        "name": "[withheld] 7410038223",
+        "base_arr": "45358.49",
+        "current_arr": "55300.59",
+        "capped_arr": "45358.49",
+        "ratio": 1.219189,
+        "class": "expanding",
+        "delta_arr": "9942.10",
+        "contribution_pts": 0.4234
+      },
+      {
+        "parent_account_id": "7410000411",
+        "name": "[withheld] 7410000411",
+        "base_arr": "10676.97",
+        "current_arr": "20132.70",
+        "capped_arr": "10676.97",
+        "ratio": 1.885619,
+        "class": "expanding",
+        "delta_arr": "9455.73",
+        "contribution_pts": 0.4027
+      },
+      {
+        "parent_account_id": "7410040141",
+        "name": "[withheld] 7410040141",
+        "base_arr": "29851.48",
+        "current_arr": "38074.28",
+        "capped_arr": "29851.48",
+        "ratio": 1.275457,
+        "class": "expanding",
+        "delta_arr": "8222.80",
+        "contribution_pts": 0.3502
+      },
+      {
+        "parent_account_id": "7410031647",
+        "name": "[withheld] 7410031647",
+        "base_arr": "15204.00",
+        "current_arr": "23308.48",
+        "capped_arr": "15204.00",
+        "ratio": 1.533049,
+        "class": "expanding",
+        "delta_arr": "8104.48",
+        "contribution_pts": 0.3452
+      },
+      {
+        "parent_account_id": "7410002055",
+        "name": "[withheld] 7410002055",
+        "base_arr": "14856.00",
+        "current_arr": "22238.52",
+        "capped_arr": "14856.00",
+        "ratio": 1.496939,
+        "class": "expanding",
+        "delta_arr": "7382.52",
+        "contribution_pts": 0.3144
+      },
+      {
+        "parent_account_id": "7410045073",
+        "name": "[withheld] 7410045073",
+        "base_arr": "17894.40",
+        "current_arr": "25224.40",
+        "capped_arr": "17894.40",
+        "ratio": 1.409625,
+        "class": "expanding",
+        "delta_arr": "7330.00",
+        "contribution_pts": 0.3122
+      },
+      {
+        "parent_account_id": "7410057677",
+        "name": "[withheld] 7410057677",
+        "base_arr": "9863.40",
+        "current_arr": "17192.84",
+        "capped_arr": "9863.40",
+        "ratio": 1.743095,
+        "class": "expanding",
+        "delta_arr": "7329.44",
+        "contribution_pts": 0.3122
+      },
+      {
+        "parent_account_id": "7410036990",
+        "name": "[withheld] 7410036990",
+        "base_arr": "27331.32",
+        "current_arr": "34659.63",
+        "capped_arr": "27331.32",
+        "ratio": 1.268129,
+        "class": "expanding",
+        "delta_arr": "7328.31",
+        "contribution_pts": 0.3121
+      },
+      {
+        "parent_account_id": "7410033154",
+        "name": "[withheld] 7410033154",
+        "base_arr": "31250.40",
+        "current_arr": "38460.48",
+        "capped_arr": "31250.40",
+        "ratio": 1.23072,
+        "class": "expanding",
+        "delta_arr": "7210.08",
+        "contribution_pts": 0.3071
+      },
+      {
+        "parent_account_id": "7410000137",
+        "name": "[withheld] 7410000137",
+        "base_arr": "9013.70",
+        "current_arr": "16098.78",
+        "capped_arr": "9013.70",
+        "ratio": 1.786035,
+        "class": "expanding",
+        "delta_arr": "7085.08",
+        "contribution_pts": 0.3018
+      },
+      {
+        "parent_account_id": "7410048772",
+        "name": "[withheld] 7410048772",
+        "base_arr": "37653.60",
+        "current_arr": "44664.00",
+        "capped_arr": "37653.60",
+        "ratio": 1.186181,
+        "class": "expanding",
+        "delta_arr": "7010.40",
+        "contribution_pts": 0.2986
+      },
+      {
+        "parent_account_id": "7410010138",
+        "name": "[withheld] 7410010138",
+        "base_arr": "12888.80",
+        "current_arr": "19685.24",
+        "capped_arr": "12888.80",
+        "ratio": 1.527314,
+        "class": "expanding",
+        "delta_arr": "6796.44",
+        "contribution_pts": 0.2895
+      },
+      {
+        "parent_account_id": "7410047402",
+        "name": "[withheld] 7410047402",
+        "base_arr": "16191.36",
+        "current_arr": "22776.68",
+        "capped_arr": "16191.36",
+        "ratio": 1.406718,
+        "class": "expanding",
+        "delta_arr": "6585.32",
+        "contribution_pts": 0.2805
+      },
+      {
+        "parent_account_id": "7410038634",
+        "name": "[withheld] 7410038634",
+        "base_arr": "20455.08",
+        "current_arr": "26819.36",
+        "capped_arr": "20455.08",
+        "ratio": 1.311134,
+        "class": "expanding",
+        "delta_arr": "6364.28",
+        "contribution_pts": 0.2711
+      },
+      {
+        "parent_account_id": "7410042744",
+        "name": "[withheld] 7410042744",
+        "base_arr": "12691.59",
+        "current_arr": "19054.61",
+        "capped_arr": "12691.59",
+        "ratio": 1.501357,
+        "class": "expanding",
+        "delta_arr": "6363.02",
+        "contribution_pts": 0.271
+      },
+      {
+        "parent_account_id": "7410035483",
+        "name": "[withheld] 7410035483",
+        "base_arr": "14579.08",
+        "current_arr": "20780.28",
+        "capped_arr": "14579.08",
+        "ratio": 1.425349,
+        "class": "expanding",
+        "delta_arr": "6201.20",
+        "contribution_pts": 0.2641
+      },
+      {
+        "parent_account_id": "7410044799",
+        "name": "[withheld] 7410044799",
+        "base_arr": "31044.00",
+        "current_arr": "37104.00",
+        "capped_arr": "31044.00",
+        "ratio": 1.195207,
+        "class": "expanding",
+        "delta_arr": "6060.00",
+        "contribution_pts": 0.2581
+      },
+      {
+        "parent_account_id": "7410035346",
+        "name": "[withheld] 7410035346",
+        "base_arr": "12364.52",
+        "current_arr": "18403.64",
+        "capped_arr": "12364.52",
+        "ratio": 1.488423,
+        "class": "expanding",
+        "delta_arr": "6039.12",
+        "contribution_pts": 0.2572
+      },
+      {
+        "parent_account_id": "7410015207",
+        "name": "[withheld] 7410015207",
+        "base_arr": "13737.52",
+        "current_arr": "19715.44",
+        "capped_arr": "13737.52",
+        "ratio": 1.435153,
+        "class": "expanding",
+        "delta_arr": "5977.92",
+        "contribution_pts": 0.2546
+      },
+      {
+        "parent_account_id": "7410035757",
+        "name": "[withheld] 7410035757",
+        "base_arr": "9987.64",
+        "current_arr": "15837.44",
+        "capped_arr": "9987.64",
+        "ratio": 1.585704,
+        "class": "expanding",
+        "delta_arr": "5849.80",
+        "contribution_pts": 0.2491
+      },
+      {
+        "parent_account_id": "7410040004",
+        "name": "[withheld] 7410040004",
+        "base_arr": "9469.99",
+        "current_arr": "15142.15",
+        "capped_arr": "9469.99",
+        "ratio": 1.598962,
+        "class": "expanding",
+        "delta_arr": "5672.16",
+        "contribution_pts": 0.2416
+      },
+      {
+        "parent_account_id": "7410046306",
+        "name": "[withheld] 7410046306",
+        "base_arr": "37872.00",
+        "current_arr": "43131.56",
+        "capped_arr": "37872.00",
+        "ratio": 1.138877,
+        "class": "expanding",
+        "delta_arr": "5259.56",
+        "contribution_pts": 0.224
+      },
+      {
+        "parent_account_id": "7410048361",
+        "name": "[withheld] 7410048361",
+        "base_arr": "10687.24",
+        "current_arr": "15887.08",
+        "capped_arr": "10687.24",
+        "ratio": 1.486547,
+        "class": "expanding",
+        "delta_arr": "5199.84",
+        "contribution_pts": 0.2215
+      },
+      {
+        "parent_account_id": "7410030551",
+        "name": "[withheld] 7410030551",
+        "base_arr": "41252.99",
+        "current_arr": "46317.37",
+        "capped_arr": "41252.99",
+        "ratio": 1.122764,
+        "class": "expanding",
+        "delta_arr": "5064.38",
+        "contribution_pts": 0.2157
+      },
+      {
+        "parent_account_id": "7410047676",
+        "name": "[withheld] 7410047676",
+        "base_arr": "9539.80",
+        "current_arr": "14240.20",
+        "capped_arr": "9539.80",
+        "ratio": 1.492715,
+        "class": "expanding",
+        "delta_arr": "4700.40",
+        "contribution_pts": 0.2002
+      },
+      {
+        "parent_account_id": "7410034387",
+        "name": "[withheld] 7410034387",
+        "base_arr": "28656.77",
+        "current_arr": "33287.35",
+        "capped_arr": "28656.77",
+        "ratio": 1.161588,
+        "class": "expanding",
+        "delta_arr": "4630.58",
+        "contribution_pts": 0.1972
+      },
+      {
+        "parent_account_id": "7410008357",
+        "name": "[withheld] 7410008357",
+        "base_arr": "13289.44",
+        "current_arr": "17873.76",
+        "capped_arr": "13289.44",
+        "ratio": 1.34496,
+        "class": "expanding",
+        "delta_arr": "4584.32",
+        "contribution_pts": 0.1953
+      },
+      {
+        "parent_account_id": "7410006850",
+        "name": "[withheld] 7410006850",
+        "base_arr": "9462.51",
+        "current_arr": "14008.29",
+        "capped_arr": "9462.51",
+        "ratio": 1.480399,
+        "class": "expanding",
+        "delta_arr": "4545.78",
+        "contribution_pts": 0.1936
+      },
+      {
+        "parent_account_id": "7410041648",
+        "name": "[withheld] 7410041648",
+        "base_arr": "14348.00",
+        "current_arr": "18685.48",
+        "capped_arr": "14348.00",
+        "ratio": 1.302306,
+        "class": "expanding",
+        "delta_arr": "4337.48",
+        "contribution_pts": 0.1847
+      },
+      {
+        "parent_account_id": "7410004384",
+        "name": "[withheld] 7410004384",
+        "base_arr": "13607.24",
+        "current_arr": "17935.44",
+        "capped_arr": "13607.24",
+        "ratio": 1.318081,
+        "class": "expanding",
+        "delta_arr": "4328.20",
+        "contribution_pts": 0.1843
+      },
+      {
+        "parent_account_id": "7410036305",
+        "name": "[withheld] 7410036305",
+        "base_arr": "16360.00",
+        "current_arr": "20407.28",
+        "capped_arr": "16360.00",
+        "ratio": 1.247389,
+        "class": "expanding",
+        "delta_arr": "4047.28",
+        "contribution_pts": 0.1724
+      },
+      {
+        "parent_account_id": "7410032880",
+        "name": "[withheld] 7410032880",
+        "base_arr": "12959.44",
+        "current_arr": "16956.24",
+        "capped_arr": "12959.44",
+        "ratio": 1.308408,
+        "class": "expanding",
+        "delta_arr": "3996.80",
+        "contribution_pts": 0.1702
+      },
+      {
+        "parent_account_id": "UNMAPPED-FREMEN",
+        "name": "[withheld] UNMAPPED-FREMEN",
+        "base_arr": "6744.01",
+        "current_arr": "10636.86",
+        "capped_arr": "6744.01",
+        "ratio": 1.577231,
+        "class": "expanding",
+        "delta_arr": "3892.85",
+        "contribution_pts": 0.1658
+      },
+      {
+        "parent_account_id": "7410042470",
+        "name": "[withheld] 7410042470",
+        "base_arr": "32636.08",
+        "current_arr": "36480.95",
+        "capped_arr": "32636.08",
+        "ratio": 1.11781,
+        "class": "expanding",
+        "delta_arr": "3844.87",
+        "contribution_pts": 0.1638
+      },
+      {
+        "parent_account_id": "7410044662",
+        "name": "[withheld] 7410044662",
+        "base_arr": "5273.01",
+        "current_arr": "9084.04",
+        "capped_arr": "5273.01",
+        "ratio": 1.722743,
+        "class": "expanding",
+        "delta_arr": "3811.03",
+        "contribution_pts": 0.1623
+      },
+      {
+        "parent_account_id": "7410002329",
+        "name": "[withheld] 7410002329",
+        "base_arr": "9264.00",
+        "current_arr": "13043.88",
+        "capped_arr": "9264.00",
+        "ratio": 1.408018,
+        "class": "expanding",
+        "delta_arr": "3779.88",
+        "contribution_pts": 0.161
+      },
+      {
+        "parent_account_id": "7410003699",
+        "name": "[withheld] 7410003699",
+        "base_arr": "3067.26",
+        "current_arr": "6424.96",
+        "capped_arr": "3067.26",
+        "ratio": 2.09469,
+        "class": "expanding",
+        "delta_arr": "3357.70",
+        "contribution_pts": 0.143
+      },
+      {
+        "parent_account_id": "7410037538",
+        "name": "[withheld] 7410037538",
+        "base_arr": "14457.56",
+        "current_arr": "17782.58",
+        "capped_arr": "14457.56",
+        "ratio": 1.229985,
+        "class": "expanding",
+        "delta_arr": "3325.02",
+        "contribution_pts": 0.1416
+      },
+      {
+        "parent_account_id": "7410041511",
+        "name": "[withheld] 7410041511",
+        "base_arr": "3705.20",
+        "current_arr": "6826.03",
+        "capped_arr": "3705.20",
+        "ratio": 1.842284,
+        "class": "expanding",
+        "delta_arr": "3120.83",
+        "contribution_pts": 0.1329
+      },
+      {
+        "parent_account_id": "7410006028",
+        "name": "[withheld] 7410006028",
+        "base_arr": "12510.73",
+        "current_arr": "15620.95",
+        "capped_arr": "12510.73",
+        "ratio": 1.248604,
+        "class": "expanding",
+        "delta_arr": "3110.22",
+        "contribution_pts": 0.1325
+      },
+      {
+        "parent_account_id": "7410030688",
+        "name": "[withheld] 7410030688",
+        "base_arr": "8524.56",
+        "current_arr": "11632.13",
+        "capped_arr": "8524.56",
+        "ratio": 1.364543,
+        "class": "expanding",
+        "delta_arr": "3107.57",
+        "contribution_pts": 0.1324
+      },
+      {
+        "parent_account_id": "7410031236",
+        "name": "[withheld] 7410031236",
+        "base_arr": "12323.43",
+        "current_arr": "15358.87",
+        "capped_arr": "12323.43",
+        "ratio": 1.246315,
+        "class": "expanding",
+        "delta_arr": "3035.44",
+        "contribution_pts": 0.1293
+      },
+      {
+        "parent_account_id": "7410043566",
+        "name": "[withheld] 7410043566",
+        "base_arr": "9732.00",
+        "current_arr": "12690.12",
+        "capped_arr": "9732.00",
+        "ratio": 1.303958,
+        "class": "expanding",
+        "delta_arr": "2958.12",
+        "contribution_pts": 0.126
+      },
+      {
+        "parent_account_id": "7410031921",
+        "name": "[withheld] 7410031921",
+        "base_arr": "16862.40",
+        "current_arr": "19750.40",
+        "capped_arr": "16862.40",
+        "ratio": 1.171269,
+        "class": "expanding",
+        "delta_arr": "2888.00",
+        "contribution_pts": 0.123
+      },
+      {
+        "parent_account_id": "7410034661",
+        "name": "[withheld] 7410034661",
+        "base_arr": "9647.64",
+        "current_arr": "12325.49",
+        "capped_arr": "9647.64",
+        "ratio": 1.277565,
+        "class": "expanding",
+        "delta_arr": "2677.85",
+        "contribution_pts": 0.1141
+      },
+      {
+        "parent_account_id": "7410001370",
+        "name": "[withheld] 7410001370",
+        "base_arr": "8328.00",
+        "current_arr": "10992.36",
+        "capped_arr": "8328.00",
+        "ratio": 1.319928,
+        "class": "expanding",
+        "delta_arr": "2664.36",
+        "contribution_pts": 0.1135
+      },
+      {
+        "parent_account_id": "7410050279",
+        "name": "[withheld] 7410050279",
+        "base_arr": "7950.52",
+        "current_arr": "10544.86",
+        "capped_arr": "7950.52",
+        "ratio": 1.326311,
+        "class": "expanding",
+        "delta_arr": "2594.34",
+        "contribution_pts": 0.1105
+      },
+      {
+        "parent_account_id": "7410008494",
+        "name": "[withheld] 7410008494",
+        "base_arr": "3934.66",
+        "current_arr": "6526.43",
+        "capped_arr": "3934.66",
+        "ratio": 1.658702,
+        "class": "expanding",
+        "delta_arr": "2591.77",
+        "contribution_pts": 0.1104
+      },
+      {
+        "parent_account_id": "7410047950",
+        "name": "[withheld] 7410047950",
+        "base_arr": "36135.60",
+        "current_arr": "38657.16",
+        "capped_arr": "36135.60",
+        "ratio": 1.06978,
+        "class": "stable",
+        "delta_arr": "2521.56",
+        "contribution_pts": 0.1074
+      },
+      {
+        "parent_account_id": "7410042607",
+        "name": "[withheld] 7410042607",
+        "base_arr": "6662.40",
+        "current_arr": "9163.88",
+        "capped_arr": "6662.40",
+        "ratio": 1.375462,
+        "class": "expanding",
+        "delta_arr": "2501.48",
+        "contribution_pts": 0.1065
+      },
+      {
+        "parent_account_id": "7410032743",
+        "name": "[withheld] 7410032743",
+        "base_arr": "3397.23",
+        "current_arr": "5710.90",
+        "capped_arr": "3397.23",
+        "ratio": 1.681046,
+        "class": "expanding",
+        "delta_arr": "2313.67",
+        "contribution_pts": 0.0985
+      },
+      {
+        "parent_account_id": "7410044388",
+        "name": "[withheld] 7410044388",
+        "base_arr": "7409.44",
+        "current_arr": "9698.19",
+        "capped_arr": "7409.44",
+        "ratio": 1.308896,
+        "class": "expanding",
+        "delta_arr": "2288.75",
+        "contribution_pts": 0.0975
+      },
+      {
+        "parent_account_id": "7410045621",
+        "name": "[withheld] 7410045621",
+        "base_arr": "3144.84",
+        "current_arr": "5409.84",
+        "capped_arr": "3144.84",
+        "ratio": 1.720227,
+        "class": "expanding",
+        "delta_arr": "2265.00",
+        "contribution_pts": 0.0965
+      },
+      {
+        "parent_account_id": "7410032469",
+        "name": "[withheld] 7410032469",
+        "base_arr": "10200.00",
+        "current_arr": "12368.88",
+        "capped_arr": "10200.00",
+        "ratio": 1.212635,
+        "class": "expanding",
+        "delta_arr": "2168.88",
+        "contribution_pts": 0.0924
+      },
+      {
+        "parent_account_id": "7410035894",
+        "name": "[withheld] 7410035894",
+        "base_arr": "8328.00",
+        "current_arr": "10491.12",
+        "capped_arr": "8328.00",
+        "ratio": 1.259741,
+        "class": "expanding",
+        "delta_arr": "2163.12",
+        "contribution_pts": 0.0921
+      },
+      {
+        "parent_account_id": "7410035072",
+        "name": "[withheld] 7410035072",
+        "base_arr": "9249.22",
+        "current_arr": "11404.31",
+        "capped_arr": "9249.22",
+        "ratio": 1.233002,
+        "class": "expanding",
+        "delta_arr": "2155.09",
+        "contribution_pts": 0.0918
+      },
+      {
+        "parent_account_id": "7410045895",
+        "name": "[withheld] 7410045895",
+        "base_arr": "8796.00",
+        "current_arr": "10947.12",
+        "capped_arr": "8796.00",
+        "ratio": 1.244557,
+        "class": "expanding",
+        "delta_arr": "2151.12",
+        "contribution_pts": 0.0916
+      },
+      {
+        "parent_account_id": "7410043840",
+        "name": "[withheld] 7410043840",
+        "base_arr": "3193.20",
+        "current_arr": "5214.92",
+        "capped_arr": "3193.20",
+        "ratio": 1.633133,
+        "class": "expanding",
+        "delta_arr": "2021.72",
+        "contribution_pts": 0.0861
+      },
+      {
+        "parent_account_id": "7410046854",
+        "name": "[withheld] 7410046854",
+        "base_arr": "3201.00",
+        "current_arr": "5208.80",
+        "capped_arr": "3201.00",
+        "ratio": 1.627241,
+        "class": "expanding",
+        "delta_arr": "2007.80",
+        "contribution_pts": 0.0855
+      },
+      {
+        "parent_account_id": "7410035209",
+        "name": "[withheld] 7410035209",
+        "base_arr": "2958.32",
+        "current_arr": "4908.68",
+        "capped_arr": "2958.32",
+        "ratio": 1.65928,
+        "class": "expanding",
+        "delta_arr": "1950.36",
+        "contribution_pts": 0.0831
+      },
+      {
+        "parent_account_id": "7410012878",
+        "name": "[withheld] 7410012878",
+        "base_arr": "2453.81",
+        "current_arr": "4396.88",
+        "capped_arr": "2453.81",
+        "ratio": 1.791858,
+        "class": "expanding",
+        "delta_arr": "1943.07",
+        "contribution_pts": 0.0828
+      },
+      {
+        "parent_account_id": "7410050964",
+        "name": "[withheld] 7410050964",
+        "base_arr": "7378.84",
+        "current_arr": "9310.75",
+        "capped_arr": "7378.84",
+        "ratio": 1.261818,
+        "class": "expanding",
+        "delta_arr": "1931.91",
+        "contribution_pts": 0.0823
+      },
+      {
+        "parent_account_id": "7410051375",
+        "name": "[withheld] 7410051375",
+        "base_arr": "7503.90",
+        "current_arr": "9423.86",
+        "capped_arr": "7503.90",
+        "ratio": 1.255862,
+        "class": "expanding",
+        "delta_arr": "1919.96",
+        "contribution_pts": 0.0818
+      },
+      {
+        "parent_account_id": "7410054526",
+        "name": "[withheld] 7410054526",
+        "base_arr": "2515.42",
+        "current_arr": "4388.61",
+        "capped_arr": "2515.42",
+        "ratio": 1.744683,
+        "class": "expanding",
+        "delta_arr": "1873.19",
+        "contribution_pts": 0.0798
+      },
+      {
+        "parent_account_id": "7410039730",
+        "name": "[withheld] 7410039730",
+        "base_arr": "3087.00",
+        "current_arr": "4942.72",
+        "capped_arr": "3087.00",
+        "ratio": 1.60114,
+        "class": "expanding",
+        "delta_arr": "1855.72",
+        "contribution_pts": 0.079
+      },
+      {
+        "parent_account_id": "7410044525",
+        "name": "[withheld] 7410044525",
+        "base_arr": "6597.00",
+        "current_arr": "8419.32",
+        "capped_arr": "6597.00",
+        "ratio": 1.276235,
+        "class": "expanding",
+        "delta_arr": "1822.32",
+        "contribution_pts": 0.0776
+      },
+      {
+        "parent_account_id": "7410012467",
+        "name": "[withheld] 7410012467",
+        "base_arr": "3297.04",
+        "current_arr": "5086.12",
+        "capped_arr": "3297.04",
+        "ratio": 1.542632,
+        "class": "expanding",
+        "delta_arr": "1789.08",
+        "contribution_pts": 0.0762
+      },
+      {
+        "parent_account_id": "7410045484",
+        "name": "[withheld] 7410045484",
+        "base_arr": "3096.28",
+        "current_arr": "4879.16",
+        "capped_arr": "3096.28",
+        "ratio": 1.575814,
+        "class": "expanding",
+        "delta_arr": "1782.88",
+        "contribution_pts": 0.0759
+      },
+      {
+        "parent_account_id": "7410042196",
+        "name": "[withheld] 7410042196",
+        "base_arr": "2169.04",
+        "current_arr": "3947.36",
+        "capped_arr": "2169.04",
+        "ratio": 1.819865,
+        "class": "expanding",
+        "delta_arr": "1778.32",
+        "contribution_pts": 0.0757
+      },
+      {
+        "parent_account_id": "7410045758",
+        "name": "[withheld] 7410045758",
+        "base_arr": "2734.44",
+        "current_arr": "4505.36",
+        "capped_arr": "2734.44",
+        "ratio": 1.647635,
+        "class": "expanding",
+        "delta_arr": "1770.92",
+        "contribution_pts": 0.0754
+      },
+      {
+        "parent_account_id": "7410014933",
+        "name": "[withheld] 7410014933",
+        "base_arr": "3449.24",
+        "current_arr": "5213.16",
+        "capped_arr": "3449.24",
+        "ratio": 1.511394,
+        "class": "expanding",
+        "delta_arr": "1763.92",
+        "contribution_pts": 0.0751
+      },
+      {
+        "parent_account_id": "7410038360",
+        "name": "[withheld] 7410038360",
+        "base_arr": "2917.70",
+        "current_arr": "4652.22",
+        "capped_arr": "2917.70",
+        "ratio": 1.594482,
+        "class": "expanding",
+        "delta_arr": "1734.52",
+        "contribution_pts": 0.0739
+      },
+      {
+        "parent_account_id": "7410049183",
+        "name": "[withheld] 7410049183",
+        "base_arr": "7503.90",
+        "current_arr": "9209.26",
+        "capped_arr": "7503.90",
+        "ratio": 1.227263,
+        "class": "expanding",
+        "delta_arr": "1705.36",
+        "contribution_pts": 0.0726
+      },
+      {
+        "parent_account_id": "7410007535",
+        "name": "[withheld] 7410007535",
+        "base_arr": "2983.36",
+        "current_arr": "4682.60",
+        "capped_arr": "2983.36",
+        "ratio": 1.569573,
+        "class": "expanding",
+        "delta_arr": "1699.24",
+        "contribution_pts": 0.0724
+      },
+      {
+        "parent_account_id": "7410004110",
+        "name": "[withheld] 7410004110",
+        "base_arr": "2703.62",
+        "current_arr": "4373.48",
+        "capped_arr": "2703.62",
+        "ratio": 1.617639,
+        "class": "expanding",
+        "delta_arr": "1669.86",
+        "contribution_pts": 0.0711
+      },
+      {
+        "parent_account_id": "7410047539",
+        "name": "[withheld] 7410047539",
+        "base_arr": "4420.63",
+        "current_arr": "6060.64",
+        "capped_arr": "4420.63",
+        "ratio": 1.37099,
+        "class": "expanding",
+        "delta_arr": "1640.01",
+        "contribution_pts": 0.0698
+      },
+      {
+        "parent_account_id": "7410034524",
+        "name": "[withheld] 7410034524",
+        "base_arr": "2155.88",
+        "current_arr": "3778.76",
+        "capped_arr": "2155.88",
+        "ratio": 1.752769,
+        "class": "expanding",
+        "delta_arr": "1622.88",
+        "contribution_pts": 0.0691
+      },
+      {
+        "parent_account_id": "7410033702",
+        "name": "[withheld] 7410033702",
+        "base_arr": "3541.97",
+        "current_arr": "5124.15",
+        "capped_arr": "3541.97",
+        "ratio": 1.446695,
+        "class": "expanding",
+        "delta_arr": "1582.18",
+        "contribution_pts": 0.0674
+      },
+      {
+        "parent_account_id": "7410034250",
+        "name": "[withheld] 7410034250",
+        "base_arr": "6662.40",
+        "current_arr": "8195.28",
+        "capped_arr": "6662.40",
+        "ratio": 1.230079,
+        "class": "expanding",
+        "delta_arr": "1532.88",
+        "contribution_pts": 0.0653
+      },
+      {
+        "parent_account_id": "7410003151",
+        "name": "[withheld] 7410003151",
+        "base_arr": "2888.44",
+        "current_arr": "4381.52",
+        "capped_arr": "2888.44",
+        "ratio": 1.516916,
+        "class": "expanding",
+        "delta_arr": "1493.08",
+        "contribution_pts": 0.0636
+      },
+      {
+        "parent_account_id": "7410005206",
+        "name": "[withheld] 7410005206",
+        "base_arr": "9732.00",
+        "current_arr": "11217.08",
+        "capped_arr": "9732.00",
+        "ratio": 1.152598,
+        "class": "expanding",
+        "delta_arr": "1485.08",
+        "contribution_pts": 0.0633
+      },
+      {
+        "parent_account_id": "7410040826",
+        "name": "[withheld] 7410040826",
+        "base_arr": "2968.66",
+        "current_arr": "4422.22",
+        "capped_arr": "2968.66",
+        "ratio": 1.489635,
+        "class": "expanding",
+        "delta_arr": "1453.56",
+        "contribution_pts": 0.0619
+      },
+      {
+        "parent_account_id": "7410046717",
+        "name": "[withheld] 7410046717",
+        "base_arr": "3252.28",
+        "current_arr": "4703.44",
+        "capped_arr": "3252.28",
+        "ratio": 1.446198,
+        "class": "expanding",
+        "delta_arr": "1451.16",
+        "contribution_pts": 0.0618
+      },
+      {
+        "parent_account_id": "7410046169",
+        "name": "[withheld] 7410046169",
+        "base_arr": "7955.08",
+        "current_arr": "9390.74",
+        "capped_arr": "7955.08",
+        "ratio": 1.180471,
+        "class": "expanding",
+        "delta_arr": "1435.66",
+        "contribution_pts": 0.0611
+      },
+      {
+        "parent_account_id": "7410004658",
+        "name": "[withheld] 7410004658",
+        "base_arr": "3571.78",
+        "current_arr": "4970.38",
+        "capped_arr": "3571.78",
+        "ratio": 1.391569,
+        "class": "expanding",
+        "delta_arr": "1398.60",
+        "contribution_pts": 0.0596
+      },
+      {
+        "parent_account_id": "7410010549",
+        "name": "[withheld] 7410010549",
+        "base_arr": "2753.40",
+        "current_arr": "4150.68",
+        "capped_arr": "2753.40",
+        "ratio": 1.507474,
+        "class": "expanding",
+        "delta_arr": "1397.28",
+        "contribution_pts": 0.0595
+      },
+      {
+        "parent_account_id": "7410006576",
+        "name": "[withheld] 7410006576",
+        "base_arr": "4243.16",
+        "current_arr": "5634.40",
+        "capped_arr": "4243.16",
+        "ratio": 1.327878,
+        "class": "expanding",
+        "delta_arr": "1391.24",
+        "contribution_pts": 0.0593
+      },
+      {
+        "parent_account_id": "7410031099",
+        "name": "[withheld] 7410031099",
+        "base_arr": "3885.72",
+        "current_arr": "5275.84",
+        "capped_arr": "3885.72",
+        "ratio": 1.357751,
+        "class": "expanding",
+        "delta_arr": "1390.12",
+        "contribution_pts": 0.0592
+      },
+      {
+        "parent_account_id": "7410054115",
+        "name": "[withheld] 7410054115",
+        "base_arr": "7823.21",
+        "current_arr": "9206.27",
+        "capped_arr": "7823.21",
+        "ratio": 1.176789,
+        "class": "expanding",
+        "delta_arr": "1383.06",
+        "contribution_pts": 0.0589
+      },
+      {
+        "parent_account_id": "7410048909",
+        "name": "[withheld] 7410048909",
+        "base_arr": "4090.58",
+        "current_arr": "5461.94",
+        "capped_arr": "4090.58",
+        "ratio": 1.335248,
+        "class": "expanding",
+        "delta_arr": "1371.36",
+        "contribution_pts": 0.0584
+      },
+      {
+        "parent_account_id": "7410053978",
+        "name": "[withheld] 7410053978",
+        "base_arr": "8045.02",
+        "current_arr": "9414.07",
+        "capped_arr": "8045.02",
+        "ratio": 1.170174,
+        "class": "expanding",
+        "delta_arr": "1369.05",
+        "contribution_pts": 0.0583
+      },
+      {
+        "parent_account_id": "7410053156",
+        "name": "[withheld] 7410053156",
+        "base_arr": "3548.22",
+        "current_arr": "4916.84",
+        "capped_arr": "3548.22",
+        "ratio": 1.38572,
+        "class": "expanding",
+        "delta_arr": "1368.62",
+        "contribution_pts": 0.0583
+      },
+      {
+        "parent_account_id": "7410055348",
+        "name": "[withheld] 7410055348",
+        "base_arr": "7874.40",
+        "current_arr": "9233.80",
+        "capped_arr": "7874.40",
+        "ratio": 1.172635,
+        "class": "expanding",
+        "delta_arr": "1359.40",
+        "contribution_pts": 0.0579
+      },
+      {
+        "parent_account_id": "7410050827",
+        "name": "[withheld] 7410050827",
+        "base_arr": "8263.79",
+        "current_arr": "9619.27",
+        "capped_arr": "8263.79",
+        "ratio": 1.164026,
+        "class": "expanding",
+        "delta_arr": "1355.48",
+        "contribution_pts": 0.0577
+      },
+      {
+        "parent_account_id": "7410042333",
+        "name": "[withheld] 7410042333",
+        "base_arr": "8268.96",
+        "current_arr": "9620.82",
+        "capped_arr": "8268.96",
+        "ratio": 1.163486,
+        "class": "expanding",
+        "delta_arr": "1351.86",
+        "contribution_pts": 0.0576
+      },
+      {
+        "parent_account_id": "7410013974",
+        "name": "[withheld] 7410013974",
+        "base_arr": "9739.34",
+        "current_arr": "11029.07",
+        "capped_arr": "9739.34",
+        "ratio": 1.132425,
+        "class": "expanding",
+        "delta_arr": "1289.73",
+        "contribution_pts": 0.0549
+      },
+      {
+        "parent_account_id": "7410033976",
+        "name": "[withheld] 7410033976",
+        "base_arr": "2685.68",
+        "current_arr": "3950.36",
+        "capped_arr": "2685.68",
+        "ratio": 1.470898,
+        "class": "expanding",
+        "delta_arr": "1264.68",
+        "contribution_pts": 0.0539
+      },
+      {
+        "parent_account_id": "7410013700",
+        "name": "[withheld] 7410013700",
+        "base_arr": "6288.00",
+        "current_arr": "7529.80",
+        "capped_arr": "6288.00",
+        "ratio": 1.197487,
+        "class": "expanding",
+        "delta_arr": "1241.80",
+        "contribution_pts": 0.0529
+      },
+      {
+        "parent_account_id": "7410036168",
+        "name": "[withheld] 7410036168",
+        "base_arr": "2517.79",
+        "current_arr": "3750.33",
+        "capped_arr": "2517.79",
+        "ratio": 1.489532,
+        "class": "expanding",
+        "delta_arr": "1232.54",
+        "contribution_pts": 0.0525
+      },
+      {
+        "parent_account_id": "7410038086",
+        "name": "[withheld] 7410038086",
+        "base_arr": "9264.00",
+        "current_arr": "10488.88",
+        "capped_arr": "9264.00",
+        "ratio": 1.132219,
+        "class": "expanding",
+        "delta_arr": "1224.88",
+        "contribution_pts": 0.0522
+      },
+      {
+        "parent_account_id": "7410034113",
+        "name": "[withheld] 7410034113",
+        "base_arr": "1785.60",
+        "current_arr": "2950.44",
+        "capped_arr": "1785.60",
+        "ratio": 1.652352,
+        "class": "expanding",
+        "delta_arr": "1164.84",
+        "contribution_pts": 0.0496
+      },
+      {
+        "parent_account_id": "7410008905",
+        "name": "[withheld] 7410008905",
+        "base_arr": "3041.84",
+        "current_arr": "4190.24",
+        "capped_arr": "3041.84",
+        "ratio": 1.377535,
+        "class": "expanding",
+        "delta_arr": "1148.40",
+        "contribution_pts": 0.0489
+      },
+      {
+        "parent_account_id": "7410010001",
+        "name": "[withheld] 7410010001",
+        "base_arr": "2580.00",
+        "current_arr": "3703.24",
+        "capped_arr": "2580.00",
+        "ratio": 1.435364,
+        "class": "expanding",
+        "delta_arr": "1123.24",
+        "contribution_pts": 0.0478
+      },
+      {
+        "parent_account_id": "7410004932",
+        "name": "[withheld] 7410004932",
+        "base_arr": "2747.08",
+        "current_arr": "3851.08",
+        "capped_arr": "2747.08",
+        "ratio": 1.401881,
+        "class": "expanding",
+        "delta_arr": "1104.00",
+        "contribution_pts": 0.047
+      },
+      {
+        "parent_account_id": "7410054937",
+        "name": "[withheld] 7410054937",
+        "base_arr": "2267.60",
+        "current_arr": "3349.20",
+        "capped_arr": "2267.60",
+        "ratio": 1.47698,
+        "class": "expanding",
+        "delta_arr": "1081.60",
+        "contribution_pts": 0.0461
+      },
+      {
+        "parent_account_id": "7410040963",
+        "name": "[withheld] 7410040963",
+        "base_arr": "1886.53",
+        "current_arr": "2966.99",
+        "capped_arr": "1886.53",
+        "ratio": 1.572723,
+        "class": "expanding",
+        "delta_arr": "1080.46",
+        "contribution_pts": 0.046
+      },
+      {
+        "parent_account_id": "7410005754",
+        "name": "[withheld] 7410005754",
+        "base_arr": "7883.85",
+        "current_arr": "8946.16",
+        "capped_arr": "7883.85",
+        "ratio": 1.134745,
+        "class": "expanding",
+        "delta_arr": "1062.31",
+        "contribution_pts": 0.0452
+      },
+      {
+        "parent_account_id": "7410037401",
+        "name": "[withheld] 7410037401",
+        "base_arr": "2532.34",
+        "current_arr": "3581.90",
+        "capped_arr": "2532.34",
+        "ratio": 1.414463,
+        "class": "expanding",
+        "delta_arr": "1049.56",
+        "contribution_pts": 0.0447
+      },
+      {
+        "parent_account_id": "7410034798",
+        "name": "[withheld] 7410034798",
+        "base_arr": "2538.29",
+        "current_arr": "3565.19",
+        "capped_arr": "2538.29",
+        "ratio": 1.404564,
+        "class": "expanding",
+        "delta_arr": "1026.90",
+        "contribution_pts": 0.0437
+      },
+      {
+        "parent_account_id": "7410009864",
+        "name": "[withheld] 7410009864",
+        "base_arr": "2509.04",
+        "current_arr": "3528.84",
+        "capped_arr": "2509.04",
+        "ratio": 1.40645,
+        "class": "expanding",
+        "delta_arr": "1019.80",
+        "contribution_pts": 0.0434
+      },
+      {
+        "parent_account_id": "7410030962",
+        "name": "[withheld] 7410030962",
+        "base_arr": "3851.48",
+        "current_arr": "4860.16",
+        "capped_arr": "3851.48",
+        "ratio": 1.261894,
+        "class": "expanding",
+        "delta_arr": "1008.68",
+        "contribution_pts": 0.043
+      },
+      {
+        "parent_account_id": "7410006987",
+        "name": "[withheld] 7410006987",
+        "base_arr": "2522.20",
+        "current_arr": "3523.96",
+        "capped_arr": "2522.20",
+        "ratio": 1.397177,
+        "class": "expanding",
+        "delta_arr": "1001.76",
+        "contribution_pts": 0.0427
+      },
+      {
+        "parent_account_id": "7410011097",
+        "name": "[withheld] 7410011097",
+        "base_arr": "9379.88",
+        "current_arr": "10375.78",
+        "capped_arr": "9379.88",
+        "ratio": 1.106174,
+        "class": "expanding",
+        "delta_arr": "995.90",
+        "contribution_pts": 0.0424
+      },
+      {
+        "parent_account_id": "7410053019",
+        "name": "[withheld] 7410053019",
+        "base_arr": "2632.31",
+        "current_arr": "3610.20",
+        "capped_arr": "2632.31",
+        "ratio": 1.371495,
+        "class": "expanding",
+        "delta_arr": "977.89",
+        "contribution_pts": 0.0416
+      },
+      {
+        "parent_account_id": "7410048224",
+        "name": "[withheld] 7410048224",
+        "base_arr": "2279.98",
+        "current_arr": "3243.59",
+        "capped_arr": "2279.98",
+        "ratio": 1.42264,
+        "class": "expanding",
+        "delta_arr": "963.61",
+        "contribution_pts": 0.041
+      },
+      {
+        "parent_account_id": "7410007946",
+        "name": "[withheld] 7410007946",
+        "base_arr": "2339.40",
+        "current_arr": "3276.80",
+        "capped_arr": "2339.40",
+        "ratio": 1.400701,
+        "class": "expanding",
+        "delta_arr": "937.40",
+        "contribution_pts": 0.0399
+      },
+      {
+        "parent_account_id": "7410042881",
+        "name": "[withheld] 7410042881",
+        "base_arr": "25320.78",
+        "current_arr": "26162.87",
+        "capped_arr": "25320.78",
+        "ratio": 1.033257,
+        "class": "stable",
+        "delta_arr": "842.09",
+        "contribution_pts": 0.0359
+      },
+      {
+        "parent_account_id": "7410006165",
+        "name": "[withheld] 7410006165",
+        "base_arr": "2250.64",
+        "current_arr": "3092.19",
+        "capped_arr": "2250.64",
+        "ratio": 1.373916,
+        "class": "expanding",
+        "delta_arr": "841.55",
+        "contribution_pts": 0.0358
+      },
+      {
+        "parent_account_id": "7410003973",
+        "name": "[withheld] 7410003973",
+        "base_arr": "1981.07",
+        "current_arr": "2820.24",
+        "capped_arr": "1981.07",
+        "ratio": 1.423594,
+        "class": "expanding",
+        "delta_arr": "839.17",
+        "contribution_pts": 0.0357
+      },
+      {
+        "parent_account_id": "7410054800",
+        "name": "[withheld] 7410054800",
+        "base_arr": "2221.44",
+        "current_arr": "2972.80",
+        "capped_arr": "2221.44",
+        "ratio": 1.338231,
+        "class": "expanding",
+        "delta_arr": "751.36",
+        "contribution_pts": 0.032
+      },
+      {
+        "parent_account_id": "7410054252",
+        "name": "[withheld] 7410054252",
+        "base_arr": "2079.26",
+        "current_arr": "2830.20",
+        "capped_arr": "2079.26",
+        "ratio": 1.361157,
+        "class": "expanding",
+        "delta_arr": "750.94",
+        "contribution_pts": 0.032
+      },
+      {
+        "parent_account_id": "7410049046",
+        "name": "[withheld] 7410049046",
+        "base_arr": "1570.79",
+        "current_arr": "2296.20",
+        "capped_arr": "1570.79",
+        "ratio": 1.461812,
+        "class": "expanding",
+        "delta_arr": "725.41",
+        "contribution_pts": 0.0309
+      },
+      {
+        "parent_account_id": "7410036853",
+        "name": "[withheld] 7410036853",
+        "base_arr": "9264.00",
+        "current_arr": "9965.12",
+        "capped_arr": "9264.00",
+        "ratio": 1.075682,
+        "class": "stable",
+        "delta_arr": "701.12",
+        "contribution_pts": 0.0299
+      },
+      {
+        "parent_account_id": "7410050142",
+        "name": "[withheld] 7410050142",
+        "base_arr": "1583.98",
+        "current_arr": "2280.02",
+        "capped_arr": "1583.98",
+        "ratio": 1.439425,
+        "class": "expanding",
+        "delta_arr": "696.04",
+        "contribution_pts": 0.0296
+      },
+      {
+        "parent_account_id": "7410011919",
+        "name": "[withheld] 7410011919",
+        "base_arr": "1886.53",
+        "current_arr": "2561.68",
+        "capped_arr": "1886.53",
+        "ratio": 1.357879,
+        "class": "expanding",
+        "delta_arr": "675.15",
+        "contribution_pts": 0.0288
+      },
+      {
+        "parent_account_id": "7410006439",
+        "name": "[withheld] 7410006439",
+        "base_arr": "2310.12",
+        "current_arr": "2967.84",
+        "capped_arr": "2310.12",
+        "ratio": 1.284712,
+        "class": "expanding",
+        "delta_arr": "657.72",
+        "contribution_pts": 0.028
+      },
+      {
+        "parent_account_id": "7410035620",
+        "name": "[withheld] 7410035620",
+        "base_arr": "1570.00",
+        "current_arr": "2226.72",
+        "capped_arr": "1570.00",
+        "ratio": 1.418293,
+        "class": "expanding",
+        "delta_arr": "656.72",
+        "contribution_pts": 0.028
+      },
+      {
+        "parent_account_id": "7410043977",
+        "name": "[withheld] 7410043977",
+        "base_arr": "1942.51",
+        "current_arr": "2595.80",
+        "capped_arr": "1942.51",
+        "ratio": 1.336312,
+        "class": "expanding",
+        "delta_arr": "653.29",
+        "contribution_pts": 0.0278
+      },
+      {
+        "parent_account_id": "7410048087",
+        "name": "[withheld] 7410048087",
+        "base_arr": "2204.69",
+        "current_arr": "2775.53",
+        "capped_arr": "2204.69",
+        "ratio": 1.258921,
+        "class": "expanding",
+        "delta_arr": "570.84",
+        "contribution_pts": 0.0243
+      },
+      {
+        "parent_account_id": "7410015070",
+        "name": "[withheld] 7410015070",
+        "base_arr": "2044.95",
+        "current_arr": "2580.30",
+        "capped_arr": "2044.95",
+        "ratio": 1.261791,
+        "class": "expanding",
+        "delta_arr": "535.35",
+        "contribution_pts": 0.0228
+      },
+      {
+        "parent_account_id": "7410056581",
+        "name": "[withheld] 7410056581",
+        "base_arr": "6681.00",
+        "current_arr": "7178.96",
+        "capped_arr": "6681.00",
+        "ratio": 1.074534,
+        "class": "stable",
+        "delta_arr": "497.96",
+        "contribution_pts": 0.0212
+      },
+      {
+        "parent_account_id": "7410053430",
+        "name": "[withheld] 7410053430",
+        "base_arr": "1783.49",
+        "current_arr": "2276.52",
+        "capped_arr": "1783.49",
+        "ratio": 1.276441,
+        "class": "expanding",
+        "delta_arr": "493.03",
+        "contribution_pts": 0.021
+      },
+      {
+        "parent_account_id": "7410013289",
+        "name": "[withheld] 7410013289",
+        "base_arr": "7860.00",
+        "current_arr": "8344.76",
+        "capped_arr": "7860.00",
+        "ratio": 1.061674,
+        "class": "stable",
+        "delta_arr": "484.76",
+        "contribution_pts": 0.0206
+      },
+      {
+        "parent_account_id": "7410011508",
+        "name": "[withheld] 7410011508",
+        "base_arr": "7860.00",
+        "current_arr": "8328.00",
+        "capped_arr": "7860.00",
+        "ratio": 1.059542,
+        "class": "stable",
+        "delta_arr": "468.00",
+        "contribution_pts": 0.0199
+      },
+      {
+        "parent_account_id": "7410011371",
+        "name": "[withheld] 7410011371",
+        "base_arr": "1976.33",
+        "current_arr": "2420.39",
+        "capped_arr": "1976.33",
+        "ratio": 1.224689,
+        "class": "expanding",
+        "delta_arr": "444.06",
+        "contribution_pts": 0.0189
+      },
+      {
+        "parent_account_id": "7410053704",
+        "name": "[withheld] 7410053704",
+        "base_arr": "6569.31",
+        "current_arr": "6936.91",
+        "capped_arr": "6569.31",
+        "ratio": 1.055957,
+        "class": "stable",
+        "delta_arr": "367.60",
+        "contribution_pts": 0.0157
+      },
+      {
+        "parent_account_id": "7410056033",
+        "name": "[withheld] 7410056033",
+        "base_arr": "7476.60",
+        "current_arr": "7834.92",
+        "capped_arr": "7476.60",
+        "ratio": 1.047926,
+        "class": "stable",
+        "delta_arr": "358.32",
+        "contribution_pts": 0.0153
+      },
+      {
+        "parent_account_id": "7410049594",
+        "name": "[withheld] 7410049594",
+        "base_arr": "2181.16",
+        "current_arr": "2505.70",
+        "capped_arr": "2181.16",
+        "ratio": 1.148792,
+        "class": "expanding",
+        "delta_arr": "324.54",
+        "contribution_pts": 0.0138
+      },
+      {
+        "parent_account_id": "7410036031",
+        "name": "[withheld] 7410036031",
+        "base_arr": "2626.59",
+        "current_arr": "2878.08",
+        "capped_arr": "2626.59",
+        "ratio": 1.095748,
+        "class": "stable",
+        "delta_arr": "251.49",
+        "contribution_pts": 0.0107
+      },
+      {
+        "parent_account_id": "7410031784",
+        "name": "[withheld] 7410031784",
+        "base_arr": "1886.53",
+        "current_arr": "2024.39",
+        "capped_arr": "1886.53",
+        "ratio": 1.073076,
+        "class": "stable",
+        "delta_arr": "137.86",
+        "contribution_pts": 0.0059
+      },
+      {
+        "parent_account_id": "7410050416",
+        "name": "[withheld] 7410050416",
+        "base_arr": "6364.07",
+        "current_arr": "5984.12",
+        "capped_arr": "5984.12",
+        "ratio": 0.940298,
+        "class": "stable",
+        "delta_arr": "-379.95",
+        "contribution_pts": -0.0162
+      },
+      {
+        "parent_account_id": "7410005617",
+        "name": "[withheld] 7410005617",
+        "base_arr": "1671.64",
+        "current_arr": "1228.80",
+        "capped_arr": "1228.80",
+        "ratio": 0.735087,
+        "class": "contracting",
+        "delta_arr": "-442.84",
+        "contribution_pts": -0.0189
+      },
+      {
+        "parent_account_id": "7410014248",
+        "name": "[withheld] 7410014248",
+        "base_arr": "2101.71",
+        "current_arr": "1612.68",
+        "capped_arr": "1612.68",
+        "ratio": 0.767318,
+        "class": "contracting",
+        "delta_arr": "-489.03",
+        "contribution_pts": -0.0208
+      },
+      {
+        "parent_account_id": "7410011234",
+        "name": "[withheld] 7410011234",
+        "base_arr": "2973.98",
+        "current_arr": "2386.19",
+        "capped_arr": "2386.19",
+        "ratio": 0.802356,
+        "class": "contracting",
+        "delta_arr": "-587.79",
+        "contribution_pts": -0.025
+      },
+      {
+        "parent_account_id": "7410049457",
+        "name": "[withheld] 7410049457",
+        "base_arr": "7123.96",
+        "current_arr": "6364.07",
+        "capped_arr": "6364.07",
+        "ratio": 0.893333,
+        "class": "contracting",
+        "delta_arr": "-759.89",
+        "contribution_pts": -0.0324
+      },
+      {
+        "parent_account_id": "7410046991",
+        "name": "[withheld] 7410046991",
+        "base_arr": "19887.36",
+        "current_arr": "19118.06",
+        "capped_arr": "19118.06",
+        "ratio": 0.961317,
+        "class": "stable",
+        "delta_arr": "-769.30",
+        "contribution_pts": -0.0328
+      },
+      {
+        "parent_account_id": "7410036716",
+        "name": "[withheld] 7410036716",
+        "base_arr": "9379.88",
+        "current_arr": "8552.97",
+        "capped_arr": "8552.97",
+        "ratio": 0.911842,
+        "class": "stable",
+        "delta_arr": "-826.91",
+        "contribution_pts": -0.0352
+      },
+      {
+        "parent_account_id": "7410008083",
+        "name": "[withheld] 7410008083",
+        "base_arr": "7860.00",
+        "current_arr": "6924.00",
+        "capped_arr": "6924.00",
+        "ratio": 0.880916,
+        "class": "contracting",
+        "delta_arr": "-936.00",
+        "contribution_pts": -0.0399
+      },
+      {
+        "parent_account_id": "7410041374",
+        "name": "[withheld] 7410041374",
+        "base_arr": "9732.00",
+        "current_arr": "8796.00",
+        "capped_arr": "8796.00",
+        "ratio": 0.903822,
+        "class": "stable",
+        "delta_arr": "-936.00",
+        "contribution_pts": -0.0399
+      },
+      {
+        "parent_account_id": "7410002740",
+        "name": "[withheld] 7410002740",
+        "base_arr": "8759.09",
+        "current_arr": "7778.83",
+        "capped_arr": "7778.83",
+        "ratio": 0.888087,
+        "class": "contracting",
+        "delta_arr": "-980.26",
+        "contribution_pts": -0.0418
+      },
+      {
+        "parent_account_id": "7410032332",
+        "name": "[withheld] 7410032332",
+        "base_arr": "3255.52",
+        "current_arr": "2172.48",
+        "capped_arr": "2172.48",
+        "ratio": 0.667322,
+        "class": "contracting",
+        "delta_arr": "-1083.04",
+        "contribution_pts": -0.0461
+      },
+      {
+        "parent_account_id": "7410030825",
+        "name": "[withheld] 7410030825",
+        "base_arr": "1413.32",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-1413.32",
+        "contribution_pts": -0.0602
+      },
+      {
+        "parent_account_id": "7410010275",
+        "name": "[withheld] 7410010275",
+        "base_arr": "1560.24",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-1560.24",
+        "contribution_pts": -0.0665
+      },
+      {
+        "parent_account_id": "7410002603",
+        "name": "[withheld] 7410002603",
+        "base_arr": "33396.00",
+        "current_arr": "31632.00",
+        "capped_arr": "31632.00",
+        "ratio": 0.947179,
+        "class": "stable",
+        "delta_arr": "-1764.00",
+        "contribution_pts": -0.0751
+      },
+      {
+        "parent_account_id": "7410046580",
+        "name": "[withheld] 7410046580",
+        "base_arr": "1884.00",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-1884.00",
+        "contribution_pts": -0.0802
+      },
+      {
+        "parent_account_id": "7410003288",
+        "name": "[withheld] 7410003288",
+        "base_arr": "10284.56",
+        "current_arr": "8328.00",
+        "capped_arr": "8328.00",
+        "ratio": 0.809758,
+        "class": "contracting",
+        "delta_arr": "-1956.56",
+        "contribution_pts": -0.0833
+      },
+      {
+        "parent_account_id": "7410033839",
+        "name": "[withheld] 7410033839",
+        "base_arr": "2006.96",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2006.96",
+        "contribution_pts": -0.0855
+      },
+      {
+        "parent_account_id": "7410001096",
+        "name": "[withheld] 7410001096",
+        "base_arr": "11303.56",
+        "current_arr": "9264.00",
+        "capped_arr": "9264.00",
+        "ratio": 0.819565,
+        "class": "contracting",
+        "delta_arr": "-2039.56",
+        "contribution_pts": -0.0869
+      },
+      {
+        "parent_account_id": "7410005480",
+        "name": "[withheld] 7410005480",
+        "base_arr": "10836.52",
+        "current_arr": "8796.00",
+        "capped_arr": "8796.00",
+        "ratio": 0.8117,
+        "class": "contracting",
+        "delta_arr": "-2040.52",
+        "contribution_pts": -0.0869
+      },
+      {
+        "parent_account_id": "7410044251",
+        "name": "[withheld] 7410044251",
+        "base_arr": "10423.24",
+        "current_arr": "8328.00",
+        "capped_arr": "8328.00",
+        "ratio": 0.798984,
+        "class": "contracting",
+        "delta_arr": "-2095.24",
+        "contribution_pts": -0.0892
+      },
+      {
+        "parent_account_id": "7410010686",
+        "name": "[withheld] 7410010686",
+        "base_arr": "2236.31",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2236.31",
+        "contribution_pts": -0.0952
+      },
+      {
+        "parent_account_id": "7410032606",
+        "name": "[withheld] 7410032606",
+        "base_arr": "2403.11",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2403.11",
+        "contribution_pts": -0.1024
+      },
+      {
+        "parent_account_id": "7410002877",
+        "name": "[withheld] 7410002877",
+        "base_arr": "2687.60",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2687.60",
+        "contribution_pts": -0.1145
+      },
+      {
+        "parent_account_id": "7410006713",
+        "name": "[withheld] 7410006713",
+        "base_arr": "2805.80",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2805.80",
+        "contribution_pts": -0.1195
+      },
+      {
+        "parent_account_id": "7410009727",
+        "name": "[withheld] 7410009727",
+        "base_arr": "2911.02",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2911.02",
+        "contribution_pts": -0.124
+      },
+      {
+        "parent_account_id": "7410003425",
+        "name": "[withheld] 7410003425",
+        "base_arr": "2913.83",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2913.83",
+        "contribution_pts": -0.1241
+      },
+      {
+        "parent_account_id": "7410009590",
+        "name": "[withheld] 7410009590",
+        "base_arr": "2934.56",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2934.56",
+        "contribution_pts": -0.125
+      },
+      {
+        "parent_account_id": "7410012056",
+        "name": "[withheld] 7410012056",
+        "base_arr": "2976.01",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-2976.01",
+        "contribution_pts": -0.1268
+      },
+      {
+        "parent_account_id": "7410011782",
+        "name": "[withheld] 7410011782",
+        "base_arr": "3206.00",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-3206.00",
+        "contribution_pts": -0.1365
+      },
+      {
+        "parent_account_id": "7410006302",
+        "name": "[withheld] 7410006302",
+        "base_arr": "3277.94",
+        "current_arr": "31.13",
+        "capped_arr": "31.13",
+        "ratio": 0.009497,
+        "class": "contracting",
+        "delta_arr": "-3246.81",
+        "contribution_pts": -0.1383
+      },
+      {
+        "parent_account_id": "7410013152",
+        "name": "[withheld] 7410013152",
+        "base_arr": "3275.68",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-3275.68",
+        "contribution_pts": -0.1395
+      },
+      {
+        "parent_account_id": "7410013837",
+        "name": "[withheld] 7410013837",
+        "base_arr": "3366.81",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-3366.81",
+        "contribution_pts": -0.1434
+      },
+      {
+        "parent_account_id": "7410013015",
+        "name": "[withheld] 7410013015",
+        "base_arr": "3994.72",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-3994.72",
+        "contribution_pts": -0.1701
+      },
+      {
+        "parent_account_id": "7410012604",
+        "name": "[withheld] 7410012604",
+        "base_arr": "4238.04",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-4238.04",
+        "contribution_pts": -0.1805
+      },
+      {
+        "parent_account_id": "7410009453",
+        "name": "[withheld] 7410009453",
+        "base_arr": "4258.38",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-4258.38",
+        "contribution_pts": -0.1814
+      },
+      {
+        "parent_account_id": "7410004247",
+        "name": "[withheld] 7410004247",
+        "base_arr": "4742.29",
+        "current_arr": "215.55",
+        "capped_arr": "215.55",
+        "ratio": 0.045453,
+        "class": "contracting",
+        "delta_arr": "-4526.74",
+        "contribution_pts": -0.1928
+      },
+      {
+        "parent_account_id": "7410041100",
+        "name": "[withheld] 7410041100",
+        "base_arr": "4716.57",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-4716.57",
+        "contribution_pts": -0.2009
+      },
+      {
+        "parent_account_id": "7410033565",
+        "name": "[withheld] 7410033565",
+        "base_arr": "5839.39",
+        "current_arr": "703.89",
+        "capped_arr": "703.89",
+        "ratio": 0.120542,
+        "class": "contracting",
+        "delta_arr": "-5135.50",
+        "contribution_pts": -0.2187
+      },
+      {
+        "parent_account_id": "7410007809",
+        "name": "[withheld] 7410007809",
+        "base_arr": "6615.17",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-6615.17",
+        "contribution_pts": -0.2817
+      },
+      {
+        "parent_account_id": "7410003562",
+        "name": "[withheld] 7410003562",
+        "base_arr": "7955.08",
+        "current_arr": "621.63",
+        "capped_arr": "621.63",
+        "ratio": 0.078143,
+        "class": "contracting",
+        "delta_arr": "-7333.45",
+        "contribution_pts": -0.3123
+      },
+      {
+        "parent_account_id": "7410056444",
+        "name": "[withheld] 7410056444",
+        "base_arr": "7476.60",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-7476.60",
+        "contribution_pts": -0.3184
+      },
+      {
+        "parent_account_id": "7410051101",
+        "name": "[withheld] 7410051101",
+        "base_arr": "7503.90",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-7503.90",
+        "contribution_pts": -0.3196
+      },
+      {
+        "parent_account_id": "7410046443",
+        "name": "[withheld] 7410046443",
+        "base_arr": "8796.00",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-8796.00",
+        "contribution_pts": -0.3746
+      },
+      {
+        "parent_account_id": "7410042059",
+        "name": "[withheld] 7410042059",
+        "base_arr": "12731.92",
+        "current_arr": "3870.44",
+        "capped_arr": "3870.44",
+        "ratio": 0.303995,
+        "class": "contracting",
+        "delta_arr": "-8861.48",
+        "contribution_pts": -0.3774
+      },
+      {
+        "parent_account_id": "7410007124",
+        "name": "[withheld] 7410007124",
+        "base_arr": "9206.53",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-9206.53",
+        "contribution_pts": -0.3921
+      },
+      {
+        "parent_account_id": "7410040689",
+        "name": "[withheld] 7410040689",
+        "base_arr": "9732.00",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-9732.00",
+        "contribution_pts": -0.4145
+      },
+      {
+        "parent_account_id": "7410047813",
+        "name": "[withheld] 7410047813",
+        "base_arr": "9732.00",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-9732.00",
+        "contribution_pts": -0.4145
+      },
+      {
+        "parent_account_id": "7410055759",
+        "name": "[withheld] 7410055759",
+        "base_arr": "9983.88",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-9983.88",
+        "contribution_pts": -0.4252
+      },
+      {
+        "parent_account_id": "7410057540",
+        "name": "[withheld] 7410057540",
+        "base_arr": "112599.96",
+        "current_arr": "0.00",
+        "capped_arr": "0.00",
+        "ratio": 0.0,
+        "class": "churned",
+        "delta_arr": "-112599.96",
+        "contribution_pts": -4.7957
+      }
+    ],
+    "under_12_months": [
+      {
+        "parent_account_id": "7410003014",
+        "first_paid_month": "2026-05",
+        "first_paid_arr": "2967.60",
+        "current_arr_at_first_paid_rates": "5105.72",
+        "since_first_paid": 1.720488
+      },
+      {
+        "parent_account_id": "7410003836",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "2078.86",
+        "current_arr_at_first_paid_rates": "3772.42",
+        "since_first_paid": 1.814658
+      },
+      {
+        "parent_account_id": "7410004521",
+        "first_paid_month": "2026-05",
+        "first_paid_arr": "9797.84",
+        "current_arr_at_first_paid_rates": "10878.24",
+        "since_first_paid": 1.110269
+      },
+      {
+        "parent_account_id": "7410004795",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "2888.56",
+        "current_arr_at_first_paid_rates": "5399.60",
+        "since_first_paid": 1.869305
+      },
+      {
+        "parent_account_id": "7410005069",
+        "first_paid_month": "2026-09",
+        "first_paid_arr": "7288.79",
+        "current_arr_at_first_paid_rates": "7371.74",
+        "since_first_paid": 1.01138
+      },
+      {
+        "parent_account_id": "7410005343",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "2580.00",
+        "current_arr_at_first_paid_rates": "4624.08",
+        "since_first_paid": 1.792279
+      },
+      {
+        "parent_account_id": "7410005891",
+        "first_paid_month": "2026-08",
+        "first_paid_arr": "8555.15",
+        "current_arr_at_first_paid_rates": "9094.42",
+        "since_first_paid": 1.063035
+      },
+      {
+        "parent_account_id": "7410007261",
+        "first_paid_month": "2026-05",
+        "first_paid_arr": "1884.00",
+        "current_arr_at_first_paid_rates": "1978.40",
+        "since_first_paid": 1.050106
+      },
+      {
+        "parent_account_id": "7410007398",
+        "first_paid_month": "2026-05",
+        "first_paid_arr": "2064.00",
+        "current_arr_at_first_paid_rates": "2925.24",
+        "since_first_paid": 1.417267
+      },
+      {
+        "parent_account_id": "7410007672",
+        "first_paid_month": "2026-02",
+        "first_paid_arr": "2232.00",
+        "current_arr_at_first_paid_rates": "2758.12",
+        "since_first_paid": 1.235717
+      },
+      {
+        "parent_account_id": "7410008768",
+        "first_paid_month": "2026-01",
+        "first_paid_arr": "2723.32",
+        "current_arr_at_first_paid_rates": "3753.12",
+        "since_first_paid": 1.378141
+      },
+      {
+        "parent_account_id": "7410009042",
+        "first_paid_month": "2026-04",
+        "first_paid_arr": "3247.30",
+        "current_arr_at_first_paid_rates": "5244.74",
+        "since_first_paid": 1.615108
+      },
+      {
+        "parent_account_id": "7410009179",
+        "first_paid_month": "2026-03",
+        "first_paid_arr": "6470.01",
+        "current_arr_at_first_paid_rates": "6853.51",
+        "since_first_paid": 1.059273
+      },
+      {
+        "parent_account_id": "7410009316",
+        "first_paid_month": "2026-01",
+        "first_paid_arr": "8423.24",
+        "current_arr_at_first_paid_rates": "8897.79",
+        "since_first_paid": 1.056338
+      },
+      {
+        "parent_account_id": "7410010412",
+        "first_paid_month": "2026-10",
+        "first_paid_arr": "7916.40",
+        "current_arr_at_first_paid_rates": "7916.40",
+        "since_first_paid": 1.0
+      },
+      {
+        "parent_account_id": "7410010823",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "2307.16",
+        "current_arr_at_first_paid_rates": "3262.44",
+        "since_first_paid": 1.41405
+      },
+      {
+        "parent_account_id": "7410010960",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "11228.59",
+        "current_arr_at_first_paid_rates": "15159.39",
+        "since_first_paid": 1.350071
+      },
+      {
+        "parent_account_id": "7410011645",
+        "first_paid_month": "2026-06",
+        "first_paid_arr": "2724.24",
+        "current_arr_at_first_paid_rates": "3577.83",
+        "since_first_paid": 1.313331
+      },
+      {
+        "parent_account_id": "7410012193",
+        "first_paid_month": "2026-01",
+        "first_paid_arr": "9732.00",
+        "current_arr_at_first_paid_rates": "11146.40",
+        "since_first_paid": 1.145335
+      },
+      {
+        "parent_account_id": "7410012330",
+        "first_paid_month": "2026-01",
+        "first_paid_arr": "6662.40",
+        "current_arr_at_first_paid_rates": "7036.80",
+        "since_first_paid": 1.056196
+      },
+      {
+        "parent_account_id": "7410013426",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "8328.00",
+        "current_arr_at_first_paid_rates": "8895.44",
+        "since_first_paid": 1.068136
+      },
+      {
+        "parent_account_id": "7410013563",
+        "first_paid_month": "2026-06",
+        "first_paid_arr": "2323.96",
+        "current_arr_at_first_paid_rates": "2697.32",
+        "since_first_paid": 1.160657
+      },
+      {
+        "parent_account_id": "7410014111",
+        "first_paid_month": "2026-04",
+        "first_paid_arr": "2947.16",
+        "current_arr_at_first_paid_rates": "4687.00",
+        "since_first_paid": 1.590345
+      },
+      {
+        "parent_account_id": "7410014385",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "2094.72",
+        "current_arr_at_first_paid_rates": "3676.64",
+        "since_first_paid": 1.755194
+      },
+      {
+        "parent_account_id": "7410014522",
+        "first_paid_month": "2026-03",
+        "first_paid_arr": "2942.88",
+        "current_arr_at_first_paid_rates": "5286.16",
+        "since_first_paid": 1.796254
+      },
+      {
+        "parent_account_id": "7410014659",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "9732.00",
+        "current_arr_at_first_paid_rates": "13147.36",
+        "since_first_paid": 1.350941
+      },
+      {
+        "parent_account_id": "7410014796",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "2664.17",
+        "current_arr_at_first_paid_rates": "4280.21",
+        "since_first_paid": 1.606583
+      },
+      {
+        "parent_account_id": "7410034935",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "9853.47",
+        "current_arr_at_first_paid_rates": "12958.09",
+        "since_first_paid": 1.315079
+      },
+      {
+        "parent_account_id": "7410037949",
+        "first_paid_month": "2026-06",
+        "first_paid_arr": "1858.58",
+        "current_arr_at_first_paid_rates": "2246.31",
+        "since_first_paid": 1.208616
+      },
+      {
+        "parent_account_id": "7410040552",
+        "first_paid_month": "2026-01",
+        "first_paid_arr": "1860.00",
+        "current_arr_at_first_paid_rates": "2934.12",
+        "since_first_paid": 1.577484
+      },
+      {
+        "parent_account_id": "7410044114",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "37512.00",
+        "current_arr_at_first_paid_rates": "52374.52",
+        "since_first_paid": 1.396207
+      },
+      {
+        "parent_account_id": "7410044936",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "11136.00",
+        "current_arr_at_first_paid_rates": "13854.16",
+        "since_first_paid": 1.244088
+      },
+      {
+        "parent_account_id": "7410046032",
+        "first_paid_month": "2026-05",
+        "first_paid_arr": "8735.64",
+        "current_arr_at_first_paid_rates": "15692.37",
+        "since_first_paid": 1.796362
+      },
+      {
+        "parent_account_id": "7410049320",
+        "first_paid_month": "2026-04",
+        "first_paid_arr": "2523.41",
+        "current_arr_at_first_paid_rates": "3047.59",
+        "since_first_paid": 1.207727
+      },
+      {
+        "parent_account_id": "7410049731",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "1817.58",
+        "current_arr_at_first_paid_rates": "2188.58",
+        "since_first_paid": 1.204118
+      },
+      {
+        "parent_account_id": "7410049868",
+        "first_paid_month": "2026-09",
+        "first_paid_arr": "2237.21",
+        "current_arr_at_first_paid_rates": "2491.28",
+        "since_first_paid": 1.113566
+      },
+      {
+        "parent_account_id": "7410050553",
+        "first_paid_month": "2026-08",
+        "first_paid_arr": "2116.47",
+        "current_arr_at_first_paid_rates": "2266.06",
+        "since_first_paid": 1.070679
+      },
+      {
+        "parent_account_id": "7410051238",
+        "first_paid_month": "2026-04",
+        "first_paid_arr": "2165.28",
+        "current_arr_at_first_paid_rates": "2442.23",
+        "since_first_paid": 1.127905
+      },
+      {
+        "parent_account_id": "7410051512",
+        "first_paid_month": "2026-01",
+        "first_paid_arr": "6738.60",
+        "current_arr_at_first_paid_rates": "6738.60",
+        "since_first_paid": 1.0
+      },
+      {
+        "parent_account_id": "7410051649",
+        "first_paid_month": "2026-06",
+        "first_paid_arr": "1520.98",
+        "current_arr_at_first_paid_rates": "1618.41",
+        "since_first_paid": 1.064057
+      },
+      {
+        "parent_account_id": "7410051786",
+        "first_paid_month": "2026-07",
+        "first_paid_arr": "1821.15",
+        "current_arr_at_first_paid_rates": "2035.48",
+        "since_first_paid": 1.117689
+      },
+      {
+        "parent_account_id": "7410052197",
+        "first_paid_month": "2026-02",
+        "first_paid_arr": "6105.46",
+        "current_arr_at_first_paid_rates": "6105.46",
+        "since_first_paid": 1.0
+      },
+      {
+        "parent_account_id": "7410052334",
+        "first_paid_month": "2026-03",
+        "first_paid_arr": "2360.28",
+        "current_arr_at_first_paid_rates": "2760.63",
+        "since_first_paid": 1.16962
+      },
+      {
+        "parent_account_id": "7410052471",
+        "first_paid_month": "2026-01",
+        "first_paid_arr": "6115.28",
+        "current_arr_at_first_paid_rates": "6115.28",
+        "since_first_paid": 1.0
+      },
+      {
+        "parent_account_id": "7410052882",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "6114.75",
+        "current_arr_at_first_paid_rates": "6519.90",
+        "since_first_paid": 1.066258
+      },
+      {
+        "parent_account_id": "7410053293",
+        "first_paid_month": "2026-06",
+        "first_paid_arr": "1459.16",
+        "current_arr_at_first_paid_rates": "1558.83",
+        "since_first_paid": 1.068306
+      },
+      {
+        "parent_account_id": "7410053567",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "2229.01",
+        "current_arr_at_first_paid_rates": "3209.75",
+        "since_first_paid": 1.439989
+      },
+      {
+        "parent_account_id": "7410053841",
+        "first_paid_month": "2026-07",
+        "first_paid_arr": "6078.51",
+        "current_arr_at_first_paid_rates": "6078.51",
+        "since_first_paid": 1.0
+      },
+      {
+        "parent_account_id": "7410055074",
+        "first_paid_month": "2026-01",
+        "first_paid_arr": "2320.80",
+        "current_arr_at_first_paid_rates": "2989.00",
+        "since_first_paid": 1.287918
+      },
+      {
+        "parent_account_id": "7410055211",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "7874.40",
+        "current_arr_at_first_paid_rates": "9218.08",
+        "since_first_paid": 1.170639
+      },
+      {
+        "parent_account_id": "7410055896",
+        "first_paid_month": "2025-11",
+        "first_paid_arr": "9067.80",
+        "current_arr_at_first_paid_rates": "10418.32",
+        "since_first_paid": 1.148936
+      },
+      {
+        "parent_account_id": "7410056170",
+        "first_paid_month": "2026-03",
+        "first_paid_arr": "2280.52",
+        "current_arr_at_first_paid_rates": "2685.84",
+        "since_first_paid": 1.177731
+      },
+      {
+        "parent_account_id": "7410056307",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "8774.92",
+        "current_arr_at_first_paid_rates": "10677.24",
+        "since_first_paid": 1.216791
+      },
+      {
+        "parent_account_id": "7410056718",
+        "first_paid_month": "2026-06",
+        "first_paid_arr": "7078.80",
+        "current_arr_at_first_paid_rates": "7106.88",
+        "since_first_paid": 1.003967
+      },
+      {
+        "parent_account_id": "UNMAPPED-GUILD",
+        "first_paid_month": "2026-08",
+        "first_paid_arr": "6411.73",
+        "current_arr_at_first_paid_rates": "6411.73",
+        "since_first_paid": 1.0
+      },
+      {
+        "parent_account_id": "UNMAPPED-SPACING",
+        "first_paid_month": "2025-12",
+        "first_paid_arr": "1601.40",
+        "current_arr_at_first_paid_rates": "1601.40",
+        "since_first_paid": 1.0
+      }
+    ]
+  },
+  "notes": [],
+  "tables": [
+    {
+      "title": "Account classes, 2026-10 (eligible parents, T12M at M-12 rates)",
+      "columns": [
+        {
+          "name": "Class",
+          "kind": "text"
+        },
+        {
+          "name": "Parents",
+          "kind": "int"
+        },
+        {
+          "name": "Base ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "Current ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "$ change",
+          "kind": "usd"
+        },
+        {
+          "name": "NRR pts",
+          "kind": "pts"
+        }
+      ],
+      "rows": [
+        [
+          "expanding",
+          149,
+          "1808905.05",
+          "2486045.64",
+          "677140.59",
+          28.84
+        ],
+        [
+          "stable",
+          15,
+          "190439.72",
+          "192394.32",
+          "1954.60",
+          0.0832
+        ],
+        [
+          "contracting",
+          16,
+          "111140.40",
+          "68625.69",
+          "-42514.71",
+          -1.8107
+        ],
+        [
+          "churned",
+          28,
+          "237435.00",
+          "0.00",
+          "-237435.00",
+          -10.1126
+        ]
+      ]
+    },
+    {
+      "title": "Top 10 expanders by $ contribution",
+      "columns": [
+        {
+          "name": "Parent account",
+          "kind": "text"
+        },
+        {
+          "name": "Base ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "Current ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "Ratio",
+          "kind": "pct"
+        },
+        {
+          "name": "Class",
+          "kind": "text"
+        },
+        {
+          "name": "$ change",
+          "kind": "usd"
+        },
+        {
+          "name": "NRR pts",
+          "kind": "pts"
+        }
+      ],
+      "rows": [
+        [
+          "[withheld] 7410056992",
+          "34191.72",
+          "84301.32",
+          2.465548,
+          "expanding",
+          "50109.60",
+          2.1342
+        ],
+        [
+          "[withheld] 7410002192",
+          "45956.96",
+          "72365.68",
+          1.57464,
+          "expanding",
+          "26408.72",
+          1.1248
+        ],
+        [
+          "[withheld] 7410001781",
+          "47568.00",
+          "69641.20",
+          1.464035,
+          "expanding",
+          "22073.20",
+          0.9401
+        ],
+        [
+          "[withheld] 7410033428",
+          "33891.56",
+          "51696.00",
+          1.525336,
+          "expanding",
+          "17804.44",
+          0.7583
+        ],
+        [
+          "[withheld] 7410002466",
+          "42374.89",
+          "60167.33",
+          1.419882,
+          "expanding",
+          "17792.44",
+          0.7578
+        ],
+        [
+          "[withheld] 7410000548",
+          "44801.77",
+          "61493.90",
+          1.372577,
+          "expanding",
+          "16692.13",
+          0.7109
+        ],
+        [
+          "[withheld] 7410001644",
+          "20494.08",
+          "36326.24",
+          1.772524,
+          "expanding",
+          "15832.16",
+          0.6743
+        ],
+        [
+          "[withheld] 7410041237",
+          "50341.03",
+          "65748.53",
+          1.306062,
+          "expanding",
+          "15407.50",
+          0.6562
+        ],
+        [
+          "[withheld] 7410038497",
+          "48516.00",
+          "63074.44",
+          1.300075,
+          "expanding",
+          "14558.44",
+          0.6201
+        ],
+        [
+          "[withheld] 7410039182",
+          "31742.26",
+          "45061.06",
+          1.419592,
+          "expanding",
+          "13318.80",
+          0.5673
+        ]
+      ]
+    },
+    {
+      "title": "Top 10 detractors by $ contribution",
+      "columns": [
+        {
+          "name": "Parent account",
+          "kind": "text"
+        },
+        {
+          "name": "Base ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "Current ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "Ratio",
+          "kind": "pct"
+        },
+        {
+          "name": "Class",
+          "kind": "text"
+        },
+        {
+          "name": "$ change",
+          "kind": "usd"
+        },
+        {
+          "name": "NRR pts",
+          "kind": "pts"
+        }
+      ],
+      "rows": [
+        [
+          "[withheld] 7410057540",
+          "112599.96",
+          "0.00",
+          0.0,
+          "churned",
+          "-112599.96",
+          -4.7957
+        ],
+        [
+          "[withheld] 7410055759",
+          "9983.88",
+          "0.00",
+          0.0,
+          "churned",
+          "-9983.88",
+          -0.4252
+        ],
+        [
+          "[withheld] 7410040689",
+          "9732.00",
+          "0.00",
+          0.0,
+          "churned",
+          "-9732.00",
+          -0.4145
+        ],
+        [
+          "[withheld] 7410047813",
+          "9732.00",
+          "0.00",
+          0.0,
+          "churned",
+          "-9732.00",
+          -0.4145
+        ],
+        [
+          "[withheld] 7410007124",
+          "9206.53",
+          "0.00",
+          0.0,
+          "churned",
+          "-9206.53",
+          -0.3921
+        ],
+        [
+          "[withheld] 7410042059",
+          "12731.92",
+          "3870.44",
+          0.303995,
+          "contracting",
+          "-8861.48",
+          -0.3774
+        ],
+        [
+          "[withheld] 7410046443",
+          "8796.00",
+          "0.00",
+          0.0,
+          "churned",
+          "-8796.00",
+          -0.3746
+        ],
+        [
+          "[withheld] 7410051101",
+          "7503.90",
+          "0.00",
+          0.0,
+          "churned",
+          "-7503.90",
+          -0.3196
+        ],
+        [
+          "[withheld] 7410056444",
+          "7476.60",
+          "0.00",
+          0.0,
+          "churned",
+          "-7476.60",
+          -0.3184
+        ],
+        [
+          "[withheld] 7410003562",
+          "7955.08",
+          "621.63",
+          0.078143,
+          "contracting",
+          "-7333.45",
+          -0.3123
+        ]
+      ]
+    }
+  ]
+}

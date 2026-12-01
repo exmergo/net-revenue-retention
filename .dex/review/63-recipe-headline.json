@@ -1,0 +1,434 @@
+{
+  "recipe": "headline",
+  "question": "NRR, GRR, committed NRR and naive NRR for the month, plus the 12-month trend",
+  "period": {
+    "month": "2026-10",
+    "base_month": "2025-10",
+    "trend": [
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "latest_complete_month": "2026-10"
+  },
+  "metrics": [
+    "nrr",
+    "grr",
+    "nrr_committed",
+    "nrr_naive",
+    "nrr_reported_currency",
+    "logo_retention",
+    "arr",
+    "arr_reported_currency",
+    "eligible_parents",
+    "retained_parents",
+    "parent_accounts",
+    "nrr_base_arr",
+    "nrr_retained_arr"
+  ],
+  "coverage": {
+    "months_requested": 12,
+    "months_returned": 12,
+    "complete": true,
+    "eligible_parents": 208,
+    "parent_accounts": 236
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr",
+        "grr",
+        "nrr_committed",
+        "nrr_naive",
+        "nrr_reported_currency",
+        "logo_retention",
+        "arr",
+        "arr_reported_currency",
+        "eligible_parents",
+        "retained_parents",
+        "parent_accounts",
+        "nrr_base_arr",
+        "nrr_retained_arr"
+      ],
+      "group_by": [
+        "metric_time__month"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2025-11-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01'",
+      "rows": 12
+    }
+  ],
+  "result": {
+    "month": "2026-10",
+    "nrr": 1.17,
+    "grr": 0.878775,
+    "nrr_committed": 1.039999,
+    "nrr_naive": 0.939979,
+    "nrr_reported_currency": 1.157589,
+    "logo_retention": 0.865385,
+    "arr": "3124803.69",
+    "arr_reported_currency": "3091690.56",
+    "nrr_base_arr": "2347920.17",
+    "nrr_retained_arr": "2747065.65",
+    "eligible_parents": 208,
+    "retained_parents": 180,
+    "parent_accounts": 236,
+    "gap_naive_to_governed_pts": 23.0021,
+    "trend": [
+      {
+        "month": "2025-11",
+        "nrr": 1.20008,
+        "grr": 0.932503,
+        "nrr_committed": 1.163907,
+        "nrr_naive": 1.026064,
+        "logo_retention": 0.898734,
+        "eligible_parents": 79
+      },
+      {
+        "month": "2025-12",
+        "nrr": 1.134866,
+        "grr": 0.918159,
+        "nrr_committed": 1.098588,
+        "nrr_naive": 0.985903,
+        "logo_retention": 0.892473,
+        "eligible_parents": 93
+      },
+      {
+        "month": "2026-01",
+        "nrr": 1.150474,
+        "grr": 0.917885,
+        "nrr_committed": 1.10883,
+        "nrr_naive": 0.996773,
+        "logo_retention": 0.890909,
+        "eligible_parents": 110
+      },
+      {
+        "month": "2026-02",
+        "nrr": 1.145969,
+        "grr": 0.929686,
+        "nrr_committed": 1.092821,
+        "nrr_naive": 1.00533,
+        "logo_retention": 0.900763,
+        "eligible_parents": 131
+      },
+      {
+        "month": "2026-03",
+        "nrr": 1.190406,
+        "grr": 0.934206,
+        "nrr_committed": 1.136359,
+        "nrr_naive": 0.982822,
+        "logo_retention": 0.892857,
+        "eligible_parents": 140
+      },
+      {
+        "month": "2026-04",
+        "nrr": 1.18478,
+        "grr": 0.931778,
+        "nrr_committed": 1.118053,
+        "nrr_naive": 0.957757,
+        "logo_retention": 0.890411,
+        "eligible_parents": 146
+      },
+      {
+        "month": "2026-05",
+        "nrr": 1.146401,
+        "grr": 0.901799,
+        "nrr_committed": 1.067695,
+        "nrr_naive": 0.921548,
+        "logo_retention": 0.89172,
+        "eligible_parents": 157
+      },
+      {
+        "month": "2026-06",
+        "nrr": 1.091302,
+        "grr": 0.852744,
+        "nrr_committed": 1.002969,
+        "nrr_naive": 0.898866,
+        "logo_retention": 0.875,
+        "eligible_parents": 160
+      },
+      {
+        "month": "2026-07",
+        "nrr": 1.106541,
+        "grr": 0.855944,
+        "nrr_committed": 1.00796,
+        "nrr_naive": 0.899884,
+        "logo_retention": 0.855556,
+        "eligible_parents": 180
+      },
+      {
+        "month": "2026-08",
+        "nrr": 1.139511,
+        "grr": 0.875847,
+        "nrr_committed": 1.032654,
+        "nrr_naive": 0.928887,
+        "logo_retention": 0.857143,
+        "eligible_parents": 189
+      },
+      {
+        "month": "2026-09",
+        "nrr": 1.147397,
+        "grr": 0.87728,
+        "nrr_committed": 1.0318,
+        "nrr_naive": 0.932888,
+        "logo_retention": 0.848168,
+        "eligible_parents": 191
+      },
+      {
+        "month": "2026-10",
+        "nrr": 1.17,
+        "grr": 0.878775,
+        "nrr_committed": 1.039999,
+        "nrr_naive": 0.939979,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208
+      }
+    ]
+  },
+  "notes": [],
+  "tables": [
+    {
+      "title": "Net revenue retention, 2026-10 (trailing 12 months, parent account)",
+      "columns": [
+        {
+          "name": "Metric",
+          "kind": "text"
+        },
+        {
+          "name": "Value",
+          "kind": "auto"
+        }
+      ],
+      "rows": [
+        [
+          "NRR (governed, constant currency)",
+          [
+            "pct",
+            1.17
+          ]
+        ],
+        [
+          "GRR",
+          [
+            "pct",
+            0.878775
+          ]
+        ],
+        [
+          "NRR, committed only",
+          [
+            "pct",
+            1.039999
+          ]
+        ],
+        [
+          "NRR, naive billing-only calculation",
+          [
+            "pct",
+            0.939979
+          ]
+        ],
+        [
+          "Naive -> governed",
+          [
+            "pts",
+            23.0021
+          ]
+        ],
+        [
+          "Logo retention",
+          [
+            "pct",
+            0.865385
+          ]
+        ],
+        [
+          "ARR (reported currency)",
+          [
+            "usd",
+            "3091690.56"
+          ]
+        ],
+        [
+          "Parents in the NRR base",
+          [
+            "int",
+            208
+          ]
+        ],
+        [
+          "Paying parent accounts",
+          [
+            "int",
+            236
+          ]
+        ]
+      ]
+    },
+    {
+      "title": "12-month trend",
+      "columns": [
+        {
+          "name": "Month",
+          "kind": "text"
+        },
+        {
+          "name": "NRR",
+          "kind": "pct"
+        },
+        {
+          "name": "GRR",
+          "kind": "pct"
+        },
+        {
+          "name": "Committed",
+          "kind": "pct"
+        },
+        {
+          "name": "Naive",
+          "kind": "pct"
+        },
+        {
+          "name": "Logos",
+          "kind": "pct"
+        },
+        {
+          "name": "Base",
+          "kind": "int"
+        }
+      ],
+      "rows": [
+        [
+          "2025-11",
+          1.20008,
+          0.932503,
+          1.163907,
+          1.026064,
+          0.898734,
+          79
+        ],
+        [
+          "2025-12",
+          1.134866,
+          0.918159,
+          1.098588,
+          0.985903,
+          0.892473,
+          93
+        ],
+        [
+          "2026-01",
+          1.150474,
+          0.917885,
+          1.10883,
+          0.996773,
+          0.890909,
+          110
+        ],
+        [
+          "2026-02",
+          1.145969,
+          0.929686,
+          1.092821,
+          1.00533,
+          0.900763,
+          131
+        ],
+        [
+          "2026-03",
+          1.190406,
+          0.934206,
+          1.136359,
+          0.982822,
+          0.892857,
+          140
+        ],
+        [
+          "2026-04",
+          1.18478,
+          0.931778,
+          1.118053,
+          0.957757,
+          0.890411,
+          146
+        ],
+        [
+          "2026-05",
+          1.146401,
+          0.901799,
+          1.067695,
+          0.921548,
+          0.89172,
+          157
+        ],
+        [
+          "2026-06",
+          1.091302,
+          0.852744,
+          1.002969,
+          0.898866,
+          0.875,
+          160
+        ],
+        [
+          "2026-07",
+          1.106541,
+          0.855944,
+          1.00796,
+          0.899884,
+          0.855556,
+          180
+        ],
+        [
+          "2026-08",
+          1.139511,
+          0.875847,
+          1.032654,
+          0.928887,
+          0.857143,
+          189
+        ],
+        [
+          "2026-09",
+          1.147397,
+          0.87728,
+          1.0318,
+          0.932888,
+          0.848168,
+          191
+        ],
+        [
+          "2026-10",
+          1.17,
+          0.878775,
+          1.039999,
+          0.939979,
+          0.865385,
+          208
+        ]
+      ]
+    }
+  ]
+}

@@ -6696,6 +6696,316 @@
    }
   ]
  },
+ "by_cohort": {
+  "2024-Q2": {
+   "2026-09": {
+    "base_arr": "108956.68",
+    "base_arr_committed": "104363.75",
+    "capped_arr": "101876.07",
+    "current_arr": "129435.38",
+    "current_arr_committed": "114505.40",
+    "eligible_parents": 10,
+    "grr": 0.935014,
+    "logo_retention": 0.8,
+    "nrr": 1.187953,
+    "nrr_committed": 1.097176,
+    "retained_parents": 8
+   },
+   "2026-10": {
+    "base_arr": "109147.58",
+    "base_arr_committed": "104303.75",
+    "capped_arr": "102027.90",
+    "current_arr": "132077.09",
+    "current_arr_committed": "115114.13",
+    "eligible_parents": 10,
+    "grr": 0.93477,
+    "logo_retention": 0.8,
+    "nrr": 1.210078,
+    "nrr_committed": 1.103643,
+    "retained_parents": 8
+   }
+  },
+  "2024-Q3": {
+   "2026-09": {
+    "base_arr": "403253.82",
+    "base_arr_committed": "388656.20",
+    "capped_arr": "256410.91",
+    "current_arr": "375401.73",
+    "current_arr_committed": "327119.70",
+    "eligible_parents": 33,
+    "grr": 0.635855,
+    "logo_retention": 0.787879,
+    "nrr": 0.930932,
+    "nrr_committed": 0.841669,
+    "retained_parents": 26
+   },
+   "2026-10": {
+    "base_arr": "404592.92",
+    "base_arr_committed": "389613.15",
+    "capped_arr": "257142.87",
+    "current_arr": "382227.55",
+    "current_arr_committed": "328730.59",
+    "eligible_parents": 33,
+    "grr": 0.635559,
+    "logo_retention": 0.787879,
+    "nrr": 0.944721,
+    "nrr_committed": 0.843736,
+    "retained_parents": 26
+   }
+  },
+  "2024-Q4": {
+   "2026-09": {
+    "base_arr": "413882.80",
+    "base_arr_committed": "395966.95",
+    "capped_arr": "381717.53",
+    "current_arr": "486536.95",
+    "current_arr_committed": "406283.54",
+    "eligible_parents": 42,
+    "grr": 0.922284,
+    "logo_retention": 0.857143,
+    "nrr": 1.175543,
+    "nrr_committed": 1.026054,
+    "retained_parents": 36
+   },
+   "2026-10": {
+    "base_arr": "414648.08",
+    "base_arr_committed": "395997.95",
+    "capped_arr": "376513.74",
+    "current_arr": "490623.60",
+    "current_arr_committed": "398899.12",
+    "eligible_parents": 41,
+    "grr": 0.908032,
+    "logo_retention": 0.878049,
+    "nrr": 1.183229,
+    "nrr_committed": 1.007326,
+    "retained_parents": 36
+   }
+  },
+  "2025-Q1": {
+   "2026-09": {
+    "base_arr": "577080.94",
+    "base_arr_committed": "557629.85",
+    "capped_arr": "553061.94",
+    "current_arr": "715260.84",
+    "current_arr_committed": "622727.48",
+    "eligible_parents": 44,
+    "grr": 0.958378,
+    "logo_retention": 0.909091,
+    "nrr": 1.239446,
+    "nrr_committed": 1.11674,
+    "retained_parents": 40
+   },
+   "2026-10": {
+    "base_arr": "577392.52",
+    "base_arr_committed": "556524.54",
+    "capped_arr": "542421.99",
+    "current_arr": "715423.03",
+    "current_arr_committed": "611544.49",
+    "eligible_parents": 44,
+    "grr": 0.939434,
+    "logo_retention": 0.909091,
+    "nrr": 1.239058,
+    "nrr_committed": 1.098863,
+    "retained_parents": 40
+   }
+  },
+  "2025-Q2": {
+   "2026-09": {
+    "base_arr": "276554.56",
+    "base_arr_committed": "261610.89",
+    "capped_arr": "241843.28",
+    "current_arr": "306589.23",
+    "current_arr_committed": "249974.44",
+    "eligible_parents": 25,
+    "grr": 0.874487,
+    "logo_retention": 0.8,
+    "nrr": 1.108603,
+    "nrr_committed": 0.95552,
+    "retained_parents": 20
+   },
+   "2026-10": {
+    "base_arr": "276807.16",
+    "base_arr_committed": "261017.43",
+    "capped_arr": "241767.77",
+    "current_arr": "315141.71",
+    "current_arr_committed": "251049.80",
+    "eligible_parents": 25,
+    "grr": 0.873416,
+    "logo_retention": 0.8,
+    "nrr": 1.138488,
+    "nrr_committed": 0.961812,
+    "retained_parents": 20
+   }
+  },
+  "2025-Q3": {
+   "2026-09": {
+    "base_arr": "385403.66",
+    "base_arr_committed": "379515.21",
+    "capped_arr": "364518.52",
+    "current_arr": "471042.78",
+    "current_arr_committed": "433523.50",
+    "eligible_parents": 37,
+    "grr": 0.94581,
+    "logo_retention": 0.864865,
+    "nrr": 1.222206,
+    "nrr_committed": 1.142309,
+    "retained_parents": 32
+   },
+   "2026-10": {
+    "base_arr": "399934.62",
+    "base_arr_committed": "391382.98",
+    "capped_arr": "378022.74",
+    "current_arr": "486458.36",
+    "current_arr_committed": "443256.32",
+    "eligible_parents": 37,
+    "grr": 0.945211,
+    "logo_retention": 0.864865,
+    "nrr": 1.216345,
+    "nrr_committed": 1.132539,
+    "retained_parents": 32
+   }
+  },
+  "2025-Q4": {
+   "2026-09": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   },
+   "2026-10": {
+    "base_arr": "165397.29",
+    "base_arr_committed": "164769.67",
+    "capped_arr": "165397.29",
+    "current_arr": "225114.31",
+    "current_arr_committed": "205556.73",
+    "eligible_parents": 18,
+    "grr": 1.0,
+    "logo_retention": 1.0,
+    "nrr": 1.361052,
+    "nrr_committed": 1.24754,
+    "retained_parents": 18
+   }
+  },
+  "2026-Q1": {
+   "2026-09": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   },
+   "2026-10": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   }
+  },
+  "2026-Q2": {
+   "2026-09": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   },
+   "2026-10": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   }
+  },
+  "2026-Q3": {
+   "2026-09": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   },
+   "2026-10": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   }
+  },
+  "2026-Q4": {
+   "2026-09": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   },
+   "2026-10": {
+    "base_arr": "0.00",
+    "base_arr_committed": "0.00",
+    "capped_arr": "0.00",
+    "current_arr": "0.00",
+    "current_arr_committed": "0.00",
+    "eligible_parents": 0,
+    "grr": null,
+    "logo_retention": null,
+    "nrr": null,
+    "nrr_committed": null,
+    "retained_parents": 0
+   }
+  }
+ },
  "by_motion": {
   "design_partner": {
    "2025-06": {
@@ -8258,6 +8568,484 @@
     "nrr": 0.887039,
     "nrr_committed": 0.809733,
     "retained_parents": 6
+   }
+  }
+ },
+ "dp_free_months_at_list_price": {
+  "2025-06": {
+   "all": {
+    "base_arr": "93120.39",
+    "base_arr_committed": "92992.15",
+    "capped_arr": "93120.39",
+    "current_arr": "110180.07",
+    "current_arr_committed": "105318.85",
+    "eligible_parents": 11,
+    "grr": 1.0,
+    "logo_retention": 1.0,
+    "nrr": 1.1832,
+    "nrr_committed": 1.132556,
+    "retained_parents": 11
+   },
+   "design_partner": {
+    "base_arr": "9213.57",
+    "base_arr_committed": "9213.57",
+    "capped_arr": "9213.57",
+    "current_arr": "10265.77",
+    "current_arr_committed": "9213.57",
+    "eligible_parents": 1,
+    "grr": 1.0,
+    "logo_retention": 1.0,
+    "nrr": 1.114201,
+    "nrr_committed": 1.0,
+    "retained_parents": 1
+   }
+  },
+  "2025-07": {
+   "all": {
+    "base_arr": "299221.57",
+    "base_arr_committed": "298283.23",
+    "capped_arr": "295014.94",
+    "current_arr": "350705.54",
+    "current_arr_committed": "339130.06",
+    "eligible_parents": 25,
+    "grr": 0.985941,
+    "logo_retention": 0.96,
+    "nrr": 1.17206,
+    "nrr_committed": 1.13694,
+    "retained_parents": 24
+   },
+   "design_partner": {
+    "base_arr": "131490.15",
+    "base_arr_committed": "131490.15",
+    "capped_arr": "131490.15",
+    "current_arr": "153754.67",
+    "current_arr_committed": "148348.87",
+    "eligible_parents": 6,
+    "grr": 1.0,
+    "logo_retention": 1.0,
+    "nrr": 1.169325,
+    "nrr_committed": 1.128213,
+    "retained_parents": 6
+   }
+  },
+  "2025-08": {
+   "all": {
+    "base_arr": "403582.95",
+    "base_arr_committed": "401409.02",
+    "capped_arr": "385782.53",
+    "current_arr": "511127.57",
+    "current_arr_committed": "494418.50",
+    "eligible_parents": 41,
+    "grr": 0.955894,
+    "logo_retention": 0.926829,
+    "nrr": 1.266475,
+    "nrr_committed": 1.231707,
+    "retained_parents": 38
+   },
+   "design_partner": {
+    "base_arr": "160880.47",
+    "base_arr_committed": "160880.47",
+    "capped_arr": "160880.47",
+    "current_arr": "211777.93",
+    "current_arr_committed": "204391.72",
+    "eligible_parents": 9,
+    "grr": 1.0,
+    "logo_retention": 1.0,
+    "nrr": 1.316368,
+    "nrr_committed": 1.270457,
+    "retained_parents": 9
+   }
+  },
+  "2025-09": {
+   "all": {
+    "base_arr": "564165.81",
+    "base_arr_committed": "559409.35",
+    "capped_arr": "545643.84",
+    "current_arr": "761014.47",
+    "current_arr_committed": "736441.73",
+    "eligible_parents": 59,
+    "grr": 0.967169,
+    "logo_retention": 0.898305,
+    "nrr": 1.34892,
+    "nrr_committed": 1.316463,
+    "retained_parents": 53
+   },
+   "design_partner": {
+    "base_arr": "202410.90",
+    "base_arr_committed": "202357.45",
+    "capped_arr": "202410.90",
+    "current_arr": "262857.52",
+    "current_arr_committed": "255684.20",
+    "eligible_parents": 11,
+    "grr": 1.0,
+    "logo_retention": 1.0,
+    "nrr": 1.298633,
+    "nrr_committed": 1.263527,
+    "retained_parents": 11
+   }
+  },
+  "2025-10": {
+   "all": {
+    "base_arr": "686727.12",
+    "base_arr_committed": "678825.07",
+    "capped_arr": "653500.58",
+    "current_arr": "851958.41",
+    "current_arr_committed": "820998.22",
+    "eligible_parents": 74,
+    "grr": 0.951616,
+    "logo_retention": 0.905405,
+    "nrr": 1.240607,
+    "nrr_committed": 1.20944,
+    "retained_parents": 67
+   },
+   "design_partner": {
+    "base_arr": "210059.13",
+    "base_arr_committed": "209927.27",
+    "capped_arr": "210059.13",
+    "current_arr": "271440.83",
+    "current_arr_committed": "264281.53",
+    "eligible_parents": 12,
+    "grr": 1.0,
+    "logo_retention": 1.0,
+    "nrr": 1.292212,
+    "nrr_committed": 1.258919,
+    "retained_parents": 12
+   }
+  },
+  "2025-11": {
+   "all": {
+    "base_arr": "882993.90",
+    "base_arr_committed": "870214.59",
+    "capped_arr": "836758.91",
+    "current_arr": "1101682.79",
+    "current_arr_committed": "1055149.87",
+    "eligible_parents": 90,
+    "grr": 0.947638,
+    "logo_retention": 0.911111,
+    "nrr": 1.247667,
+    "nrr_committed": 1.212517,
+    "retained_parents": 82
+   },
+   "design_partner": {
+    "base_arr": "297131.17",
+    "base_arr_committed": "296145.79",
+    "capped_arr": "295955.17",
+    "current_arr": "395544.37",
+    "current_arr_committed": "383806.88",
+    "eligible_parents": 16,
+    "grr": 0.996042,
+    "logo_retention": 1.0,
+    "nrr": 1.331211,
+    "nrr_committed": 1.296007,
+    "retained_parents": 16
+   }
+  },
+  "2025-12": {
+   "all": {
+    "base_arr": "1000137.31",
+    "base_arr_committed": "982099.86",
+    "capped_arr": "933428.36",
+    "current_arr": "1205332.93",
+    "current_arr_committed": "1146631.17",
+    "eligible_parents": 104,
+    "grr": 0.9333,
+    "logo_retention": 0.903846,
+    "nrr": 1.205167,
+    "nrr_committed": 1.16753,
+    "retained_parents": 94
+   },
+   "design_partner": {
+    "base_arr": "327146.06",
+    "base_arr_committed": "325441.81",
+    "capped_arr": "325970.06",
+    "current_arr": "451094.95",
+    "current_arr_committed": "434712.71",
+    "eligible_parents": 18,
+    "grr": 0.996405,
+    "logo_retention": 1.0,
+    "nrr": 1.378879,
+    "nrr_committed": 1.335762,
+    "retained_parents": 18
+   }
+  },
+  "2026-01": {
+   "all": {
+    "base_arr": "1122247.78",
+    "base_arr_committed": "1097738.41",
+    "capped_arr": "1040324.82",
+    "current_arr": "1358285.07",
+    "current_arr_committed": "1279755.15",
+    "eligible_parents": 117,
+    "grr": 0.927001,
+    "logo_retention": 0.897436,
+    "nrr": 1.210325,
+    "nrr_committed": 1.165811,
+    "retained_parents": 105
+   },
+   "design_partner": {
+    "base_arr": "330269.94",
+    "base_arr_committed": "327183.30",
+    "capped_arr": "329093.94",
+    "current_arr": "461654.28",
+    "current_arr_committed": "439133.72",
+    "eligible_parents": 18,
+    "grr": 0.996439,
+    "logo_retention": 1.0,
+    "nrr": 1.397809,
+    "nrr_committed": 1.342164,
+    "retained_parents": 18
+   }
+  },
+  "2026-02": {
+   "all": {
+    "base_arr": "1300247.31",
+    "base_arr_committed": "1269878.46",
+    "capped_arr": "1211559.40",
+    "current_arr": "1517341.10",
+    "current_arr_committed": "1411016.94",
+    "eligible_parents": 134,
+    "grr": 0.931792,
+    "logo_retention": 0.902985,
+    "nrr": 1.166963,
+    "nrr_committed": 1.111143,
+    "retained_parents": 121
+   },
+   "design_partner": {
+    "base_arr": "331416.87",
+    "base_arr_committed": "327783.05",
+    "capped_arr": "330240.87",
+    "current_arr": "468844.07",
+    "current_arr_committed": "440800.23",
+    "eligible_parents": 18,
+    "grr": 0.996452,
+    "logo_retention": 1.0,
+    "nrr": 1.414666,
+    "nrr_committed": 1.344793,
+    "retained_parents": 18
+   }
+  },
+  "2026-03": {
+   "all": {
+    "base_arr": "1386935.21",
+    "base_arr_committed": "1348994.55",
+    "capped_arr": "1296416.12",
+    "current_arr": "1661644.80",
+    "current_arr_committed": "1539123.78",
+    "eligible_parents": 141,
+    "grr": 0.934734,
+    "logo_retention": 0.893617,
+    "nrr": 1.19807,
+    "nrr_committed": 1.140941,
+    "retained_parents": 126
+   },
+   "design_partner": {
+    "base_arr": "332526.85",
+    "base_arr_committed": "328070.71",
+    "capped_arr": "331250.69",
+    "current_arr": "480081.89",
+    "current_arr_committed": "445243.69",
+    "eligible_parents": 18,
+    "grr": 0.996162,
+    "logo_retention": 1.0,
+    "nrr": 1.443739,
+    "nrr_committed": 1.357158,
+    "retained_parents": 18
+   }
+  },
+  "2026-04": {
+   "all": {
+    "base_arr": "1500957.62",
+    "base_arr_committed": "1456630.84",
+    "capped_arr": "1399351.20",
+    "current_arr": "1789744.06",
+    "current_arr_committed": "1634921.21",
+    "eligible_parents": 147,
+    "grr": 0.932306,
+    "logo_retention": 0.891156,
+    "nrr": 1.192401,
+    "nrr_committed": 1.122399,
+    "retained_parents": 131
+   },
+   "design_partner": {
+    "base_arr": "352079.95",
+    "base_arr_committed": "347294.32",
+    "capped_arr": "350903.95",
+    "current_arr": "497023.13",
+    "current_arr_committed": "454186.22",
+    "eligible_parents": 18,
+    "grr": 0.99666,
+    "logo_retention": 1.0,
+    "nrr": 1.411677,
+    "nrr_committed": 1.307785,
+    "retained_parents": 18
+   }
+  },
+  "2026-05": {
+   "all": {
+    "base_arr": "1609969.37",
+    "base_arr_committed": "1559107.30",
+    "capped_arr": "1451868.37",
+    "current_arr": "1845669.74",
+    "current_arr_committed": "1664651.15",
+    "eligible_parents": 157,
+    "grr": 0.901799,
+    "logo_retention": 0.89172,
+    "nrr": 1.146401,
+    "nrr_committed": 1.067695,
+    "retained_parents": 140
+   },
+   "design_partner": {
+    "base_arr": "371799.54",
+    "base_arr_committed": "366569.08",
+    "capped_arr": "370035.02",
+    "current_arr": "517176.00",
+    "current_arr_committed": "465969.73",
+    "eligible_parents": 18,
+    "grr": 0.995254,
+    "logo_retention": 1.0,
+    "nrr": 1.391008,
+    "nrr_committed": 1.271165,
+    "retained_parents": 18
+   }
+  },
+  "2026-06": {
+   "all": {
+    "base_arr": "1709992.47",
+    "base_arr_committed": "1652634.18",
+    "capped_arr": "1458185.10",
+    "current_arr": "1866118.12",
+    "current_arr_committed": "1657541.60",
+    "eligible_parents": 160,
+    "grr": 0.852744,
+    "logo_retention": 0.875,
+    "nrr": 1.091302,
+    "nrr_committed": 1.002969,
+    "retained_parents": 140
+   },
+   "design_partner": {
+    "base_arr": "395696.84",
+    "base_arr_committed": "388623.72",
+    "capped_arr": "392808.27",
+    "current_arr": "538618.71",
+    "current_arr_committed": "477170.26",
+    "eligible_parents": 18,
+    "grr": 0.9927,
+    "logo_retention": 1.0,
+    "nrr": 1.36119,
+    "nrr_committed": 1.227846,
+    "retained_parents": 18
+   }
+  },
+  "2026-07": {
+   "all": {
+    "base_arr": "1877052.32",
+    "base_arr_committed": "1813272.74",
+    "capped_arr": "1606650.76",
+    "current_arr": "2077035.97",
+    "current_arr_committed": "1827707.00",
+    "eligible_parents": 180,
+    "grr": 0.855944,
+    "logo_retention": 0.855556,
+    "nrr": 1.106541,
+    "nrr_committed": 1.00796,
+    "retained_parents": 154
+   },
+   "design_partner": {
+    "base_arr": "415738.85",
+    "base_arr_committed": "407016.80",
+    "capped_arr": "412711.35",
+    "current_arr": "552394.72",
+    "current_arr_committed": "480085.09",
+    "eligible_parents": 18,
+    "grr": 0.992718,
+    "logo_retention": 1.0,
+    "nrr": 1.328706,
+    "nrr_committed": 1.179522,
+    "retained_parents": 18
+   }
+  },
+  "2026-08": {
+   "all": {
+    "base_arr": "2047671.11",
+    "base_arr_committed": "1976886.58",
+    "capped_arr": "1793445.82",
+    "current_arr": "2333342.77",
+    "current_arr_committed": "2041440.47",
+    "eligible_parents": 189,
+    "grr": 0.875847,
+    "logo_retention": 0.857143,
+    "nrr": 1.139511,
+    "nrr_committed": 1.032654,
+    "retained_parents": 162
+   },
+   "design_partner": {
+    "base_arr": "437483.26",
+    "base_arr_committed": "427264.01",
+    "capped_arr": "432616.23",
+    "current_arr": "573874.71",
+    "current_arr_committed": "488311.29",
+    "eligible_parents": 18,
+    "grr": 0.988875,
+    "logo_retention": 1.0,
+    "nrr": 1.311764,
+    "nrr_committed": 1.14288,
+    "retained_parents": 18
+   }
+  },
+  "2026-09": {
+   "all": {
+    "base_arr": "2165132.46",
+    "base_arr_committed": "2087742.85",
+    "capped_arr": "1899428.25",
+    "current_arr": "2484266.91",
+    "current_arr_committed": "2154134.06",
+    "eligible_parents": 191,
+    "grr": 0.87728,
+    "logo_retention": 0.848168,
+    "nrr": 1.147397,
+    "nrr_committed": 1.0318,
+    "retained_parents": 162
+   },
+   "design_partner": {
+    "base_arr": "441773.73",
+    "base_arr_committed": "431612.73",
+    "capped_arr": "436953.13",
+    "current_arr": "602646.33",
+    "current_arr_committed": "502784.41",
+    "eligible_parents": 18,
+    "grr": 0.989088,
+    "logo_retention": 1.0,
+    "nrr": 1.364152,
+    "nrr_committed": 1.164897,
+    "retained_parents": 18
+   }
+  },
+  "2026-10": {
+   "all": {
+    "base_arr": "2347920.17",
+    "base_arr_committed": "2263609.47",
+    "capped_arr": "2063294.30",
+    "current_arr": "2747065.65",
+    "current_arr_committed": "2354151.18",
+    "eligible_parents": 208,
+    "grr": 0.878775,
+    "logo_retention": 0.865385,
+    "nrr": 1.17,
+    "nrr_committed": 1.039999,
+    "retained_parents": 180
+   },
+   "design_partner": {
+    "base_arr": "441776.82",
+    "base_arr_committed": "431502.94",
+    "capped_arr": "436993.00",
+    "current_arr": "621177.75",
+    "current_arr_committed": "504557.22",
+    "eligible_parents": 18,
+    "grr": 0.989171,
+    "logo_retention": 1.0,
+    "nrr": 1.40609,
+    "nrr_committed": 1.169302,
+    "retained_parents": 18
    }
   }
  },
@@ -55315,6 +56103,309 @@
    "reseller": "spacing",
    "segment": "Unknown",
    "stripe_customers": []
+  }
+ },
+ "resellers": {
+  "by_reseller": {
+   "fremen": {
+    "currency": "eur",
+    "months": {
+     "2026-09": {
+      "gross_t12m": "104554.90",
+      "margin_rate": 0.2,
+      "margin_t12m": "20910.98",
+      "net_t12m": "83643.92",
+      "reseller_arr": "115271.17",
+      "statement_lines_t12m": 549,
+      "unmapped_arr": "9931.10",
+      "unmapped_share": 0.086154
+     },
+     "2026-10": {
+      "gross_t12m": "109428.70",
+      "margin_rate": 0.2,
+      "margin_t12m": "21885.74",
+      "net_t12m": "87542.96",
+      "reseller_arr": "118815.74",
+      "statement_lines_t12m": 589,
+      "unmapped_arr": "10407.69",
+      "unmapped_share": 0.087595
+     }
+    }
+   },
+   "guild": {
+    "currency": "gbp",
+    "months": {
+     "2026-09": {
+      "gross_t12m": "61814.24",
+      "margin_rate": 0.250002,
+      "margin_t12m": "15453.71",
+      "net_t12m": "46360.53",
+      "reseller_arr": "80178.72",
+      "statement_lines_t12m": 403,
+      "unmapped_arr": "6410.01",
+      "unmapped_share": 0.079947
+     },
+     "2026-10": {
+      "gross_t12m": "65918.85",
+      "margin_rate": 0.250002,
+      "margin_t12m": "16479.86",
+      "net_t12m": "49438.99",
+      "reseller_arr": "80702.09",
+      "statement_lines_t12m": 423,
+      "unmapped_arr": "6387.89",
+      "unmapped_share": 0.079154
+     }
+    }
+   },
+   "spacing": {
+    "currency": "usd",
+    "months": {
+     "2026-09": {
+      "gross_t12m": null,
+      "margin_rate": null,
+      "margin_t12m": null,
+      "net_t12m": "65450.93",
+      "reseller_arr": "73898.80",
+      "statement_lines_t12m": 345,
+      "unmapped_arr": "1601.40",
+      "unmapped_share": 0.02167
+     },
+     "2026-10": {
+      "gross_t12m": null,
+      "margin_rate": null,
+      "margin_t12m": null,
+      "net_t12m": "67352.79",
+      "reseller_arr": "75266.44",
+      "statement_lines_t12m": 361,
+      "unmapped_arr": "1601.40",
+      "unmapped_share": 0.021276
+     }
+    }
+   }
+  },
+  "channel_moves": [
+   {
+    "from_channel": "direct",
+    "name": "Salusa Dynamics GmbH",
+    "parent_account_id": "7410036031",
+    "reseller": "fremen",
+    "to_channel": "reseller"
+   },
+   {
+    "from_channel": "direct",
+    "name": "Cammar Aerospace B.V.",
+    "parent_account_id": "7410036716",
+    "reseller": "fremen",
+    "to_channel": "reseller"
+   },
+   {
+    "from_channel": "direct",
+    "name": "Indari Networks AG",
+    "parent_account_id": "7410047539",
+    "reseller": "fremen",
+    "to_channel": "reseller"
+   },
+   {
+    "from_channel": "direct",
+    "name": "Ecaz Labs B.V.",
+    "parent_account_id": "7410048087",
+    "reseller": "fremen",
+    "to_channel": "reseller"
+   },
+   {
+    "from_channel": "reseller",
+    "name": "Faldor Media GmbH",
+    "parent_account_id": "7410050005",
+    "reseller": "fremen",
+    "to_channel": "direct"
+   },
+   {
+    "from_channel": "reseller",
+    "name": "Sansin Software GmbH",
+    "parent_account_id": "7410050690",
+    "reseller": "fremen",
+    "to_channel": "direct"
+   },
+   {
+    "from_channel": "reseller",
+    "name": "Tleilaxu Foundry plc",
+    "parent_account_id": "7410052608",
+    "reseller": "guild",
+    "to_channel": "direct"
+   },
+   {
+    "from_channel": "reseller",
+    "name": "Ishia Analytics Ltd",
+    "parent_account_id": "7410052745",
+    "reseller": "guild",
+    "to_channel": "direct"
+   },
+   {
+    "from_channel": "reseller",
+    "name": "Hagal Devices LLC",
+    "parent_account_id": "7410055485",
+    "reseller": "spacing",
+    "to_channel": "direct"
+   },
+   {
+    "from_channel": "reseller",
+    "name": "Quaal Software LLC",
+    "parent_account_id": "7410055622",
+    "reseller": "spacing",
+    "to_channel": "direct"
+   },
+   {
+    "from_channel": "reseller",
+    "name": "Mordan Systems Inc.",
+    "parent_account_id": "7410055759",
+    "reseller": "spacing",
+    "to_channel": "direct"
+   },
+   {
+    "from_channel": "reseller",
+    "name": "Richese Systems Corp.",
+    "parent_account_id": "7410057677",
+    "reseller": "spacing",
+    "to_channel": "direct"
+   }
+  ],
+  "channel_moves_retention": {
+   "2026-09": {
+    "base_arr": "38325.46",
+    "base_arr_committed": "35635.45",
+    "capped_arr": "27220.03",
+    "current_arr": "35787.06",
+    "current_arr_committed": "29991.92",
+    "eligible_parents": 7,
+    "grr": 0.710234,
+    "logo_retention": 0.714286,
+    "nrr": 0.933767,
+    "nrr_committed": 0.841632,
+    "retained_parents": 5
+   },
+   "2026-10": {
+    "base_arr": "38479.07",
+    "base_arr_committed": "35793.26",
+    "capped_arr": "27668.28",
+    "current_arr": "37460.06",
+    "current_arr_committed": "30989.04",
+    "eligible_parents": 6,
+    "grr": 0.719048,
+    "logo_retention": 0.833333,
+    "nrr": 0.973518,
+    "nrr_committed": 0.865779,
+    "retained_parents": 5
+   }
+  }
+ },
+ "sensitivity": {
+  "2026-09": {
+   "dunning_0d": {
+    "base_arr": "2165132.46",
+    "base_arr_committed": "2087742.85",
+    "capped_arr": "1899428.25",
+    "current_arr": "2484266.91",
+    "current_arr_committed": "2154134.06",
+    "eligible_parents": 191,
+    "grr": 0.87728,
+    "logo_retention": 0.848168,
+    "nrr": 1.147397,
+    "nrr_committed": 1.0318,
+    "retained_parents": 162
+   },
+   "dunning_60d": {
+    "base_arr": "2165132.46",
+    "base_arr_committed": "2087742.85",
+    "capped_arr": "1899428.25",
+    "current_arr": "2484266.91",
+    "current_arr_committed": "2154134.06",
+    "eligible_parents": 191,
+    "grr": 0.87728,
+    "logo_retention": 0.848168,
+    "nrr": 1.147397,
+    "nrr_committed": 1.0318,
+    "retained_parents": 162
+   },
+   "reported_currency": {
+    "base_arr": "2165132.46",
+    "base_arr_committed": "2087742.85",
+    "capped_arr": "1896608.67",
+    "current_arr": "2448309.18",
+    "current_arr_committed": "2123045.41",
+    "eligible_parents": 191,
+    "grr": 0.875978,
+    "logo_retention": 0.848168,
+    "nrr": 1.13079,
+    "nrr_committed": 1.016909,
+    "retained_parents": 162
+   },
+   "usage_current_x12": {
+    "base_arr": "2173116.58",
+    "base_arr_committed": "2087742.85",
+    "capped_arr": "1903973.34",
+    "current_arr": "2526505.07",
+    "current_arr_committed": "2154134.06",
+    "eligible_parents": 190,
+    "grr": 0.876149,
+    "logo_retention": 0.842105,
+    "nrr": 1.162618,
+    "nrr_committed": 1.0318,
+    "retained_parents": 160
+   }
+  },
+  "2026-10": {
+   "dunning_0d": {
+    "base_arr": "2340180.17",
+    "base_arr_committed": "2255869.47",
+    "capped_arr": "2055554.30",
+    "current_arr": "2747065.65",
+    "current_arr_committed": "2354151.18",
+    "eligible_parents": 208,
+    "grr": 0.878374,
+    "logo_retention": 0.865385,
+    "nrr": 1.173869,
+    "nrr_committed": 1.043567,
+    "retained_parents": 180
+   },
+   "dunning_60d": {
+    "base_arr": "2347920.17",
+    "base_arr_committed": "2263609.47",
+    "capped_arr": "2063294.30",
+    "current_arr": "2747065.65",
+    "current_arr_committed": "2354151.18",
+    "eligible_parents": 208,
+    "grr": 0.878775,
+    "logo_retention": 0.865385,
+    "nrr": 1.17,
+    "nrr_committed": 1.039999,
+    "retained_parents": 180
+   },
+   "reported_currency": {
+    "base_arr": "2347920.17",
+    "base_arr_committed": "2263609.47",
+    "capped_arr": "2061960.49",
+    "current_arr": "2717926.45",
+    "current_arr_committed": "2329507.80",
+    "eligible_parents": 208,
+    "grr": 0.878207,
+    "logo_retention": 0.865385,
+    "nrr": 1.157589,
+    "nrr_committed": 1.029112,
+    "retained_parents": 180
+   },
+   "usage_current_x12": {
+    "base_arr": "2354756.27",
+    "base_arr_committed": "2263609.47",
+    "capped_arr": "2066947.45",
+    "current_arr": "2798515.07",
+    "current_arr_committed": "2354151.18",
+    "eligible_parents": 208,
+    "grr": 0.877776,
+    "logo_retention": 0.846154,
+    "nrr": 1.188452,
+    "nrr_committed": 1.039999,
+    "retained_parents": 176
+   }
   }
  },
  "series": {

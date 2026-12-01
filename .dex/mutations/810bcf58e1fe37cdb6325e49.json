@@ -1,0 +1,11 @@
+{
+  "downstream_tests": {},
+  "engine_version": "1.19.2",
+  "model": "stg_plan_catalog",
+  "model_id": "model.choam_nrr.stg_plan_catalog",
+  "recorded_at": "2026-12-01T04:10:49+00:00",
+  "refused": "no_mutable_sql",
+  "score": null,
+  "sql_digest": "94cfb295a92daa24",
+  "tests_digest": "51c9559496e921d3"
+}

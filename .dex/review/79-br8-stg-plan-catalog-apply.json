@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p6be2a07ee6",
+    "written": [
+      "models/staging/other/stg_plan_catalog.sql",
+      "models/staging/stripe/stg_stripe__subscription_items.yml",
+      "models/staging/other/stg_plan_catalog.yml"
+    ],
+    "conflicts_overridden": [],
+    "decisions": [
+      {
+        "model": "stg_plan_catalog",
+        "decision": "Why a staging model over the seed",
+        "chosen": "a pass-through view the coverage contract can name",
+        "evidence": "data",
+        "detail": "choam-nrr load also copies the seeds into schema seeds for exploration, so a join to plan_catalog matches two objects and Dex skips it rather than guess"
+      }
+    ],
+    "commit_trailer": "Co-authored-by: Dex <dex@exmergo.com>"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "models/staging/other/stg_plan_catalog.sql",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/staging/other/stg_plan_catalog.sql\n@@ -0,0 +1,17 @@\n+-- One row per price in the reviewed catalogue (seeds/plan_catalog.csv): the prices CHOAM AI\n+-- sells, with tier, component and the included and overage credit terms. Read by the coverage\n+-- contract on stg_stripe__subscription_items.price_id (#6): every price sold is catalogued.\n+with catalogue as (\n+    select * from {{ ref('plan_catalog') }}\n+)\n+\n+select\n+    price_id,\n+    tier,\n+    component,\n+    billing_interval,\n+    currency,\n+    unit_amount,\n+    included_credits_per_month,\n+    overage_per_1k_credits\n+from catalogue\n",
+      "additions": 17,
+      "deletions": 0
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__subscription_items.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/stripe/stg_stripe__subscription_items.yml\n+++ b/models/staging/stripe/stg_stripe__subscription_items.yml\n@@ -68,7 +68,7 @@\n           # catalogued (a new product) warns, so the build shows it until someone decides it.\n           - relationships:\n               arguments:\n-                to: ref('plan_catalog')\n+                to: ref('stg_plan_catalog')\n                 field: price_id\n               config:\n                 severity: warn\n",
+      "additions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "models/staging/other/stg_plan_catalog.yml",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/staging/other/stg_plan_catalog.yml\n@@ -0,0 +1,83 @@\n+version: 2\n+\n+models:\n+  - name: stg_plan_catalog\n+    description: 'One row per price in the reviewed catalogue: tier, component, included and overage credit terms.'\n+    config:\n+      meta:\n+        dex:\n+          grain:\n+            - price_id\n+          population:\n+            rule: Every row of the reviewed seed; nothing is filtered.\n+            parent:\n+              model: plan_catalog\n+              key:\n+                price_id: price_id\n+          assumptions:\n+            - decision: Why a staging model over the seed\n+              chosen: a pass-through view the coverage contract can name\n+              evidence: data\n+              detail: choam-nrr load also copies the seeds into schema seeds for exploration, so a join to plan_catalog matches two objects and Dex skips it rather than guess\n+    columns:\n+      - name: price_id\n+        description: Stripe price id.\n+        config:\n+          meta:\n+            dex:\n+              role: key\n+        data_tests:\n+          - unique:\n+              config:\n+                meta:\n+                  disable_test_samples: true\n+                  dex:\n+                    claim: c902ca6eacf58e19\n+          - not_null:\n+              config:\n+                meta:\n+                  disable_test_samples: true\n+                  dex:\n+                    claim: 4757492e05f8a07c\n+      - name: tier\n+        description: sietch, landsraad or imperium.\n+        config:\n+          meta:\n+            dex:\n+              role: dimension\n+      - name: component\n+        description: platform, seat or overage.\n+        config:\n+          meta:\n+            dex:\n+              role: dimension\n+      - name: billing_interval\n+        description: month or year; empty for overage prices.\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n+      - name: currency\n+        description: usd, eur or gbp.\n+        config:\n+          meta:\n+            dex:\n+              role: dimension\n+      - name: unit_amount\n+        description: Unit amount, minor units of the price currency.\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n+      - name: included_credits_per_month\n+        description: Agent compute credits included per month (platform prices).\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n+      - name: overage_per_1k_credits\n+        description: Overage price per 1,000 credits, minor units (overage prices).\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n",
+      "additions": 83,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

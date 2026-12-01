@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "plan_id": "p2163081342",
+  "created_at": "2026-12-01T04:11:26.093136+00:00",
+  "intent": "maintain reconcile",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "models/intermediate/int_reseller_customer_map.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: int_reseller_customer_map\n    description: 'One row per reseller x raw end-customer name, resolved to a parent: by normalized name (companies other than partners of exactly one parent), else a reviewed reseller_customer override, else the placeholder parent UNMAPPED-<RESELLER>.'\n    config:\n      meta:\n        dex:\n          grain:\n            - reseller\n            - end_customer_name\n          population:\n            rule: Every distinct reseller x end-customer name on the statements.\n          assumptions:\n            - decision: Unmatched reseller names\n              chosen: per-reseller placeholder parent, counted and reported\n              evidence: contract\n              detail: 'Locked in #1 (Resellers).'\n              column: parent_account_id\n    columns:\n      - name: reseller\n        description: fremen, guild or spacing.\n        config:\n          meta:\n            dex:\n              role: key\n      - name: end_customer_name\n        description: End customer name as written.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests: [{unique: {config: {meta: {disable_test_samples: true}}}}]\n      - name: resolved_by\n        description: name, override or placeholder.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: parent_account_id\n        description: Parent account, or UNMAPPED-<RESELLER>.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n              null_rule: never\n              references: dim_parent_account.parent_account_id\n        data_tests:\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 9b94ebef37ce9b30\n          - relationships:\n              arguments:\n                to: ref('dim_parent_account')\n                field: parent_account_id\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 9c5174a227b27254\n      - name: reseller_name\n        description: The reseller's legal name.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: end_customer_name_normalized\n        description: End customer name under the documented normalization rule.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": "c1231f17aad54df49c644cacc242b3549c43ddd1e6f05a31f390a474dcfee91c",
+      "op": "upsert",
+      "kind": "schema_yml"
+    }
+  ],
+  "applied_at": null,
+  "refactor_models": null,
+  "refactor_baseline_ready": null,
+  "comparisons": {},
+  "identifier_conversions": null,
+  "change_scope": null,
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": null,
+  "retirement": null,
+  "toggle": null
+}

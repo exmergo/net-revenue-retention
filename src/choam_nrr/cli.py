@@ -14,6 +14,12 @@ def _generate(args) -> int:
     from choam_nrr.generator import generate
 
     truth = generate(args.root, seed=args.seed)
+    if args.drift:
+        from choam_nrr.generator.drift import apply_drift
+
+        manifest = apply_drift(args.root, args.drift, seed=args.seed)
+        print(json.dumps(manifest, indent=2))
+        return 0
     head = truth["series"][truth["meta"]["headline_month"]]
     summary = {
         "headline_month": truth["meta"]["headline_month"],
@@ -60,6 +66,14 @@ def _check(args) -> int:
     record = check(args.root, args.warehouse)
     print(json.dumps(record, indent=2))
     return 0 if record["success"] else 1
+
+
+def _drift(args) -> int:
+    from choam_nrr.drift import run
+
+    record = run(args.root, args.month, tree=args.out, warehouse=args.warehouse)
+    print(json.dumps(record["summary"], indent=2))
+    return 0 if record["summary"]["held"] else 1
 
 
 def _questions(args) -> int:
@@ -111,6 +125,12 @@ def main(argv: list[str] | None = None) -> int:
     gen = sub.add_parser("generate", help="write raw/, seeds/ and tests/fixtures/truth.json")
     gen.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
     gen.add_argument("--seed", type=int, default=None, help="override the fixed seed")
+    gen.add_argument(
+        "--drift",
+        metavar="MONTH",
+        default=None,
+        help="then append MONTH with its planted drift (2026-11); use a --root outside the repo",
+    )
     gen.set_defaults(func=_generate)
     ld = sub.add_parser("load", help="load raw/ into the DuckDB warehouse, schema raw")
     ld.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
@@ -136,6 +156,18 @@ def main(argv: list[str] | None = None) -> int:
     ck.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
     ck.add_argument("--warehouse", default=None, help="DuckDB file (default: as for load)")
     ck.set_defaults(func=_check)
+    dr = sub.add_parser(
+        "drift",
+        help="land a drift month (generate --drift) over a copy of the warehouse and hold "
+        "`dex maintain check` and `reconcile` to the committed baseline",
+    )
+    dr.add_argument("--month", default="2026-11", help="the drift month (default: 2026-11)")
+    dr.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
+    dr.add_argument("--warehouse", default=None, help="baseline DuckDB file (default: as for load)")
+    dr.add_argument(
+        "--out", default=None, help="where the month lands (default: .data/drift-<month>)"
+    )
+    dr.set_defaults(func=_drift)
     qs = sub.add_parser("questions", help="list the question recipes")
     qs.set_defaults(func=_questions)
     qn = sub.add_parser("question", help="answer a question recipe from governed metrics")

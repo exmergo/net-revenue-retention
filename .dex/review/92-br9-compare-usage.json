@@ -1,0 +1,62 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pdcd8e92315",
+    "model": "stg_usage_daily",
+    "target": "dev",
+    "status": "equivalent",
+    "reason_code": "equivalent_on_compared_inputs",
+    "detail": null,
+    "compared_at": "2026-12-01T04:12:07.672528+00:00",
+    "baseline_compiled": "7d09fffb25f47951",
+    "proposed_compiled": "cadd7f54ab653259",
+    "input_scope": [
+      "analytics.raw.usage_daily"
+    ],
+    "inputs_built_by": null,
+    "schema": {
+      "only_in_left": [],
+      "only_in_right": [],
+      "type_mismatches": [],
+      "accepted_type_changes": []
+    },
+    "multiset": {
+      "left_rows": 121170,
+      "right_rows": 121170,
+      "only_in_left": 0,
+      "only_in_right": 0
+    },
+    "key_columns": [
+      "workspace_id",
+      "event_date",
+      "credit_type"
+    ],
+    "key_source": "declaration",
+    "keyed": {
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "changed": 0
+    },
+    "keyed_reason": null,
+    "profiled_on_demand": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

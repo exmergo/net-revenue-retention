@@ -1,0 +1,37 @@
+{
+  "cap": {
+    "elided": 13,
+    "generated": 20,
+    "limit": 20
+  },
+  "complete": true,
+  "connector": "duckdb",
+  "counts": {
+    "caught_downstream": 7,
+    "generated": 20,
+    "killed": 0,
+    "not_run": 0,
+    "rejected": 0,
+    "survived": 13
+  },
+  "downstream": true,
+  "downstream_tests": {
+    "test.choam_nrr.assert_bridge_sums_naive_to_governed": "98751a1fc13b3fe4",
+    "test.choam_nrr.not_null_fct_nrr_bridge_bridge_row_id.78f4a2ebcd": "7237449d3740446f",
+    "test.choam_nrr.unique_fct_nrr_bridge_bridge_row_id.dd91605781": "27f23e5baa6f3df3"
+  },
+  "engine_version": "1.19.2",
+  "equivalence_checked": true,
+  "incremental_counts": null,
+  "incremental_score": null,
+  "model": "int_bridge_arr_monthly",
+  "model_id": "model.choam_nrr.int_bridge_arr_monthly",
+  "not_run": 0,
+  "recorded_at": "2026-12-01T03:44:20+00:00",
+  "score": 0.0,
+  "score_with_downstream": 0.35,
+  "sql_digest": "87e311bf47423572",
+  "survivors": 13,
+  "tests_digest": "44136fa355b3678a",
+  "unsupported_sites": 0
+}

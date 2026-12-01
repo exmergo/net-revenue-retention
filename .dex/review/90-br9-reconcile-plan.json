@@ -1,0 +1,974 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pdcd8e92315",
+    "intent": "BR-9 (#6): reconcile November 2026. Fremen's renamed column and English amounts; usage re-deliveries keep the latest delivery; the populations of stg_stripe__prices and stg_hubspot__companies recorded against the BR-8 seeds",
+    "edit_count": 6,
+    "paths": [
+      "models/staging/resellers/stg_reseller__fremen.sql",
+      "models/staging/other/stg_usage_daily.sql",
+      "models/staging/resellers/stg_reseller__fremen.yml",
+      "models/staging/other/stg_usage_daily.yml",
+      "models/staging/stripe/stg_stripe__prices.yml",
+      "models/staging/hubspot/stg_hubspot__companies.yml"
+    ],
+    "plan_path": ".dex/plans/pdcd8e92315.json",
+    "refactor_comparison_offer": {
+      "plan_id": "pdcd8e92315",
+      "recommended_before_apply": true,
+      "baseline_ready": true,
+      "why": "static row attribution did not establish that these rewrites keep the model's results; if the change is meant to keep them, compare before `transform apply`",
+      "per_model": [
+        {
+          "model": "stg_reseller__fremen",
+          "static_attribution": "none",
+          "command": "transform compare pdcd8e92315 --model stg_reseller__fremen"
+        },
+        {
+          "model": "stg_usage_daily",
+          "static_attribution": "unattributed",
+          "command": "transform compare pdcd8e92315 --model stg_usage_daily"
+        }
+      ],
+      "models": [
+        "stg_reseller__fremen",
+        "stg_usage_daily"
+      ],
+      "command": "transform compare pdcd8e92315 --model stg_reseller__fremen [--map old=new] [--key column] [--expect-file <expected-change.json>]",
+      "intended_change": "if the plan is meant to change rows, compare with --expect, stating which rows may be added and removed, which columns may change, and \"key\": \"unchanged\" (or \"any\" when the key may stop being unique): {\"added\": \"none\" | \"any\" | {\"where\": \"<predicate>\"}, \"removed\": \"none\" | \"any\" | {\"where\": \"<predicate>\"}, \"changed_columns\": [\"<column>\", ...], \"key\": \"unchanged\" | \"any\"}"
+    },
+    "identifier_conversions": [
+      {
+        "model": "stg_usage_daily",
+        "scope": "typed",
+        "site": "projection",
+        "column": "event_date",
+        "output_column": "event_date",
+        "steps": [
+          "cast(DATE)"
+        ],
+        "authored": "CAST(event_date AS DATE)",
+        "key_basis": "declared",
+        "status": "lossless",
+        "denominator": "rows reaching the conversion in `typed`, with the scope's filters applied; not applied: what (final select) later does to these rows (see later_filters_not_applied)",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [
+          {
+            "scope": "(final select)",
+            "reason": "its QUALIFY filter was not carried back to the rows counted"
+          }
+        ],
+        "measured": {
+          "input_rows": 121170,
+          "null_key_rows": 0,
+          "input_entities": 882,
+          "failed_rows": 0,
+          "failed_entities": 0,
+          "retained_entities": 882,
+          "converted_entities": 882,
+          "representation_changed_entities": 0,
+          "collided_keys": 0,
+          "colliding_source_entities": 0
+        },
+        "identity_reason_code": "no_shared_key_column",
+        "identity_reason": "an output list dex cannot read (a `*`), so no column carries the identifier in both versions",
+        "evidence": []
+      },
+      {
+        "model": "stg_usage_daily",
+        "scope": "typed",
+        "site": "projection",
+        "column": "credit_type",
+        "output_column": "credit_type",
+        "steps": [
+          "lower",
+          "trim"
+        ],
+        "authored": "LOWER(TRIM(credit_type))",
+        "key_basis": "declared",
+        "status": "lossless",
+        "denominator": "rows reaching the conversion in `typed`, with the scope's filters applied; not applied: what (final select) later does to these rows (see later_filters_not_applied)",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [
+          {
+            "scope": "(final select)",
+            "reason": "its QUALIFY filter was not carried back to the rows counted"
+          }
+        ],
+        "measured": {
+          "input_rows": 121170,
+          "null_key_rows": 0,
+          "input_entities": 2,
+          "failed_rows": 0,
+          "failed_entities": 0,
+          "retained_entities": 2,
+          "converted_entities": 2,
+          "representation_changed_entities": 0,
+          "collided_keys": 0,
+          "colliding_source_entities": 0
+        },
+        "identity_reason_code": "no_shared_key_column",
+        "identity_reason": "an output list dex cannot read (a `*`), so no column carries the identifier in both versions",
+        "evidence": []
+      },
+      {
+        "model": "stg_usage_daily",
+        "scope": "typed",
+        "site": "projection",
+        "column": "workspace_id",
+        "output_column": "workspace_id",
+        "steps": [
+          "lower",
+          "trim"
+        ],
+        "authored": "LOWER(TRIM(workspace_id))",
+        "key_basis": "declared",
+        "status": "lossless",
+        "denominator": "rows reaching the conversion in `typed`, with the scope's filters applied; not applied: what (final select) later does to these rows (see later_filters_not_applied)",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [
+          {
+            "scope": "(final select)",
+            "reason": "its QUALIFY filter was not carried back to the rows counted"
+          }
+        ],
+        "measured": {
+          "input_rows": 121170,
+          "null_key_rows": 0,
+          "input_entities": 455,
+          "failed_rows": 0,
+          "failed_entities": 0,
+          "retained_entities": 455,
+          "converted_entities": 455,
+          "representation_changed_entities": 0,
+          "collided_keys": 0,
+          "colliding_source_entities": 0
+        },
+        "identity_reason_code": "no_shared_key_column",
+        "identity_reason": "an output list dex cannot read (a `*`), so no column carries the identifier in both versions",
+        "evidence": []
+      }
+    ],
+    "change_scope": {
+      "models": [
+        {
+          "model": "stg_reseller__fremen",
+          "path": "models/staging/resellers/stg_reseller__fremen.sql",
+          "population": "kept",
+          "outputs": "changed",
+          "changes": [
+            {
+              "axis": "output",
+              "kind": "null_handling_changed",
+              "scope": "parsed",
+              "detail": "`end_customer_name` in `parsed` changes its NULL treatment (none before, coalesce now)",
+              "column": "end_customer_name",
+              "prior": "\"Endkunde\"",
+              "authored": "COALESCE(*COLUMNS('^(Endkunde|Kunde)$'))",
+              "status": "declared",
+              "assumption": {
+                "decision": "Fremen's November 2026 statement format",
+                "chosen": "read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)",
+                "evidence": "data",
+                "column": "end_customer_name"
+              }
+            },
+            {
+              "axis": "output",
+              "kind": "expression_changed",
+              "scope": "parsed",
+              "detail": "`gross_minor` in `parsed` is computed differently",
+              "column": "gross_minor",
+              "prior": "CAST(CAST(REPLACE(REPLACE(TRIM(\"Betrag brutto (EUR)\"), '.', ''), ',', '.') AS DECIMAL(18, 2)) * 100 AS BIGINT)",
+              "authored": "CAST(CAST(CASE WHEN TRIM(\"Betrag brutto (EUR)\") LIKE '%,__' THEN REPLACE(REPLACE(TRIM(\"Betrag brutto (EUR)\"), '.', ''), ',', '.') ELSE REPLACE(TRIM(\"Betrag brutto (EUR)\"), ',', '') END AS DECIMAL(18, 2)) * 100 AS BIGINT)"
+            }
+          ],
+          "undeclared": 0,
+          "elided": 0,
+          "against": "applied"
+        },
+        {
+          "model": "stg_usage_daily",
+          "path": "models/staging/other/stg_usage_daily.sql",
+          "population": "changed",
+          "outputs": "unchecked",
+          "changes": [
+            {
+              "axis": "population",
+              "kind": "predicate_added",
+              "scope": "(final select)",
+              "detail": "the QUALIFY predicate `ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, source_file DESC) = 1` was added",
+              "columns": [
+                "credit_type",
+                "event_date",
+                "ingested_at",
+                "source_file",
+                "workspace_id"
+              ],
+              "authored": "ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, source_file DESC) = 1",
+              "status": "declared",
+              "assumption": {
+                "decision": "A usage row delivered twice",
+                "chosen": "the latest delivery (ingested_at) replaces the earlier one",
+                "evidence": "precedent",
+                "column": "ingested_at"
+              }
+            }
+          ],
+          "undeclared": 0,
+          "reason": "the final select projects a star or a set operation, so which output columns were removed or added could not be read",
+          "outputs_unread": true,
+          "elided": 0,
+          "against": "applied"
+        }
+      ],
+      "population": {
+        "changed": [
+          "stg_usage_daily"
+        ],
+        "kept": [
+          "stg_reseller__fremen"
+        ],
+        "unchecked": []
+      },
+      "undeclared": 0,
+      "elided": {
+        "models": 0
+      },
+      "downstream": {
+        "models": {
+          "stg_reseller__fremen": {
+            "count": 19,
+            "models": [
+              "assert_arr_non_negative",
+              "assert_bridge_sums_naive_to_governed",
+              "assert_capped_le_base",
+              "assert_every_parent_has_a_source",
+              "assert_grr_le_nrr",
+              "assert_movements_tie_to_nrr",
+              "assert_no_test_accounts_in_governed_models",
+              "assert_reseller_lines_grain_unique",
+              "assert_unmapped_reseller_names",
+              "dim_parent_account"
+            ]
+          },
+          "stg_usage_daily": {
+            "count": 17,
+            "models": [
+              "assert_arr_non_negative",
+              "assert_bridge_sums_naive_to_governed",
+              "assert_capped_le_base",
+              "assert_every_parent_has_a_source",
+              "assert_grr_le_nrr",
+              "assert_movements_tie_to_nrr",
+              "assert_no_test_accounts_in_governed_models",
+              "assert_usage_daily_grain_unique",
+              "dim_parent_account",
+              "fct_arr_monthly"
+            ]
+          }
+        },
+        "count": 21,
+        "measured_by": "transform build --target dev --verify --for-plan <plan-id>"
+      }
+    },
+    "decisions": [
+      {
+        "model": "stg_hubspot__companies",
+        "decision": "Which companies the model holds",
+        "chosen": "every HubSpot company; it is not a child of reviewed_parent_companies",
+        "evidence": "contract",
+        "column": "hubspot_company_id",
+        "detail": "reviewed_parent_companies lists the corporate groups finance reviewed; it is the target of the coverage contract on parent_company_id (#6), not the population of companies"
+      },
+      {
+        "model": "stg_usage_daily",
+        "decision": "Usage grain",
+        "chosen": "workspace x event_date x credit_type, not Dex's ingested_at x workspace_id",
+        "evidence": "data",
+        "detail": "Scope Report #3: Dex's proposal is unique by accident."
+      },
+      {
+        "model": "stg_usage_daily",
+        "decision": "A usage row delivered twice",
+        "chosen": "the latest delivery (ingested_at) replaces the earlier one",
+        "evidence": "precedent",
+        "column": "ingested_at",
+        "detail": "stg_reseller__spacing keeps the latest statement_version of a period; the declared grain (workspace x event_date x credit_type) and assert_usage_daily_grain_unique hold it. Whether a closed month may be restated at all is a business decision, raised as its own issue (#6)"
+      },
+      {
+        "model": "stg_reseller__fremen",
+        "decision": "Fremen's November 2026 statement format",
+        "chosen": "read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)",
+        "evidence": "data",
+        "column": "end_customer_name",
+        "detail": "maintain check (#6): column_added Kunde on raw.reseller_fremen; every statement before November keeps parsing exactly as before"
+      },
+      {
+        "model": "stg_stripe__prices",
+        "decision": "Which prices the model holds",
+        "chosen": "every Stripe price, catalogued or not; it is not a child of stg_plan_catalog",
+        "evidence": "contract",
+        "column": "price_id",
+        "detail": "a price missing from the reviewed catalogue is a coverage finding, held by the relationships test on stg_stripe__subscription_items.price_id (#6), never a row to drop here; November 2026 brought three such prices (Agent seat)"
+      }
+    ],
+    "declarations": {
+      "stg_hubspot__companies": {
+        "drafted": {
+          "incomplete": [
+            "the SQL was not read statically: the model calls {{ normalize_domain('\"Company Domain Name\"') }}, which only dbt can render; dex cannot isolate a change against it"
+          ],
+          "population_parent": {
+            "value": {
+              "model": "reviewed_parent_companies",
+              "key": {
+                "hubspot_company_id": "hubspot_company_id"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key"
+            ],
+            "detail": "hubspot_company_id is a proven unique key of analytics.main.reviewed_parent_companies in the exploration cache (grain: declared)",
+            "drafted": true
+          }
+        },
+        "declared": {
+          "description": "One row per HubSpot company record, duplicates included (the spine folds them). Domain, name and segment normalized; the company owner is not carried.",
+          "grain": [
+            "hubspot_company_id"
+          ],
+          "population": {
+            "rule": "Every row of its source, as the description says; nothing is filtered."
+          },
+          "assumptions": [
+            {
+              "decision": "Which companies the model holds",
+              "chosen": "every HubSpot company; it is not a child of reviewed_parent_companies",
+              "evidence": "contract",
+              "detail": "reviewed_parent_companies lists the corporate groups finance reviewed; it is the target of the coverage contract on parent_company_id (#6), not the population of companies",
+              "column": "hubspot_company_id"
+            }
+          ],
+          "columns": {
+            "hubspot_company_id": {
+              "description": "HubSpot Record ID.",
+              "role": "key"
+            },
+            "company_name_normalized": {
+              "description": "Name under the documented rule: lowercase, & -> and, non [a-z0-9] runs -> space, b v -> bv, trailing legal tokens dropped.",
+              "role": "attribute"
+            },
+            "domain": {
+              "description": "Domain lowercased, http(s):// and www. and any path stripped.",
+              "role": "attribute"
+            },
+            "parent_company_id": {
+              "description": "Parent Company ID as found (resolved to the top of the chain by the spine).",
+              "role": "attribute"
+            },
+            "segment": {
+              "description": "Enterprise, Mid-Market, SMB, Partner or Unknown, from the free-text Segment.",
+              "role": "dimension"
+            },
+            "lifecycle_stage": {
+              "description": "Lifecycle stage, lowercased; partner companies are not name-matched.",
+              "role": "dimension"
+            },
+            "company_name": {
+              "description": "Company name as written in the source.",
+              "role": "attribute"
+            },
+            "segment_raw": {
+              "description": "Segment as typed in HubSpot.",
+              "role": "attribute"
+            },
+            "country": {
+              "description": "Country of the top HubSpot company, as HubSpot writes it.",
+              "role": "dimension"
+            },
+            "created_at": {
+              "description": "Creation instant, UTC.",
+              "role": "time"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      },
+      "stg_reseller__fremen": {
+        "drafted": {
+          "grain": {
+            "value": null,
+            "withheld": "reseller_fremen has no proven unique key in the cache"
+          },
+          "columns": {
+            "source_file": {
+              "from": "reseller_fremen._source_file",
+              "nullable": {
+                "value": false,
+                "evidence": "reseller_fremen._source_file held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "reseller_fremen.Betrag brutto (EUR)",
+              "used_in": [
+                "case"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "reseller_fremen",
+              "profiled": true,
+              "identifier": "analytics.raw.reseller_fremen"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "reseller_fremen.betrag brutto (eur)",
+              "this_model": [
+                {
+                  "usage": "case",
+                  "expression": "TRIM(\"betrag brutto (eur)\") LIKE '%,__'"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": {
+              "model": "stg_reseller__guild",
+              "key": {
+                "period_month": "period_month",
+                "end_customer_name": "end_customer_name",
+                "product_raw": "product_raw"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key"
+            ],
+            "detail": "end_customer_name, period_month, product_raw is unique on stg_reseller__guild (its declared grain) (grain: declared)",
+            "drafted": true,
+            "alternatives": [
+              {
+                "model": "stg_reseller__spacing",
+                "evidence": "unique_key"
+              }
+            ],
+            "driving_relation": "reseller_fremen",
+            "drives_from_parent": false
+          }
+        },
+        "declared": {
+          "description": "Fremen Distribution GmbH statements: one row per period x end customer x product. EUR; German headers and 1.234,50 amounts; net = gross x (100 - Provision %) / 100, floored to the cent.",
+          "grain": [
+            "period_month",
+            "end_customer_name",
+            "product_raw"
+          ],
+          "population": {
+            "rule": "Every row of its source, as the description says; nothing is filtered."
+          },
+          "assumptions": [
+            {
+              "decision": "Fremen's November 2026 statement format",
+              "chosen": "read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)",
+              "evidence": "data",
+              "detail": "maintain check (#6): column_added Kunde on raw.reseller_fremen; every statement before November keeps parsing exactly as before",
+              "column": "end_customer_name"
+            }
+          ],
+          "columns": {
+            "reseller": {
+              "description": "Reseller key: fremen, guild or spacing.",
+              "role": "dimension"
+            },
+            "reseller_name": {
+              "description": "The reseller's legal name.",
+              "role": "attribute"
+            },
+            "period_month": {
+              "description": "First day of the statement period (service month).",
+              "role": "time"
+            },
+            "end_customer_name": {
+              "description": "End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).",
+              "role": "attribute"
+            },
+            "product_raw": {
+              "description": "Product label as the statement wrote it.",
+              "role": "attribute"
+            },
+            "product": {
+              "description": "platform, seats (committed) or credits (usage).",
+              "role": "dimension"
+            },
+            "tier": {
+              "description": "Platform tier (sietch, landsraad, imperium) where the label carries it.",
+              "role": "dimension"
+            },
+            "quantity": {
+              "description": "Units on the line.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "count"
+            },
+            "currency": {
+              "description": "Statement currency (eur).",
+              "role": "dimension"
+            },
+            "gross_minor": {
+              "description": "Gross amount, minor units.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:EUR"
+            },
+            "margin_minor": {
+              "description": "Reseller margin, minor units.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:EUR"
+            },
+            "net_minor": {
+              "description": "Revenue to CHOAM AI, net of the reseller's margin, minor units.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:EUR"
+            },
+            "statement_version": {
+              "description": "Statement version kept (the latest per period).",
+              "role": "attribute"
+            },
+            "source_file": {
+              "description": "Raw file the line came from.",
+              "role": "attribute"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      },
+      "stg_stripe__prices": {
+        "drafted": {
+          "grain": {
+            "value": [
+              "price_id"
+            ],
+            "evidence": "id is a proven unique key of stripe_prices, carried through unchanged"
+          },
+          "columns": {
+            "price_id": {
+              "from": "stripe_prices.id",
+              "role": {
+                "value": "key",
+                "evidence": "the model's drafted grain: id is a proven unique key of stripe_prices, carried through unchanged"
+              },
+              "nullable": {
+                "value": false,
+                "evidence": "stripe_prices.id held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "product_id": {
+              "from": "stripe_prices.product",
+              "nullable": {
+                "value": false,
+                "evidence": "stripe_prices.product held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "price_nickname": {
+              "from": "stripe_prices.nickname",
+              "nullable": {
+                "value": false,
+                "evidence": "stripe_prices.nickname held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "unit_amount": {
+              "from": "stripe_prices.unit_amount",
+              "nullable": {
+                "value": false,
+                "evidence": "stripe_prices.unit_amount held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "price_type": {
+              "from": "stripe_prices.type",
+              "nullable": {
+                "value": false,
+                "evidence": "stripe_prices.type held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "is_active": {
+              "from": "stripe_prices.active",
+              "nullable": {
+                "value": false,
+                "evidence": "stripe_prices.active held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "inputs": [
+            {
+              "relation": "stripe_prices",
+              "profiled": true,
+              "identifier": "analytics.raw.stripe_prices"
+            }
+          ],
+          "population_parent": {
+            "value": {
+              "model": "stg_plan_catalog",
+              "key": {
+                "price_id": "price_id"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key"
+            ],
+            "detail": "price_id is unique on stg_plan_catalog (its declared grain) (grain: declared)",
+            "drafted": true,
+            "driving_relation": "stripe_prices",
+            "drives_from_parent": false
+          }
+        },
+        "declared": {
+          "description": "One row per Stripe price; amounts in minor units of the price currency.",
+          "grain": [
+            "price_id"
+          ],
+          "population": {
+            "rule": "Every row of its source, as the description says; nothing is filtered."
+          },
+          "assumptions": [
+            {
+              "decision": "Which prices the model holds",
+              "chosen": "every Stripe price, catalogued or not; it is not a child of stg_plan_catalog",
+              "evidence": "contract",
+              "detail": "a price missing from the reviewed catalogue is a coverage finding, held by the relationships test on stg_stripe__subscription_items.price_id (#6), never a row to drop here; November 2026 brought three such prices (Agent seat)",
+              "column": "price_id"
+            }
+          ],
+          "columns": {
+            "price_id": {
+              "description": "Stripe price id.",
+              "role": "key"
+            },
+            "unit_amount": {
+              "description": "Unit amount, minor units.",
+              "role": "attribute"
+            },
+            "billing_interval": {
+              "description": "month or year; NULL for one-time (overage) prices.",
+              "role": "dimension"
+            },
+            "price_type": {
+              "description": "recurring or one_time.",
+              "role": "dimension"
+            },
+            "currency": {
+              "description": "Price currency.",
+              "role": "dimension"
+            },
+            "product_id": {
+              "description": "Stripe product id.",
+              "role": "attribute"
+            },
+            "price_nickname": {
+              "description": "Price nickname.",
+              "role": "attribute"
+            },
+            "usage_type": {
+              "description": "Stripe recurring usage type.",
+              "role": "dimension"
+            },
+            "is_active": {
+              "description": "Active flag.",
+              "role": "dimension"
+            },
+            "created_at": {
+              "description": "Creation instant, UTC.",
+              "role": "time"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      },
+      "stg_usage_daily": {
+        "drafted": {
+          "grain": {
+            "value": null,
+            "withheld": "the key of source (ingested_at, workspace_id is a proven unique key of usage_daily, carried through unchanged) is not selected unchanged"
+          },
+          "columns": {
+            "source_file": {
+              "from": "usage_daily._source_file",
+              "nullable": {
+                "value": false,
+                "evidence": "usage_daily._source_file held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "usage_daily._source_file",
+              "used_in": [
+                "qualify"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "usage_daily",
+              "profiled": true,
+              "identifier": "analytics.raw.usage_daily"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "usage_daily._source_file",
+              "this_model": [
+                {
+                  "usage": "qualify",
+                  "expression": "ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, _source_file DESC) = 1"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": null,
+            "withheld": "no model, seed or snapshot outside this model's own lineage is keyed by workspace_id, event_date, credit_type (declared), and its driving relation is not one ref() reaches"
+          }
+        },
+        "declared": {
+          "description": "One row per workspace x event date x credit type (the business grain of usage metering), whichever monthly file the row was ingested into.",
+          "grain": [
+            "workspace_id",
+            "event_date",
+            "credit_type"
+          ],
+          "population": {
+            "rule": "One row per workspace x event date x credit type: when a row is delivered more than once, the latest delivery (ingested_at) replaces the earlier ones."
+          },
+          "assumptions": [
+            {
+              "decision": "Usage grain",
+              "chosen": "workspace x event_date x credit_type, not Dex's ingested_at x workspace_id",
+              "evidence": "data",
+              "detail": "Scope Report #3: Dex's proposal is unique by accident."
+            },
+            {
+              "decision": "A usage row delivered twice",
+              "chosen": "the latest delivery (ingested_at) replaces the earlier one",
+              "evidence": "precedent",
+              "detail": "stg_reseller__spacing keeps the latest statement_version of a period; the declared grain (workspace x event_date x credit_type) and assert_usage_daily_grain_unique hold it. Whether a closed month may be restated at all is a business decision, raised as its own issue (#6)",
+              "column": "ingested_at"
+            }
+          ],
+          "columns": {
+            "workspace_id": {
+              "description": "Workspace, lowercased, '-' -> '_'.",
+              "role": "key"
+            },
+            "event_date": {
+              "description": "Service day.",
+              "role": "time"
+            },
+            "credit_type": {
+              "description": "billable or promo; promo credits never count.",
+              "role": "key"
+            },
+            "credits": {
+              "description": "Agent compute credits.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "count"
+            },
+            "ingested_at": {
+              "description": "Ingestion instant (late rows land in the next month's file).",
+              "role": "attribute"
+            },
+            "source_file": {
+              "description": "Raw file the row came from.",
+              "role": "attribute"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      }
+    },
+    "generated_tests": {
+      "render_tests": false,
+      "counts": {
+        "not_rendered": 3
+      },
+      "tests": [
+        {
+          "model": "stg_reseller__fremen",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "3582dacdf63ee7c8",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "stg_usage_daily",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "6d165a3b3b89e29b",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "stg_stripe__prices",
+          "column": "price_id",
+          "test": "dex_referenced_key",
+          "cadence": "dex_every_run",
+          "claim": "df12d321b5bf3133",
+          "status": "not_rendered",
+          "reason": "covered_by_builtin",
+          "referenced_by": [
+            "stg_stripe__invoice_lines.price_id",
+            "stg_stripe__subscription_items.price_id"
+          ]
+        }
+      ]
+    },
+    "row_attribution": [
+      {
+        "path": "models/staging/other/stg_usage_daily.sql",
+        "changes": [
+          {
+            "scope": "typed",
+            "kind": "unattributable",
+            "detail": "the CTE `typed` is new in this edit",
+            "prior": null,
+            "authored": null,
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "there is no matching scope in the prior model to compare it against, so any row-population effect it has is folded into the whole-model net rather than attributed"
+          },
+          {
+            "scope": "(final select)",
+            "kind": "predicate_added",
+            "detail": "the QUALIFY predicate `ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, source_file DESC) = 1` was added",
+            "prior": null,
+            "authored": "ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, source_file DESC) = 1",
+            "rows": 121170,
+            "delta": 0,
+            "attributed": true,
+            "reason": null
+          }
+        ],
+        "baseline_rows": 121170,
+        "authored_rows": 121170,
+        "net_delta": 0,
+        "interacts": false
+      }
+    ],
+    "next": "if this change should keep the existing results, run `transform compare pdcd8e92315 --model stg_reseller__fremen` and `transform compare pdcd8e92315 --model stg_usage_daily` before applying; review the diffs, then `transform apply pdcd8e92315`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "'stg_hubspot__companies' declares no population.parent; dex drafts reviewed_parent_companies (hubspot_company_id -> reviewed_parent_companies.hubspot_company_id) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption",
+    "'stg_reseller__fremen' declares no population.parent; dex drafts stg_reseller__guild (period_month -> stg_reseller__guild.period_month, end_customer_name -> stg_reseller__guild.end_customer_name, product_raw -> stg_reseller__guild.product_raw) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption. Its rows are driven from reseller_fremen, outside stg_reseller__guild's lineage, so its keys are whatever that relation holds",
+    "'stg_stripe__prices' declares no population.parent; dex drafts stg_plan_catalog (price_id -> stg_plan_catalog.price_id) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption. Its rows are driven from stripe_prices, outside stg_plan_catalog's lineage, so its keys are whatever that relation holds"
+  ],
+  "diffs": [
+    {
+      "path": "models/staging/resellers/stg_reseller__fremen.sql",
+      "op": "update",
+      "unified": "--- a/models/staging/resellers/stg_reseller__fremen.sql\n+++ b/models/staging/resellers/stg_reseller__fremen.sql\n@@ -1,5 +1,7 @@\n -- Fremen Distribution GmbH statements: one row per period x end customer x product. EUR, German\n--- headers, `1.234,50` amounts, gross plus `Provision %`; net = gross x (100 - Provision %) / 100.\n+-- headers, gross plus `Provision %`; net = gross x (100 - Provision %) / 100.\n+-- From November 2026 (#6) the end customer column is `Kunde` (it was `Endkunde`) and amounts are\n+-- written `1,234.50` (they were `1.234,50`). Both spellings are read, statement by statement.\n with source as (\n     select * from {{ source('raw', 'reseller_fremen') }}\n ),\n@@ -7,13 +9,20 @@\n parsed as (\n     select\n         strptime('01/' || trim(\"Abrechnungsmonat\"), '%d/%m/%Y')::date as period_month,\n-        \"Endkunde\" as end_customer_name,\n+        -- whichever of the two names the loaded statements carry (the loader unions by name)\n+        coalesce(*columns('^(Endkunde|Kunde)$')) as end_customer_name,\n         trim(\"Produkt\") as product_raw,\n         try_cast(trim(\"Menge\") as bigint) as quantity,\n-        -- German locale: '.' groups thousands, ',' is the decimal mark\n+        -- the mark before the last two digits is the decimal mark: ',' in German amounts\n+        -- (`1.234,50`, '.' groups thousands), '.' in English ones (`1,234.50`, ',' groups)\n         cast(\n-            cast(replace(replace(trim(\"Betrag brutto (EUR)\"), '.', ''), ',', '.') as decimal(18, 2))\n-            * 100 as bigint\n+            cast(\n+                case\n+                    when trim(\"Betrag brutto (EUR)\") like '%,__'\n+                        then replace(replace(trim(\"Betrag brutto (EUR)\"), '.', ''), ',', '.')\n+                    else replace(trim(\"Betrag brutto (EUR)\"), ',', '')\n+                end as decimal(18, 2)\n+            ) * 100 as bigint\n         ) as gross_minor,\n         cast(trim(\"Provision %\") as integer) as margin_pct,\n         _source_file as source_file\n",
+      "additions": 14,
+      "deletions": 4
+    },
+    {
+      "path": "models/staging/other/stg_usage_daily.sql",
+      "op": "update",
+      "unified": "--- a/models/staging/other/stg_usage_daily.sql\n+++ b/models/staging/other/stg_usage_daily.sql\n@@ -1,14 +1,26 @@\n -- One row per workspace x event date x credit type: the business grain of usage metering. Rows\n -- are kept whichever monthly file they were ingested into (late rows land in the next file).\n+-- A row delivered again replaces the earlier delivery: the latest `ingested_at` wins, as a\n+-- reseller's restatement replaces its period (#6: the metering vendor re-delivered September\n+-- 2026 in November).\n with source as (\n     select * from {{ source('raw', 'usage_daily') }}\n+),\n+\n+typed as (\n+    select\n+        replace(lower(trim(workspace_id)), '-', '_') as workspace_id,\n+        cast(event_date as date) as event_date,\n+        lower(trim(credit_type)) as credit_type,\n+        cast(credits as bigint) as credits,\n+        strptime(trim(ingested_at), '%Y-%m-%dT%H:%M:%SZ') as ingested_at,\n+        _source_file as source_file\n+    from source\n )\n \n-select\n-    replace(lower(trim(workspace_id)), '-', '_') as workspace_id,\n-    cast(event_date as date) as event_date,\n-    lower(trim(credit_type)) as credit_type,\n-    cast(credits as bigint) as credits,\n-    strptime(trim(ingested_at), '%Y-%m-%dT%H:%M:%SZ') as ingested_at,\n-    _source_file as source_file\n-from source\n+select *\n+from typed\n+qualify row_number() over (\n+    partition by workspace_id, event_date, credit_type\n+    order by ingested_at desc, source_file desc\n+) = 1\n",
+      "additions": 20,
+      "deletions": 8
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__fremen.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/resellers/stg_reseller__fremen.yml\n+++ b/models/staging/resellers/stg_reseller__fremen.yml\n@@ -13,11 +13,11 @@\n           population:\n             rule: Every row of its source, as the description says; nothing is filtered.\n           assumptions:\n-            - decision: Population\n-              chosen: every line of the Fremen statements as found (no other reseller's lines are its parent)\n-              evidence: contract\n-              detail: 'docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product.'\n-              column: period_month\n+            - decision: Fremen's November 2026 statement format\n+              chosen: read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)\n+              evidence: data\n+              detail: 'maintain check (#6): column_added Kunde on raw.reseller_fremen; every statement before November keeps parsing exactly as before'\n+              column: end_customer_name\n     columns:\n       - name: reseller\n         description: 'Reseller key: fremen, guild or spacing.'\n",
+      "additions": 5,
+      "deletions": 5
+    },
+    {
+      "path": "models/staging/other/stg_usage_daily.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/other/stg_usage_daily.yml\n+++ b/models/staging/other/stg_usage_daily.yml\n@@ -11,12 +11,17 @@\n             - event_date\n             - credit_type\n           population:\n-            rule: Every row of its source, as the description says; nothing is filtered.\n+            rule: 'One row per workspace x event date x credit type: when a row is delivered more than once, the latest delivery (ingested_at) replaces the earlier ones.'\n           assumptions:\n             - decision: Usage grain\n               chosen: workspace x event_date x credit_type, not Dex's ingested_at x workspace_id\n               evidence: data\n               detail: 'Scope Report #3: Dex''s proposal is unique by accident.'\n+            - decision: A usage row delivered twice\n+              chosen: the latest delivery (ingested_at) replaces the earlier one\n+              evidence: precedent\n+              detail: stg_reseller__spacing keeps the latest statement_version of a period; the declared grain (workspace x event_date x credit_type) and assert_usage_daily_grain_unique hold it. Whether a closed month may be restated at all is a business decision, raised as its own issue (#6)\n+              column: ingested_at\n     columns:\n       - name: workspace_id\n         description: Workspace, lowercased, '-' -> '_'.\n",
+      "additions": 6,
+      "deletions": 1
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__prices.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/stripe/stg_stripe__prices.yml\n+++ b/models/staging/stripe/stg_stripe__prices.yml\n@@ -10,6 +10,12 @@\n             - price_id\n           population:\n             rule: Every row of its source, as the description says; nothing is filtered.\n+          assumptions:\n+            - decision: Which prices the model holds\n+              chosen: every Stripe price, catalogued or not; it is not a child of stg_plan_catalog\n+              evidence: contract\n+              detail: a price missing from the reviewed catalogue is a coverage finding, held by the relationships test on stg_stripe__subscription_items.price_id (#6), never a row to drop here; November 2026 brought three such prices (Agent seat)\n+              column: price_id\n     columns:\n       - name: price_id\n         description: Stripe price id.\n",
+      "additions": 6,
+      "deletions": 0
+    },
+    {
+      "path": "models/staging/hubspot/stg_hubspot__companies.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/hubspot/stg_hubspot__companies.yml\n+++ b/models/staging/hubspot/stg_hubspot__companies.yml\n@@ -10,6 +10,12 @@\n             - hubspot_company_id\n           population:\n             rule: Every row of its source, as the description says; nothing is filtered.\n+          assumptions:\n+            - decision: Which companies the model holds\n+              chosen: every HubSpot company; it is not a child of reviewed_parent_companies\n+              evidence: contract\n+              detail: reviewed_parent_companies lists the corporate groups finance reviewed; it is the target of the coverage contract on parent_company_id (#6), not the population of companies\n+              column: hubspot_company_id\n     columns:\n       - name: hubspot_company_id\n         description: HubSpot Record ID.\n",
+      "additions": 6,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

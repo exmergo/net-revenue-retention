@@ -32,6 +32,8 @@ dbt_packages/
 .dex/*.lock
 # The exploration cache holds profiled values (the reviewers' mailboxes among them): local only.
 .dex/cache.json
+# The last `maintain check` report is run state; the reviewed ones are in .dex/review/.
+.dex/drift.json
 .dex/**/.*.tmp
 
 # Local credentials (allow a checked-in example)

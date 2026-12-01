@@ -1,0 +1,943 @@
+{
+  "status": "ok",
+  "data": {
+    "relationships": [
+      {
+        "from_dataset": "analytics.main.stg_hubspot__companies",
+        "from_columns": [
+          "parent_company_id"
+        ],
+        "to_dataset": "analytics.main.reviewed_parent_companies",
+        "to_columns": [
+          "hubspot_company_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0588,
+        "declared_by": null,
+        "declaration_sources": [
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__subscription_items",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__subscriptions",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__subscription_items.subscription_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__subscription_items",
+        "from_columns": [
+          "price_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__prices",
+        "to_columns": [
+          "price_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__subscription_items.price_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__subscription_items",
+        "from_columns": [
+          "price_id"
+        ],
+        "to_dataset": "analytics.main.stg_plan_catalog",
+        "to_columns": [
+          "price_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0091,
+        "declared_by": null,
+        "declaration_sources": [
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoice_lines",
+        "from_columns": [
+          "invoice_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__invoices",
+        "to_columns": [
+          "invoice_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__invoice_lines.invoice_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoice_lines",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__subscriptions",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__invoice_lines.subscription_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoice_lines",
+        "from_columns": [
+          "subscription_item_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__subscription_items",
+        "to_columns": [
+          "subscription_item_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__invoice_lines.subscription_item_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoice_lines",
+        "from_columns": [
+          "price_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__prices",
+        "to_columns": [
+          "price_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__invoice_lines.price_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__credit_notes",
+        "from_columns": [
+          "invoice_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__invoices",
+        "to_columns": [
+          "invoice_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__credit_notes.invoice_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__credit_notes",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__customers",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__credit_notes.stripe_customer_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoices",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__customers",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__invoices.stripe_customer_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoices",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__subscriptions",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__invoices.subscription_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__subscriptions",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__customers",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration stg_stripe__subscriptions.stripe_customer_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.fct_arr_naive_monthly",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__customers",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration fct_arr_naive_monthly.stripe_customer_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.fct_nrr_account_month",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration fct_nrr_account_month.parent_account_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.fct_arr_monthly",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration fct_arr_monthly.parent_account_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.fct_arr_movements",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration fct_arr_movements.parent_account_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_usage_rated_monthly",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.main.int_stripe_customer_spine",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_usage_rated_monthly.stripe_customer_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_reseller_customer_map",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_reseller_customer_map.parent_account_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_dunning_carries",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__subscriptions",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_dunning_carries.subscription_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_stripe_customer_spine",
+        "from_columns": [
+          "hubspot_company_id"
+        ],
+        "to_dataset": "analytics.main.int_hubspot_canonical_company",
+        "to_columns": [
+          "hubspot_company_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_stripe_customer_spine.hubspot_company_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_stripe_customer_spine",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_stripe_customer_spine.parent_account_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_stripe_workspace_map",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.main.int_stripe_customer_spine",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_stripe_workspace_map.stripe_customer_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_stripe_workspace_map",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_stripe_workspace_map.parent_account_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_subscription_arr_monthly",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__subscriptions",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_subscription_arr_monthly.subscription_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_revenue_lines",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_revenue_lines.parent_account_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.int_revenue_lines",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.main.int_stripe_customer_spine",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "declaration int_revenue_lines.stripe_customer_id",
+        "declaration_sources": [
+          "declaration",
+          "manifest"
+        ]
+      },
+      {
+        "from_dataset": "analytics.main.fct_arr_naive_monthly",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_dunning_carries",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_hubspot_canonical_company",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.6,
+        "verified": true,
+        "orphan_fraction": 0.1775,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_parent_arr_local_monthly",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_revenue_lines",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_stripe_customer_spine",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_stripe_workspace_map",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_subscription_arr_monthly",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.int_dunning_carries",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.05,
+        "verified": true,
+        "orphan_fraction": 0.9644,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_subscription_arr_monthly",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.int_usage_rated_monthly",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__credit_notes",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__customers",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoice_lines",
+        "from_columns": [
+          "invoice_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__credit_notes",
+        "to_columns": [
+          "invoice_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.05,
+        "verified": true,
+        "orphan_fraction": 0.9907,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoice_lines",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.int_dunning_carries",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.05,
+        "verified": true,
+        "orphan_fraction": 0.9637,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoices",
+        "from_columns": [
+          "invoice_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__credit_notes",
+        "to_columns": [
+          "invoice_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.05,
+        "verified": true,
+        "orphan_fraction": 0.984,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoices",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__invoices",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.int_dunning_carries",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.05,
+        "verified": true,
+        "orphan_fraction": 0.9615,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__subscription_items",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.int_dunning_carries",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.05,
+        "verified": true,
+        "orphan_fraction": 0.968,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__subscriptions",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_dataset": "analytics.main.int_dunning_carries",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.05,
+        "verified": true,
+        "orphan_fraction": 0.9577,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__subscriptions",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_dataset": "analytics.raw.stripe_customers",
+        "to_columns": [
+          "id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.95,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_stripe__subscriptions",
+        "from_columns": [
+          "coupon_id"
+        ],
+        "to_dataset": "analytics.main.stg_stripe__coupons",
+        "to_columns": [
+          "coupon_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.75,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.main.stg_usage_daily",
+        "from_columns": [
+          "workspace_id"
+        ],
+        "to_dataset": "analytics.main.int_stripe_workspace_map",
+        "to_columns": [
+          "workspace_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.35,
+        "verified": true,
+        "orphan_fraction": 0.1555,
+        "declared_by": null,
+        "declaration_sources": []
+      },
+      {
+        "from_dataset": "analytics.raw.usage_daily",
+        "from_columns": [
+          "workspace_id"
+        ],
+        "to_dataset": "analytics.main.int_stripe_workspace_map",
+        "to_columns": [
+          "workspace_id"
+        ],
+        "kind": "inferred",
+        "confidence": 0.35,
+        "verified": true,
+        "orphan_fraction": 0.1569,
+        "declared_by": null,
+        "declaration_sources": []
+      }
+    ],
+    "declared_count": 27,
+    "semantic_join_count": 3,
+    "inferred_count": 23,
+    "profiled_count": 0,
+    "cache_hit_count": 58,
+    "carried_relationship_count": 0,
+    "conflicts": [],
+    "excluded": {
+      "count": 0,
+      "reason": null,
+      "by_namespace": [],
+      "objects": [],
+      "elided": 0,
+      "elided_namespaces": 0
+    },
+    "cache_path": ".data/drift-2026-11/project/.dex/cache.json",
+    "updated_at": "2026-12-01T04:13:40.028629+00:00",
+    "notes": [
+      "inference examined 68 id-shaped column(s) across 58 profiled object(s)",
+      "25 declared join(s) come from model declarations (a column's `references`); see declared_by on each",
+      "25 of them are also declared by a relationships test; counted once, with both sources in declaration_sources",
+      "3 join(s) come from the semantic layer's declared entity graph, at the declared tier: the layer states the join and names its key per model, so these are read rather than inferred",
+      "3 of them are also declared by a relationships test; counted once",
+      "15 inferred join(s) match declared joins; kept as declared",
+      "verified 38 inferred join(s) with aggregate overlap probes",
+      "analytics.main.int_subscription_arr_monthly.subscription_id -> analytics.main.int_dunning_carries.subscription_id shares a column name but 96% of values have no match; the shared name is not evidence of a shared key",
+      "analytics.main.stg_stripe__invoice_lines.invoice_id -> analytics.main.stg_stripe__credit_notes.invoice_id shares a column name but 99% of values have no match; the shared name is not evidence of a shared key",
+      "analytics.main.stg_stripe__invoice_lines.subscription_id -> analytics.main.int_dunning_carries.subscription_id shares a column name but 96% of values have no match; the shared name is not evidence of a shared key",
+      "analytics.main.stg_stripe__invoices.invoice_id -> analytics.main.stg_stripe__credit_notes.invoice_id shares a column name but 98% of values have no match; the shared name is not evidence of a shared key",
+      "analytics.main.stg_stripe__invoices.subscription_id -> analytics.main.int_dunning_carries.subscription_id shares a column name but 96% of values have no match; the shared name is not evidence of a shared key",
+      "analytics.main.stg_stripe__subscription_items.subscription_id -> analytics.main.int_dunning_carries.subscription_id shares a column name but 97% of values have no match; the shared name is not evidence of a shared key",
+      "analytics.main.stg_stripe__subscriptions.subscription_id -> analytics.main.int_dunning_carries.subscription_id shares a column name but 96% of values have no match; the shared name is not evidence of a shared key",
+      "reused 58 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling",
+      "folded 2 same-lineage duplicate relationship(s); 2 object(s) mirror source lineage (a dev/replica dataset mapped alongside its source), so each foreign key keeps its join to the parent in its own schema and drops the same join to a parent of that entity in another",
+      "declined to infer 71 candidate join(s) that matched only on a column name shared as a key by 4 unrelated object(s) (hubspot_company_id, price_id, stripe_customer_id); a name shared this widely (the norm for Firestore/Mongo/DynamoDB-style CDC exports) is a naming convention, not evidence of a relationship, so these never reached --verify",
+      "value-overlap join inference not run; pass --infer-by-overlap to probe key-shaped columns whose names matched nothing for measured value containment",
+      "merged 58 profiled object(s) into the existing cache (58 refreshed, 0 added); other datasets preserved"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": ".data/drift-2026-11/warehouse/analytics.duckdb"
+    },
+    "source": "flag"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

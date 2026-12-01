@@ -1,0 +1,11 @@
+{
+  "downstream_tests": {},
+  "engine_version": "1.19.2",
+  "model": "stg_stripe__subscription_items",
+  "model_id": "model.choam_nrr.stg_stripe__subscription_items",
+  "recorded_at": "2026-12-01T04:10:41+00:00",
+  "refused": "no_mutable_sql",
+  "score": null,
+  "sql_digest": "b3000fe68bc84055",
+  "tests_digest": "d89cdcce2e383788"
+}

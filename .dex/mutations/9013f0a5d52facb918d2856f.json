@@ -1,0 +1,11 @@
+{
+  "downstream_tests": {},
+  "engine_version": "1.19.2",
+  "model": "stg_usage_daily",
+  "model_id": "model.choam_nrr.stg_usage_daily",
+  "recorded_at": "2026-12-01T04:08:25+00:00",
+  "refused": "no_mutable_sql",
+  "score": null,
+  "sql_digest": "9b71a3c6019323dd",
+  "tests_digest": "fce549adaf7d67c0"
+}

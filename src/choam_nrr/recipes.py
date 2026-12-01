@@ -1217,12 +1217,7 @@ def status(s: Session | None, ready: dict, **_) -> dict:
         ["Checked", str(checked.get("checked_at"))],
         ["dex maintain verify", _severities(checked.get("verify", {}))],
         ["Semantic metrics answering", str(len(checked.get("metrics_tested", [])))],
-        [
-            "Drift check",
-            "ran"
-            if (checked.get("drift") or {}).get("ran")
-            else (checked.get("drift") or {}).get("reason", "-"),
-        ],
+        ["Drift check", _drift_line(checked.get("drift") or {})],
     ]
     for name, v in result["standing_violations"].items():
         detail = ", ".join(f"{k} {n}" for k, n in v["by_reseller"].items())
@@ -1243,6 +1238,16 @@ def _severities(block: dict) -> str:
     by = block.get("by_severity") or {}
     text = ", ".join(f"{k} {v}" for k, v in by.items()) or "no findings"
     return text + ("; BLOCKING" if block.get("blocking") else "; nothing blocking")
+
+
+def _drift_line(drift: dict) -> str:
+    """``dex maintain check`` against the committed baseline, as ``choam-nrr check`` read it."""
+    if not drift.get("ran"):
+        return drift.get("reason", "-")
+    set_aside = len(drift.get("standing") or []) + len(drift.get("recurring") or [])
+    return f"{drift.get('count', 0)} finding(s), {set_aside} standing or recurring set aside; " + (
+        "BLOCKING" if drift.get("blocking") else "nothing blocking"
+    )
 
 
 HANDLERS = {

@@ -18,6 +18,11 @@ models:
               evidence: contract
               detail: 'docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product.'
               column: period_month
+            - decision: Fremen's November 2026 statement format
+              chosen: read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)
+              evidence: data
+              detail: 'maintain check (#6): column_added Kunde on raw.reseller_fremen; every statement before November keeps parsing exactly as before'
+              column: end_customer_name
     columns:
       - name: reseller
         description: 'Reseller key: fremen, guild or spacing.'

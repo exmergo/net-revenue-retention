@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p729f779b14",
+    "written": [
+      "models/staging/stripe/stg_stripe__prices.yml",
+      "models/staging/hubspot/stg_hubspot__companies.yml",
+      "seeds/_seeds.yml"
+    ],
+    "conflicts_overridden": [],
+    "decisions": [],
+    "commit_trailer": "Co-authored-by: Dex <dex@exmergo.com>"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "models/staging/stripe/stg_stripe__prices.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/stripe/stg_stripe__prices.yml\n+++ b/models/staging/stripe/stg_stripe__prices.yml\n@@ -30,6 +30,16 @@\n                   disable_test_samples: true\n                   dex:\n                     claim: ac41cee464ad4b62\n+          # Coverage (#6): every Stripe price is in the reviewed catalogue. A price nobody\n+          # catalogued (a new product) warns, so the build shows it until someone decides it.\n+          - relationships:\n+              arguments:\n+                to: ref('plan_catalog')\n+                field: price_id\n+              config:\n+                severity: warn\n+                meta:\n+                  disable_test_samples: true\n       - name: unit_amount\n         description: Unit amount, minor units.\n         config:\n",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "path": "models/staging/hubspot/stg_hubspot__companies.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/hubspot/stg_hubspot__companies.yml\n+++ b/models/staging/hubspot/stg_hubspot__companies.yml\n@@ -48,6 +48,17 @@\n           meta:\n             dex:\n               role: attribute\n+        data_tests:\n+          # Coverage (#6): every corporate group is one finance reviewed. A company re-parented\n+          # under a new group restates history, so it warns until someone decides it.\n+          - relationships:\n+              arguments:\n+                to: ref('reviewed_parent_companies')\n+                field: hubspot_company_id\n+              config:\n+                severity: warn\n+                meta:\n+                  disable_test_samples: true\n       - name: segment\n         description: Enterprise, Mid-Market, SMB, Partner or Unknown, from the free-text Segment.\n         config:\n",
+      "additions": 11,
+      "deletions": 0
+    },
+    {
+      "path": "seeds/_seeds.yml",
+      "op": "update",
+      "unified": "--- a/seeds/_seeds.yml\n+++ b/seeds/_seeds.yml\n@@ -29,3 +29,14 @@\n         unit_amount: bigint\n         included_credits_per_month: bigint\n         overage_per_1k_credits: bigint\n+  - name: reviewed_parent_companies\n+    description: >\n+      The corporate groups finance reviewed for the published numbers, emitted by the generator:\n+      every HubSpot company that is another company's parent at export, with its number of child\n+      companies. A parent not listed here is a hierarchy nobody reviewed yet.\n+    config:\n+      column_types:\n+        hubspot_company_id: varchar\n+        child_companies: integer\n+        reviewed_by: varchar\n+        reviewed_at: date\n",
+      "additions": 11,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

@@ -1,0 +1,2222 @@
+{
+  "status": "ok",
+  "data": {
+    "findings": [
+      {
+        "axis": "row_population",
+        "code": "row_loss",
+        "identifier": "fct_nrr_account_month",
+        "column": null,
+        "severity": "medium",
+        "detail": "'fct_nrr_account_month' has 4103 rows against its driving parent 'fct_arr_monthly''s 8062 (-49%), and nothing in its SQL filters, aggregates, or de-duplicates; the inner join to 'dim_parent_account' is the only thing in it that can drop rows",
+        "exact": true,
+        "data": {
+          "driving_parent": "fct_arr_monthly",
+          "driving_parent_relation": "analytics.main.fct_arr_monthly",
+          "row_count": 4103,
+          "parent_row_count": 8062,
+          "change_fraction": -0.4911,
+          "joins": [
+            "inner join to 'dim_parent_account'",
+            "inner join to 'fct_arr_monthly'",
+            "inner join to 'fct_arr_monthly'",
+            "left join to 'int_parent_arr_local_monthly'"
+          ],
+          "join_keys": [
+            "first_paid.parent_account_id = cur.parent_account_id",
+            "prior.parent_account_id = cur.parent_account_id",
+            "start_arr.parent_account_id = cur.parent_account_id",
+            "start_arr.month_index = first_paid.first_paid_index",
+            "fp_rates.parent_account_id = cur.parent_account_id",
+            "fp_rates.month_index = cur.month_index"
+          ]
+        },
+        "impacted_models": [],
+        "impacted_metrics": []
+      },
+      {
+        "axis": "build",
+        "code": "node_warned",
+        "identifier": "assert_unmapped_reseller_names",
+        "column": null,
+        "severity": "low",
+        "detail": "'assert_unmapped_reseller_names' warned rather than failed: Got 4 results, configured to warn if >0 (read from the dbt build run af1a06e6-547e-4644-8341-ee894ce3a0d4 at 2026-12-01T03:41:58.768023Z, started by Dex)",
+        "exact": true,
+        "data": {
+          "status": "warn",
+          "run": {
+            "invocation_id": "af1a06e6-547e-4644-8341-ee894ce3a0d4",
+            "generated_at": "2026-12-01T03:41:58.768023Z",
+            "command": "build",
+            "artifact": "dex",
+            "cold": false,
+            "source": "run_results",
+            "invoked_by": "dex",
+            "logged": true,
+            "latest": true
+          }
+        },
+        "impacted_models": [],
+        "impacted_metrics": []
+      },
+      {
+        "axis": "row_population",
+        "code": "row_fanout",
+        "identifier": "fct_arr_monthly",
+        "column": null,
+        "severity": "low",
+        "detail": "'fct_arr_monthly' has 8062 rows against its driving parent 'int_parent_arr_local_monthly''s 4745 (+70%): the left join to 'int_parent_arr_local_monthly' (dex could not read the join key) or the cross join to 'int_month_ends' (dex could not read the join key) or the inner join to 'int_month_ends' (dex could not read the join key) or the inner join to 'stg_fx_daily' on current_rate.date_day = months.month_end, current_rate.currency = amounts.currency or the left join to 'int_month_ends' (dex could not read the join key) or the left join to 'stg_fx_daily' on prior_rate.date_day = prior_month.month_end, prior_rate.currency = amounts.currency matches more than one row per parent row (severity capped at low: the declared grain [parent_account_id, month_end] is proven unique, so the extra rows are the grain the model declares rather than duplicates)",
+        "exact": true,
+        "data": {
+          "driving_parent": "int_parent_arr_local_monthly",
+          "driving_parent_relation": "analytics.main.int_parent_arr_local_monthly",
+          "row_count": 8062,
+          "parent_row_count": 4745,
+          "change_fraction": 0.6991,
+          "joins": [
+            "left join to 'int_parent_arr_local_monthly'",
+            "cross join to 'int_month_ends'",
+            "inner join to 'int_month_ends'",
+            "inner join to 'stg_fx_daily'",
+            "left join to 'int_month_ends'",
+            "left join to 'stg_fx_daily'"
+          ],
+          "join_keys": [
+            "current_rate.date_day = months.month_end",
+            "current_rate.currency = amounts.currency",
+            "prior_rate.date_day = prior_month.month_end",
+            "prior_rate.currency = amounts.currency"
+          ],
+          "grain_proven": {
+            "columns": [
+              "parent_account_id",
+              "month_end"
+            ],
+            "source": "declaration"
+          },
+          "severity_cap_applied": "grain_proven"
+        },
+        "impacted_models": [],
+        "impacted_metrics": []
+      },
+      {
+        "axis": "row_population",
+        "code": "row_fanout",
+        "identifier": "fct_arr_naive_monthly",
+        "column": null,
+        "severity": "low",
+        "detail": "'fct_arr_naive_monthly' has 4812 rows against its driving parent 'int_subscription_arr_monthly''s 4329 (+11%): the inner join to 'stg_stripe__customers' (dex could not read the join key) or the left join to 'int_subscription_arr_monthly' (dex could not read the join key) or the inner join to 'int_month_ends' (dex could not read the join key) or the inner join to 'int_month_ends' (dex could not read the join key) or the inner join to 'stg_fx_daily' on fx.date_day = months.month_end, fx.currency = sub_arr.currency matches more than one row per parent row (severity capped at low: the declared grain [stripe_customer_id, month_end] is proven unique, so the extra rows are the grain the model declares rather than duplicates)",
+        "exact": true,
+        "data": {
+          "driving_parent": "int_subscription_arr_monthly",
+          "driving_parent_relation": "analytics.main.int_subscription_arr_monthly",
+          "row_count": 4812,
+          "parent_row_count": 4329,
+          "change_fraction": 0.1116,
+          "joins": [
+            "inner join to 'stg_stripe__customers'",
+            "left join to 'int_subscription_arr_monthly'",
+            "inner join to 'int_month_ends'",
+            "inner join to 'int_month_ends'",
+            "inner join to 'stg_fx_daily'"
+          ],
+          "join_keys": [
+            "fx.date_day = months.month_end",
+            "fx.currency = sub_arr.currency"
+          ],
+          "grain_proven": {
+            "columns": [
+              "stripe_customer_id",
+              "month_end"
+            ],
+            "source": "declaration"
+          },
+          "severity_cap_applied": "grain_proven"
+        },
+        "impacted_models": [],
+        "impacted_metrics": []
+      },
+      {
+        "axis": "row_population",
+        "code": "row_fanout",
+        "identifier": "int_subscription_arr_monthly",
+        "column": null,
+        "severity": "low",
+        "detail": "'int_subscription_arr_monthly' has 4329 rows against its driving parent 'stg_stripe__subscriptions''s 378 (+1045%): the inner join to 'stg_stripe__subscription_items' on items.subscription_id = subscriptions.subscription_id or the inner join to 'int_month_ends' (dex could not read the join key) or the left join to 'stg_stripe__coupons' on coupons.coupon_id = subscriptions.coupon_id or the inner join to 'stg_stripe__customers' (dex could not read the join key) matches more than one row per parent row (severity capped at low: the declared grain [subscription_id, month_index] is proven unique, so the extra rows are the grain the model declares rather than duplicates)",
+        "exact": true,
+        "data": {
+          "driving_parent": "stg_stripe__subscriptions",
+          "driving_parent_relation": "analytics.main.stg_stripe__subscriptions",
+          "row_count": 4329,
+          "parent_row_count": 378,
+          "change_fraction": 10.4524,
+          "joins": [
+            "inner join to 'stg_stripe__subscription_items'",
+            "inner join to 'int_month_ends'",
+            "left join to 'stg_stripe__coupons'",
+            "inner join to 'stg_stripe__customers'"
+          ],
+          "join_keys": [
+            "items.subscription_id = subscriptions.subscription_id",
+            "coupons.coupon_id = subscriptions.coupon_id"
+          ],
+          "grain_proven": {
+            "columns": [
+              "subscription_id",
+              "month_index"
+            ],
+            "source": "declaration"
+          },
+          "severity_cap_applied": "grain_proven"
+        },
+        "impacted_models": [],
+        "impacted_metrics": []
+      }
+    ],
+    "finding_count": 5,
+    "suppressed": {
+      "temporal": "no model in scope declares a history temporal contract",
+      "freshness": "no model in scope declares a freshness on a time column",
+      "population": "no declaration could be checked: int_stripe_customer_spine: no declared column could be measured"
+    },
+    "build_status_runs": {
+      "runs": [
+        {
+          "invocation_id": "e454357a-7dd4-4269-8a42-58fa9e10e6a9",
+          "generated_at": "2026-12-01T02:10:49.385458Z",
+          "command": "build",
+          "artifact": "project",
+          "cold": false,
+          "source": "run_results",
+          "invoked_by": "outside_dex",
+          "logged": true,
+          "latest": false,
+          "nodes": 0
+        },
+        {
+          "invocation_id": "27806f65-f67e-46e2-9361-43d9ff7665d7",
+          "generated_at": "2026-12-01T03:32:37.610139Z",
+          "command": "build",
+          "artifact": "dex",
+          "cold": false,
+          "source": "dex_record",
+          "invoked_by": "dex",
+          "logged": null,
+          "latest": false,
+          "nodes": 0
+        },
+        {
+          "invocation_id": "450c0c13-cc45-49ce-b8dd-0bf46670f43b",
+          "generated_at": "2026-12-01T03:37:41.817327Z",
+          "command": "build",
+          "artifact": "dex",
+          "cold": false,
+          "source": "dex_record",
+          "invoked_by": "dex",
+          "logged": null,
+          "latest": false,
+          "nodes": 0
+        },
+        {
+          "invocation_id": "af1a06e6-547e-4644-8341-ee894ce3a0d4",
+          "generated_at": "2026-12-01T03:41:58.768023Z",
+          "command": "build",
+          "artifact": "dex",
+          "cold": false,
+          "source": "run_results",
+          "invoked_by": "dex",
+          "logged": true,
+          "latest": true,
+          "nodes": 127
+        }
+      ]
+    },
+    "grain_coverage": [
+      {
+        "model": "dim_parent_account",
+        "columns": [
+          "parent_account_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 388,
+          "distinct": 388
+        }
+      },
+      {
+        "model": "fct_arr_monthly",
+        "columns": [
+          "parent_account_id",
+          "month_end"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 8062,
+          "distinct": 8062
+        }
+      },
+      {
+        "model": "fct_arr_movements",
+        "columns": [
+          "parent_account_id",
+          "month_end"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 3952,
+          "distinct": 3952
+        }
+      },
+      {
+        "model": "fct_arr_naive_monthly",
+        "columns": [
+          "stripe_customer_id",
+          "month_end"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 4812,
+          "distinct": 4812
+        }
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "columns": [
+          "parent_account_id",
+          "month_end"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 4103,
+          "distinct": 4103
+        }
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "columns": [
+          "bridge_row_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 153,
+          "distinct": 153
+        }
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "columns": [
+          "bridge_step",
+          "bridge_key",
+          "month_index"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 37720,
+          "distinct": 37720
+        }
+      },
+      {
+        "model": "int_dunning_carries",
+        "columns": [
+          "subscription_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 16,
+          "distinct": 16
+        }
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "columns": [
+          "hubspot_company_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 524,
+          "distinct": 524
+        }
+      },
+      {
+        "model": "int_month_ends",
+        "columns": [
+          "month_index"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 29,
+          "distinct": 29
+        }
+      },
+      {
+        "model": "int_parent_arr_local_monthly",
+        "columns": [
+          "parent_account_id",
+          "currency",
+          "month_index"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 4745,
+          "distinct": 4745
+        }
+      },
+      {
+        "model": "int_reseller_customer_map",
+        "columns": [
+          "reseller",
+          "end_customer_name"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 282,
+          "distinct": 282
+        }
+      },
+      {
+        "model": "int_reseller_lines",
+        "columns": [
+          "reseller_line_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 2093,
+          "distinct": 2093
+        }
+      },
+      {
+        "model": "int_revenue_lines",
+        "columns": [
+          "revenue_line_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 9766,
+          "distinct": 9766
+        }
+      },
+      {
+        "model": "int_stripe_customer_spine",
+        "columns": [
+          "stripe_customer_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 368,
+          "distinct": 368
+        }
+      },
+      {
+        "model": "int_stripe_workspace_map",
+        "columns": [
+          "workspace_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 391,
+          "distinct": 391
+        }
+      },
+      {
+        "model": "int_subscription_arr_monthly",
+        "columns": [
+          "subscription_id",
+          "month_index"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 4329,
+          "distinct": 4329
+        }
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "columns": [
+          "stripe_customer_id",
+          "month_index"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 2836,
+          "distinct": 2836
+        }
+      },
+      {
+        "model": "metricflow_time_spine",
+        "columns": [
+          "date_day"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 883,
+          "distinct": 883
+        }
+      },
+      {
+        "model": "stg_design_partners",
+        "columns": [
+          "company_name"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 18,
+          "distinct": 18
+        }
+      },
+      {
+        "model": "stg_fx_daily",
+        "columns": [
+          "date_day",
+          "currency"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 2643,
+          "distinct": 2643
+        }
+      },
+      {
+        "model": "stg_hubspot__companies",
+        "columns": [
+          "hubspot_company_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 524,
+          "distinct": 524
+        }
+      },
+      {
+        "model": "stg_hubspot__deals",
+        "columns": [
+          "deal_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 437,
+          "distinct": 437
+        }
+      },
+      {
+        "model": "stg_plan_catalog",
+        "columns": [
+          "price_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 41,
+          "distinct": 41
+        }
+      },
+      {
+        "model": "stg_reseller__fremen",
+        "columns": [
+          "period_month",
+          "end_customer_name",
+          "product_raw"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 937,
+          "distinct": 937
+        }
+      },
+      {
+        "model": "stg_reseller__guild",
+        "columns": [
+          "period_month",
+          "end_customer_name",
+          "product_raw"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 652,
+          "distinct": 652
+        }
+      },
+      {
+        "model": "stg_reseller__spacing",
+        "columns": [
+          "period_month",
+          "end_customer_name",
+          "product_raw"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 504,
+          "distinct": 504
+        }
+      },
+      {
+        "model": "stg_stripe__coupons",
+        "columns": [
+          "coupon_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 4,
+          "distinct": 4
+        }
+      },
+      {
+        "model": "stg_stripe__credit_notes",
+        "columns": [
+          "credit_note_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 112,
+          "distinct": 112
+        }
+      },
+      {
+        "model": "stg_stripe__customers",
+        "columns": [
+          "stripe_customer_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 374,
+          "distinct": 374
+        }
+      },
+      {
+        "model": "stg_stripe__invoice_lines",
+        "columns": [
+          "invoice_line_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 12193,
+          "distinct": 12193
+        }
+      },
+      {
+        "model": "stg_stripe__invoices",
+        "columns": [
+          "invoice_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 6989,
+          "distinct": 6989
+        }
+      },
+      {
+        "model": "stg_stripe__prices",
+        "columns": [
+          "price_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 41,
+          "distinct": 41
+        }
+      },
+      {
+        "model": "stg_stripe__subscription_items",
+        "columns": [
+          "subscription_item_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 1301,
+          "distinct": 1301
+        }
+      },
+      {
+        "model": "stg_stripe__subscriptions",
+        "columns": [
+          "subscription_id"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 378,
+          "distinct": 378
+        }
+      },
+      {
+        "model": "stg_usage_daily",
+        "columns": [
+          "workspace_id",
+          "event_date",
+          "credit_type"
+        ],
+        "source": "declaration",
+        "status": "proven",
+        "reason": null,
+        "measured": {
+          "rows": 121170,
+          "distinct": 121170
+        }
+      }
+    ],
+    "join_coverage": [
+      {
+        "model": "stg_fx_daily",
+        "join": "inner join rates on grid.currency = rates.currency AND grid.date_day >= rates.rate_date",
+        "status": "unchecked",
+        "reason_code": "key_and_filter_condition",
+        "reason": "its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none"
+      },
+      {
+        "model": "fct_arr_monthly",
+        "join": "left join converted",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `grid`, which reduces its rows with a shape dex does not carry into a probe (its cross join months, which can drop rows of `paying_parents`), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "fct_arr_monthly",
+        "join": "left join months AS prior_month on prior_month.month_index = months.month_index - 12",
+        "status": "unchecked",
+        "reason_code": "unsupported_key_expression",
+        "reason": "a key is rewritten by an expression dex does not measure (only casts and lower, upper and trim are), so its coverage cannot be probed"
+      },
+      {
+        "model": "fct_arr_naive_monthly",
+        "join": "inner join \"analytics\".\"main\".\"stg_stripe__customers\" AS customers",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `grid`, which reduces its rows with a shape dex does not carry into a probe (its inner join months on months.month_index >= first_month.first_month_index, which can drop rows of `first_month`), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "fct_arr_naive_monthly",
+        "join": "left join customer_month",
+        "status": "unchecked",
+        "reason_code": "ambiguous_using",
+        "reason": "a USING join with more than one relation already in scope: which one carries the column cannot be determined from the SQL text alone"
+      },
+      {
+        "model": "fct_arr_naive_monthly",
+        "join": "inner join months on months.month_index >= first_month.first_month_index",
+        "status": "unchecked",
+        "reason_code": "non_equality_join",
+        "reason": "no conjunctive column-to-column equality"
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "join": "inner join first_paid on first_paid.parent_account_id = cur.parent_account_id AND first_paid.first_paid_index <= cur.month_index",
+        "status": "unchecked",
+        "reason_code": "key_and_filter_condition",
+        "reason": "its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none"
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "join": "inner join arr AS prior on prior.parent_account_id = cur.parent_account_id AND prior.month_index = cur.month_index - 12",
+        "status": "unchecked",
+        "reason_code": "key_and_filter_condition",
+        "reason": "its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none"
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "join": "inner join arr AS start_arr on start_arr.parent_account_id = cur.parent_account_id AND start_arr.month_index = first_paid.first_paid_index",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `first_paid`, which reduces its rows with a shape dex does not carry into a probe (its inner join months on months.month_end = parents.first_paid_month, which can drop rows of `months`), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "join": "left join at_first_paid_rates AS fp_rates on fp_rates.parent_account_id = cur.parent_account_id AND fp_rates.month_index = cur.month_index",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `at_first_paid_rates`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "join": "inner join first_paid",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `first_paid`, which reduces its rows with a shape dex does not carry into a probe (its inner join months on months.month_end = parents.first_paid_month, which can drop rows of `parents`), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "join": "inner join \"analytics\".\"main\".\"stg_fx_daily\" AS fx on fx.date_day = first_paid.month_end AND fx.currency = local_amounts.currency",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `first_paid`, which reduces its rows with a shape dex does not carry into a probe (its inner join months on months.month_end = parents.first_paid_month, which can drop rows of `months`), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "join": "inner join \"analytics\".\"main\".\"int_month_ends\" AS months",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `retention`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "join": "inner join \"analytics\".\"main\".\"int_month_ends\" AS months",
+        "status": "unchecked",
+        "reason_code": "unresolved_column",
+        "reason": "a join column could not be resolved to a physical relation and column"
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "join": "left join bridge AS cur on cur.bridge_step = base.bridge_step AND cur.bridge_key = base.bridge_key AND cur.month_index = base.month_index",
+        "status": "unchecked",
+        "reason_code": "unresolved_column",
+        "reason": "a join column could not be resolved to a physical relation and column"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join companies AS top on top.hubspot_company_id = parents.parent_account_id",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join stripe_parents on stripe_parents.parent_account_id = parents.parent_account_id",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join reseller_parents on reseller_parents.parent_account_id = parents.parent_account_id",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join design_partner_parents on design_partner_parents.parent_account_id = parents.parent_account_id",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `design_partner_parents`, which reduces its rows with a shape dex does not carry into a probe (a DISTINCT), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join first_subscription on first_subscription.parent_account_id = parents.parent_account_id",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `first_subscription`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join attributes on attributes.parent_account_id = parents.parent_account_id",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join paid_months on paid_months.parent_account_id = parents.parent_account_id",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join first_reseller on first_reseller.parent_account_id = parents.parent_account_id",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join reseller_committed AS reseller_at_first on reseller_at_first.parent_account_id = parents.parent_account_id AND reseller_at_first.month_end = paid_months.first_paid_month",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `reseller_committed`, which reduces its rows with a shape dex does not carry into a probe (a DISTINCT), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "left join reseller_committed AS reseller_at_last on reseller_at_last.parent_account_id = parents.parent_account_id AND reseller_at_last.month_end = paid_months.last_paid_month",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `reseller_committed`, which reduces its rows with a shape dex does not carry into a probe (a DISTINCT), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "inner join (SELECT company_name_normalized, ANY_VALUE(parent_account_id) IGNORE NULLS AS parent_account_id FROM companies WHERE lifecycle_stage <> 'partner' GROUP BY company_name_normalized HAVING COUNT(DISTINCT parent_account_id) = 1) AS by_name",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through a subquery, which reduces its rows with a shape dex does not carry into a probe (a HAVING filter), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_dunning_carries",
+        "join": "inner join subscriptions AS subs on subs.subscription_id = gaps.subscription_id",
+        "status": "unchecked",
+        "reason_code": "unresolved_column",
+        "reason": "a join column could not be resolved to a physical relation and column"
+      },
+      {
+        "model": "int_dunning_carries",
+        "join": "left join items on items.subscription_id = gaps.subscription_id AND items.created_at <= gaps.valued_at AND (items.ended_at IS NULL OR items.ended_at > gaps.valued_at)",
+        "status": "unchecked",
+        "reason_code": "key_and_filter_condition",
+        "reason": "its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none"
+      },
+      {
+        "model": "int_dunning_carries",
+        "join": "left join \"analytics\".\"main\".\"stg_stripe__coupons\" AS coupons on coupons.coupon_id = subs.coupon_id",
+        "status": "unchecked",
+        "reason_code": "unresolved_column",
+        "reason": "a join column could not be resolved to a physical relation and column"
+      },
+      {
+        "model": "int_dunning_carries",
+        "join": "inner join subscriptions AS next_sub on next_sub.stripe_customer_id = ended.stripe_customer_id AND next_sub.subscription_id <> ended.subscription_id AND next_sub.created_at > ended.ended_at AND next_sub.created_at <= ended.ended_at + INTERVAL '30' DAY",
+        "status": "unchecked",
+        "reason_code": "key_and_filter_condition",
+        "reason": "its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none"
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "join": "inner join months",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `local_amounts`, which reduces its rows with a shape dex does not carry into a probe (a grouping modifier (GROUP BY ALL)), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "join": "inner join \"analytics\".\"main\".\"stg_fx_daily\" AS current_rate on current_rate.date_day = months.month_end AND current_rate.currency = local_amounts.currency",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `local_amounts`, which reduces its rows with a shape dex does not carry into a probe (a grouping modifier (GROUP BY ALL)), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "join": "left join months AS prior_month on prior_month.month_index = months.month_index - 12",
+        "status": "unchecked",
+        "reason_code": "unsupported_key_expression",
+        "reason": "a key is rewritten by an expression dex does not measure (only casts and lower, upper and trim are), so its coverage cannot be probed"
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "join": "left join \"analytics\".\"main\".\"stg_fx_daily\" AS prior_rate on prior_rate.date_day = prior_month.month_end AND prior_rate.currency = local_amounts.currency",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `local_amounts`, which reduces its rows with a shape dex does not carry into a probe (a grouping modifier (GROUP BY ALL)), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "join": "inner join months on months.month_index BETWEEN atoms.month_index AND atoms.month_index + 2",
+        "status": "unchecked",
+        "reason_code": "non_equality_join",
+        "reason": "no conjunctive column-to-column equality"
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "join": "inner join canonical",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `canonical`, which reduces its rows with a shape dex does not carry into a probe (a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "join": "inner join parents",
+        "status": "unchecked",
+        "reason_code": "ambiguous_using",
+        "reason": "a USING join with more than one relation already in scope: which one carries the column cannot be determined from the SQL text alone"
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "join": "inner join companies on companies.hubspot_company_id = parent_walk.current_id",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "join": "inner join canonical AS up on up.hubspot_company_id = companies.parent_company_id",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `canonical`, which reduces its rows with a shape dex does not carry into a probe (a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "join": "inner join folds on folds.hubspot_company_id = fold_walk.current_id",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "join": "inner join \"analytics\".\"main\".\"int_stripe_customer_spine\" AS spine",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `tiered`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "join": "inner join \"analytics\".\"main\".\"plan_catalog\" AS overage on overage.component = 'overage' AND overage.tier = tiered.tier AND overage.currency = spine.currency",
+        "status": "unchecked",
+        "reason_code": "key_and_filter_condition",
+        "reason": "its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none"
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "join": "inner join \"analytics\".\"main\".\"int_month_ends\" AS months on months.month_start = billable.month_start",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `billable`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "join": "inner join platform_items on platform_items.stripe_customer_id = billable.stripe_customer_id AND platform_items.created_at <= months.month_end_at AND (platform_items.ended_at IS NULL OR platform_items.ended_at > months.month_start_at)",
+        "status": "unchecked",
+        "reason_code": "key_and_filter_condition",
+        "reason": "its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none"
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "join": "inner join \"analytics\".\"main\".\"plan_catalog\" AS catalog on catalog.price_id = items.price_id AND catalog.component = 'platform'",
+        "status": "unchecked",
+        "reason_code": "key_and_filter_condition",
+        "reason": "its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none"
+      },
+      {
+        "model": "int_reseller_customer_map",
+        "join": "left join by_name on by_name.company_name_normalized = names.end_customer_name_normalized",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `by_name`, which reduces its rows with a shape dex does not carry into a probe (a HAVING filter), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_reseller_customer_map",
+        "join": "left join by_override on by_override.source_key = names.reseller || '|' || names.end_customer_name",
+        "status": "unchecked",
+        "reason_code": "non_equality_join",
+        "reason": "no conjunctive column-to-column equality"
+      },
+      {
+        "model": "int_parent_arr_local_monthly",
+        "join": "left join monthly",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `grid`, which reduces its rows with a shape dex does not carry into a probe (its cross join \"analytics\".\"main\".\"int_month_ends\" AS months, which can drop rows of `keys`), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_revenue_lines",
+        "join": "inner join spine",
+        "status": "unchecked",
+        "reason_code": "unresolved_column",
+        "reason": "a join column could not be resolved to a physical relation and column"
+      },
+      {
+        "model": "int_revenue_lines",
+        "join": "inner join months on months.month_end_at >= lines.period_start_at AND months.month_end_at < lines.period_end_at",
+        "status": "unchecked",
+        "reason_code": "non_equality_join",
+        "reason": "no conjunctive column-to-column equality"
+      },
+      {
+        "model": "int_revenue_lines",
+        "join": "inner join months on months.month_end_at >= carries.gap_start_at AND months.month_end_at < carries.gap_end_at",
+        "status": "unchecked",
+        "reason_code": "non_equality_join",
+        "reason": "no conjunctive column-to-column equality"
+      },
+      {
+        "model": "int_stripe_customer_spine",
+        "join": "left join companies on companies.hubspot_company_id = resolved.matched_company_id",
+        "status": "unchecked",
+        "reason_code": "unresolved_column",
+        "reason": "a join column could not be resolved to a physical relation and column"
+      },
+      {
+        "model": "int_stripe_customer_spine",
+        "join": "left join by_metadata",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `by_metadata`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_stripe_customer_spine",
+        "join": "left join by_domain",
+        "status": "unchecked",
+        "reason_code": "ambiguous_using",
+        "reason": "a USING join with more than one relation already in scope: which one carries the column cannot be determined from the SQL text alone"
+      },
+      {
+        "model": "int_stripe_customer_spine",
+        "join": "left join by_override",
+        "status": "unchecked",
+        "reason_code": "ambiguous_using",
+        "reason": "a USING join with more than one relation already in scope: which one carries the column cannot be determined from the SQL text alone"
+      },
+      {
+        "model": "int_stripe_customer_spine",
+        "join": "inner join unique_domains on unique_domains.domain = customers.email_domain",
+        "status": "unchecked",
+        "reason_code": "filtered_cte",
+        "reason": "a join column is read through CTE `unique_domains`, which reduces its rows with a shape dex does not carry into a probe (a HAVING filter), so probing the physical relation underneath would measure rows the model never joins"
+      },
+      {
+        "model": "int_stripe_customer_spine",
+        "join": "inner join companies on companies.hubspot_company_id = metadata_keys.company_key",
+        "status": "unchecked",
+        "reason_code": "set_operation_cte",
+        "reason": "a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe"
+      },
+      {
+        "model": "int_subscription_arr_monthly",
+        "join": "inner join items on items.subscription_id = subscriptions.subscription_id",
+        "status": "unchecked",
+        "reason_code": "unresolved_column",
+        "reason": "a join column could not be resolved to a physical relation and column"
+      },
+      {
+        "model": "int_subscription_arr_monthly",
+        "join": "inner join months on subscriptions.created_at <= months.month_end_at AND (subscriptions.ended_at IS NULL OR subscriptions.ended_at > months.month_end_at) AND items.created_at <= months.month_end_at AND (items.ended_at IS NULL OR items.ended_at > months.month_end_at) AND NOT COALESCE(subscriptions.trial_end_at > months.month_end_at, FALSE)",
+        "status": "unchecked",
+        "reason_code": "non_equality_join",
+        "reason": "no conjunctive column-to-column equality"
+      },
+      {
+        "model": "int_subscription_arr_monthly",
+        "join": "left join \"analytics\".\"main\".\"stg_stripe__coupons\" AS coupons on coupons.coupon_id = subscriptions.coupon_id",
+        "status": "unchecked",
+        "reason_code": "unresolved_column",
+        "reason": "a join column could not be resolved to a physical relation and column"
+      },
+      {
+        "model": "fct_arr_monthly",
+        "join": "inner join months",
+        "side": "inner",
+        "from_relation": "analytics.main.int_parent_arr_local_monthly",
+        "from_columns": [
+          "month_index"
+        ],
+        "to_relation": "analytics.main.int_month_ends",
+        "to_columns": [
+          "month_index"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": [
+            "month_end",
+            "month_index"
+          ]
+        },
+        "measured": {
+          "rows": 4745,
+          "null_key_rows": 0,
+          "eligible_rows": 4745,
+          "matched_rows": 4745,
+          "unmatched_rows": 0,
+          "eligible_keys": 29,
+          "matched_keys": 29,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "fct_arr_monthly",
+        "join": "inner join rates AS current_rate on current_rate.date_day = months.month_end AND current_rate.currency = amounts.currency",
+        "side": "inner",
+        "from_relation": "analytics.main.int_month_ends",
+        "from_columns": [
+          "month_end"
+        ],
+        "to_relation": "analytics.main.stg_fx_daily",
+        "to_columns": [
+          "date_day"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 29,
+          "null_key_rows": 0,
+          "eligible_rows": 29,
+          "matched_rows": 29,
+          "unmatched_rows": 0,
+          "eligible_keys": 29,
+          "matched_keys": 29,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "fct_arr_monthly",
+        "join": "inner join rates AS current_rate on current_rate.date_day = months.month_end AND current_rate.currency = amounts.currency",
+        "side": "inner",
+        "from_relation": "analytics.main.int_parent_arr_local_monthly",
+        "from_columns": [
+          "currency"
+        ],
+        "to_relation": "analytics.main.stg_fx_daily",
+        "to_columns": [
+          "currency"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 4745,
+          "null_key_rows": 0,
+          "eligible_rows": 4745,
+          "matched_rows": 4745,
+          "unmatched_rows": 0,
+          "eligible_keys": 3,
+          "matched_keys": 3,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "fct_arr_monthly",
+        "join": "left join rates AS prior_rate on prior_rate.date_day = prior_month.month_end AND prior_rate.currency = amounts.currency",
+        "side": "left",
+        "from_relation": "analytics.main.int_month_ends",
+        "from_columns": [
+          "month_end"
+        ],
+        "to_relation": "analytics.main.stg_fx_daily",
+        "to_columns": [
+          "date_day"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 29,
+          "null_key_rows": 0,
+          "eligible_rows": 29,
+          "matched_rows": 29,
+          "unmatched_rows": 0,
+          "eligible_keys": 29,
+          "matched_keys": 29,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "fct_arr_monthly",
+        "join": "left join rates AS prior_rate on prior_rate.date_day = prior_month.month_end AND prior_rate.currency = amounts.currency",
+        "side": "left",
+        "from_relation": "analytics.main.int_parent_arr_local_monthly",
+        "from_columns": [
+          "currency"
+        ],
+        "to_relation": "analytics.main.stg_fx_daily",
+        "to_columns": [
+          "currency"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 4745,
+          "null_key_rows": 0,
+          "eligible_rows": 4745,
+          "matched_rows": 4745,
+          "unmatched_rows": 0,
+          "eligible_keys": 3,
+          "matched_keys": 3,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "fct_arr_naive_monthly",
+        "join": "inner join months",
+        "side": "inner",
+        "from_relation": "analytics.main.int_subscription_arr_monthly",
+        "from_columns": [
+          "month_index"
+        ],
+        "to_relation": "analytics.main.int_month_ends",
+        "to_columns": [
+          "month_index"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": [
+            "month_end",
+            "month_index"
+          ]
+        },
+        "measured": {
+          "rows": 4329,
+          "null_key_rows": 0,
+          "eligible_rows": 4329,
+          "matched_rows": 4329,
+          "unmatched_rows": 0,
+          "eligible_keys": 29,
+          "matched_keys": 29,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "fct_arr_naive_monthly",
+        "join": "inner join \"analytics\".\"main\".\"stg_fx_daily\" AS fx on fx.date_day = months.month_end AND fx.currency = sub_arr.currency",
+        "side": "inner",
+        "from_relation": "analytics.main.int_month_ends",
+        "from_columns": [
+          "month_end"
+        ],
+        "to_relation": "analytics.main.stg_fx_daily",
+        "to_columns": [
+          "date_day"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 29,
+          "null_key_rows": 0,
+          "eligible_rows": 29,
+          "matched_rows": 29,
+          "unmatched_rows": 0,
+          "eligible_keys": 29,
+          "matched_keys": 29,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "fct_arr_naive_monthly",
+        "join": "inner join \"analytics\".\"main\".\"stg_fx_daily\" AS fx on fx.date_day = months.month_end AND fx.currency = sub_arr.currency",
+        "side": "inner",
+        "from_relation": "analytics.main.int_subscription_arr_monthly",
+        "from_columns": [
+          "currency"
+        ],
+        "to_relation": "analytics.main.stg_fx_daily",
+        "to_columns": [
+          "currency"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 4329,
+          "null_key_rows": 0,
+          "eligible_rows": 4329,
+          "matched_rows": 4329,
+          "unmatched_rows": 0,
+          "eligible_keys": 3,
+          "matched_keys": 3,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "join": "inner join months on months.month_end = parents.first_paid_month",
+        "side": "inner",
+        "from_relation": "analytics.main.dim_parent_account",
+        "from_columns": [
+          "first_paid_month"
+        ],
+        "to_relation": "analytics.main.int_month_ends",
+        "to_columns": [
+          "month_end"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "effective_input": {
+          "from": {
+            "relation": "analytics.main.dim_parent_account",
+            "through": [
+              "CTE `parents`"
+            ],
+            "filters": [
+              "NOT \"first_paid_month\" IS NULL"
+            ]
+          }
+        },
+        "measured": {
+          "rows": 278,
+          "null_key_rows": 0,
+          "eligible_rows": 278,
+          "matched_rows": 278,
+          "unmatched_rows": 0,
+          "eligible_keys": 29,
+          "matched_keys": 29,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "dim_parent_account",
+        "join": "inner join \"analytics\".\"main\".\"int_stripe_customer_spine\" AS spine",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_stripe__subscriptions",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_relation": "analytics.main.int_stripe_customer_spine",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 378,
+          "null_key_rows": 0,
+          "eligible_rows": 378,
+          "matched_rows": 372,
+          "unmatched_rows": 6,
+          "eligible_keys": 362,
+          "matched_keys": 356,
+          "unmatched_keys": 6
+        },
+        "coverage": {
+          "rows": 0.9841,
+          "keys": 0.9834
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_dunning_carries",
+        "join": "inner join \"analytics\".\"main\".\"stg_stripe__prices\" AS prices",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_stripe__subscription_items",
+        "from_columns": [
+          "price_id"
+        ],
+        "to_relation": "analytics.main.stg_stripe__prices",
+        "to_columns": [
+          "price_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 1301,
+          "null_key_rows": 0,
+          "eligible_rows": 1301,
+          "matched_rows": 1301,
+          "unmatched_rows": 0,
+          "eligible_keys": 32,
+          "matched_keys": 32,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_dunning_carries",
+        "join": "inner join \"analytics\".\"main\".\"int_stripe_customer_spine\"",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_stripe__subscriptions",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_relation": "analytics.main.int_stripe_customer_spine",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 378,
+          "null_key_rows": 0,
+          "eligible_rows": 378,
+          "matched_rows": 372,
+          "unmatched_rows": 6,
+          "eligible_keys": 362,
+          "matched_keys": 356,
+          "unmatched_keys": 6
+        },
+        "coverage": {
+          "rows": 0.9841,
+          "keys": 0.9834
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "join": "inner join \"analytics\".\"main\".\"stg_stripe__subscriptions\" AS subs",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_stripe__subscription_items",
+        "from_columns": [
+          "subscription_id"
+        ],
+        "to_relation": "analytics.main.stg_stripe__subscriptions",
+        "to_columns": [
+          "subscription_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 1301,
+          "null_key_rows": 0,
+          "eligible_rows": 1301,
+          "matched_rows": 1301,
+          "unmatched_rows": 0,
+          "eligible_keys": 378,
+          "matched_keys": 378,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "join": "inner join \"analytics\".\"main\".\"int_stripe_workspace_map\" AS workspaces",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_usage_daily",
+        "from_columns": [
+          "workspace_id"
+        ],
+        "to_relation": "analytics.main.int_stripe_workspace_map",
+        "to_columns": [
+          "workspace_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 121170,
+          "null_key_rows": 0,
+          "eligible_rows": 121170,
+          "matched_rows": 102656,
+          "unmatched_rows": 18514,
+          "eligible_keys": 455,
+          "matched_keys": 391,
+          "unmatched_keys": 64
+        },
+        "coverage": {
+          "rows": 0.8472,
+          "keys": 0.8593
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_reseller_customer_map",
+        "join": "inner join companies on companies.hubspot_company_id = overrides.hubspot_company_id",
+        "side": "inner",
+        "from_relation": "analytics.main.account_overrides",
+        "from_columns": [
+          "hubspot_company_id"
+        ],
+        "to_relation": "analytics.main.int_hubspot_canonical_company",
+        "to_columns": [
+          "hubspot_company_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 63,
+          "null_key_rows": 0,
+          "eligible_rows": 63,
+          "matched_rows": 63,
+          "unmatched_rows": 0,
+          "eligible_keys": 56,
+          "matched_keys": 56,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_revenue_lines",
+        "join": "inner join \"analytics\".\"main\".\"int_reseller_customer_map\" AS name_map",
+        "side": "inner",
+        "from_relation": "analytics.main.int_reseller_lines",
+        "from_columns": [
+          "reseller",
+          "end_customer_name"
+        ],
+        "to_relation": "analytics.main.int_reseller_customer_map",
+        "to_columns": [
+          "reseller",
+          "end_customer_name"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 2093,
+          "null_key_rows": 0,
+          "eligible_rows": 2093,
+          "matched_rows": 2093,
+          "unmatched_rows": 0,
+          "eligible_keys": 282,
+          "matched_keys": 282,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_revenue_lines",
+        "join": "inner join months on months.month_start = lines.period_month",
+        "side": "inner",
+        "from_relation": "analytics.main.int_reseller_lines",
+        "from_columns": [
+          "period_month"
+        ],
+        "to_relation": "analytics.main.int_month_ends",
+        "to_columns": [
+          "month_start"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 2093,
+          "null_key_rows": 0,
+          "eligible_rows": 2093,
+          "matched_rows": 2093,
+          "unmatched_rows": 0,
+          "eligible_keys": 27,
+          "matched_keys": 27,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_revenue_lines",
+        "join": "inner join \"analytics\".\"main\".\"stg_stripe__invoices\" AS invoices",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_stripe__invoice_lines",
+        "from_columns": [
+          "invoice_id"
+        ],
+        "to_relation": "analytics.main.stg_stripe__invoices",
+        "to_columns": [
+          "invoice_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 12193,
+          "null_key_rows": 0,
+          "eligible_rows": 12193,
+          "matched_rows": 12193,
+          "unmatched_rows": 0,
+          "eligible_keys": 6989,
+          "matched_keys": 6989,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_stripe_workspace_map",
+        "join": "inner join \"analytics\".\"main\".\"int_stripe_customer_spine\" AS spine",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_stripe__customers",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_relation": "analytics.main.int_stripe_customer_spine",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "declared": {
+          "required": true,
+          "required_by": "stripe_customer_id is declared a foreign_key referencing int_stripe_customer_spine.stripe_customer_id",
+          "optional": false,
+          "null_keys": "unmatched",
+          "null_keys_by": "stripe_customer_id is declared null_rule: never",
+          "derived_columns": [
+            "parent_account_id"
+          ]
+        },
+        "effective_input": {
+          "from": {
+            "relation": "analytics.main.stg_stripe__customers",
+            "through": [
+              "CTE `customers`"
+            ],
+            "filters": [
+              "NOT \"is_test\""
+            ]
+          }
+        },
+        "measured": {
+          "rows": 368,
+          "null_key_rows": 0,
+          "eligible_rows": 368,
+          "matched_rows": 368,
+          "unmatched_rows": 0,
+          "eligible_keys": 368,
+          "matched_keys": 368,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "contract",
+        "thresholds": {
+          "unmatched_rows": 0
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_subscription_arr_monthly",
+        "join": "inner join \"analytics\".\"main\".\"stg_stripe__prices\" AS prices",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_stripe__subscription_items",
+        "from_columns": [
+          "price_id"
+        ],
+        "to_relation": "analytics.main.stg_stripe__prices",
+        "to_columns": [
+          "price_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": []
+        },
+        "measured": {
+          "rows": 1301,
+          "null_key_rows": 0,
+          "eligible_rows": 1301,
+          "matched_rows": 1301,
+          "unmatched_rows": 0,
+          "eligible_keys": 32,
+          "matched_keys": 32,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      },
+      {
+        "model": "int_subscription_arr_monthly",
+        "join": "inner join \"analytics\".\"main\".\"stg_stripe__customers\" AS customers",
+        "side": "inner",
+        "from_relation": "analytics.main.stg_stripe__subscriptions",
+        "from_columns": [
+          "stripe_customer_id"
+        ],
+        "to_relation": "analytics.main.stg_stripe__customers",
+        "to_columns": [
+          "stripe_customer_id"
+        ],
+        "declared": {
+          "required": false,
+          "required_by": null,
+          "optional": false,
+          "null_keys": "excluded",
+          "null_keys_by": null,
+          "derived_columns": [
+            "currency",
+            "is_test"
+          ]
+        },
+        "measured": {
+          "rows": 378,
+          "null_key_rows": 0,
+          "eligible_rows": 378,
+          "matched_rows": 378,
+          "unmatched_rows": 0,
+          "eligible_keys": 362,
+          "matched_keys": 362,
+          "unmatched_keys": 0
+        },
+        "coverage": {
+          "rows": 1.0,
+          "keys": 1.0
+        },
+        "threshold_source": "default",
+        "thresholds": {
+          "join_zero_overlap": 0.9,
+          "join_orphans": 0.2
+        },
+        "status": "satisfied"
+      }
+    ],
+    "parent_population": [
+      {
+        "model": "int_hubspot_canonical_company",
+        "declared": {
+          "parent": "stg_hubspot__companies",
+          "key": [
+            {
+              "column": "hubspot_company_id",
+              "parent_column": "hubspot_company_id"
+            }
+          ],
+          "filters_applied": [],
+          "filters_unapplied": []
+        },
+        "parent_relation": "analytics.main.stg_hubspot__companies",
+        "status": "satisfied",
+        "measured": {
+          "output_rows": 524,
+          "output_keys": 524,
+          "output_null_key_rows": 0,
+          "parent_keys": 524,
+          "eligible_parent_keys": 524,
+          "excluded_by_filters": 0,
+          "parents_present": 524,
+          "missing_parents": 0,
+          "unexpected_keys": 0,
+          "coverage": 1.0
+        }
+      },
+      {
+        "model": "int_stripe_customer_spine",
+        "declared": {
+          "parent": "stg_stripe__customers",
+          "key": [
+            {
+              "column": "stripe_customer_id",
+              "parent_column": "stripe_customer_id"
+            }
+          ],
+          "filters_applied": [
+            "is_test"
+          ],
+          "filters_unapplied": []
+        },
+        "parent_relation": "analytics.main.stg_stripe__customers",
+        "status": "satisfied",
+        "measured": {
+          "output_rows": 368,
+          "output_keys": 368,
+          "output_null_key_rows": 0,
+          "parent_keys": 374,
+          "eligible_parent_keys": 368,
+          "excluded_by_filters": 6,
+          "parents_present": 368,
+          "missing_parents": 0,
+          "unexpected_keys": 0,
+          "coverage": 1.0
+        }
+      },
+      {
+        "model": "stg_plan_catalog",
+        "declared": {
+          "parent": "plan_catalog",
+          "key": [
+            {
+              "column": "price_id",
+              "parent_column": "price_id"
+            }
+          ],
+          "filters_applied": [],
+          "filters_unapplied": []
+        },
+        "parent_relation": "analytics.main.plan_catalog",
+        "status": "satisfied",
+        "measured": {
+          "output_rows": 41,
+          "output_keys": 41,
+          "output_null_key_rows": 0,
+          "parent_keys": 41,
+          "eligible_parent_keys": 41,
+          "excluded_by_filters": 0,
+          "parents_present": 41,
+          "missing_parents": 0,
+          "unexpected_keys": 0,
+          "coverage": 1.0
+        }
+      }
+    ],
+    "judged_namespace": "analytics.main, analytics.raw, analytics.seeds",
+    "notes": [
+      "row population was not compared for int_month_ends (generated in SQL; no parent relation to compare against), metricflow_time_spine (generated in SQL; no parent relation to compare against)"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "2 build result(s) belong to nodes the manifest no longer has, or has since disabled, and are not reported",
+    "no single driving parent could be identified for dim_parent_account (it is driven by a set operation, so it has no single parent), int_bridge_arr_monthly (it is driven by a set operation, so it has no single parent), int_reseller_lines (it is driven by a set operation, so it has no single parent), int_revenue_lines (it is driven by a set operation, so it has no single parent), stg_fx_daily (it is a set operation, so it has no single parent)",
+    "stg_fx_daily: inner join rates on grid.currency = rates.currency AND grid.date_day >= rates.rate_date: its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none",
+    "fct_arr_monthly: left join converted: a join column is read through CTE `grid`, which reduces its rows with a shape dex does not carry into a probe (its cross join months, which can drop rows of `paying_parents`), so probing the physical relation underneath would measure rows the model never joins",
+    "fct_arr_monthly: left join months AS prior_month on prior_month.month_index = months.month_index - 12: a key is rewritten by an expression dex does not measure (only casts and lower, upper and trim are), so its coverage cannot be probed",
+    "fct_arr_naive_monthly: inner join \"analytics\".\"main\".\"stg_stripe__customers\" AS customers: a join column is read through CTE `grid`, which reduces its rows with a shape dex does not carry into a probe (its inner join months on months.month_index >= first_month.first_month_index, which can drop rows of `first_month`), so probing the physical relation underneath would measure rows the model never joins",
+    "fct_arr_naive_monthly: left join customer_month: a USING join with more than one relation already in scope: which one carries the column cannot be determined from the SQL text alone",
+    "fct_arr_naive_monthly: inner join months on months.month_index >= first_month.first_month_index: no conjunctive column-to-column equality",
+    "fct_nrr_account_month: inner join first_paid on first_paid.parent_account_id = cur.parent_account_id AND first_paid.first_paid_index <= cur.month_index: its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none",
+    "fct_nrr_account_month: inner join arr AS prior on prior.parent_account_id = cur.parent_account_id AND prior.month_index = cur.month_index - 12: its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none",
+    "fct_nrr_account_month: inner join arr AS start_arr on start_arr.parent_account_id = cur.parent_account_id AND start_arr.month_index = first_paid.first_paid_index: a join column is read through CTE `first_paid`, which reduces its rows with a shape dex does not carry into a probe (its inner join months on months.month_end = parents.first_paid_month, which can drop rows of `months`), so probing the physical relation underneath would measure rows the model never joins",
+    "fct_nrr_account_month: left join at_first_paid_rates AS fp_rates on fp_rates.parent_account_id = cur.parent_account_id AND fp_rates.month_index = cur.month_index: a join column is read through CTE `at_first_paid_rates`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins",
+    "fct_nrr_account_month: inner join first_paid: a join column is read through CTE `first_paid`, which reduces its rows with a shape dex does not carry into a probe (its inner join months on months.month_end = parents.first_paid_month, which can drop rows of `parents`), so probing the physical relation underneath would measure rows the model never joins",
+    "fct_nrr_account_month: inner join \"analytics\".\"main\".\"stg_fx_daily\" AS fx on fx.date_day = first_paid.month_end AND fx.currency = local_amounts.currency: a join column is read through CTE `first_paid`, which reduces its rows with a shape dex does not carry into a probe (its inner join months on months.month_end = parents.first_paid_month, which can drop rows of `months`), so probing the physical relation underneath would measure rows the model never joins",
+    "fct_nrr_bridge: inner join \"analytics\".\"main\".\"int_month_ends\" AS months: a join column is read through CTE `retention`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins",
+    "fct_nrr_bridge: inner join \"analytics\".\"main\".\"int_month_ends\" AS months: a join column could not be resolved to a physical relation and column",
+    "fct_nrr_bridge: left join bridge AS cur on cur.bridge_step = base.bridge_step AND cur.bridge_key = base.bridge_key AND cur.month_index = base.month_index: a join column could not be resolved to a physical relation and column",
+    "dim_parent_account: left join companies AS top on top.hubspot_company_id = parents.parent_account_id: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "dim_parent_account: left join stripe_parents on stripe_parents.parent_account_id = parents.parent_account_id: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "dim_parent_account: left join reseller_parents on reseller_parents.parent_account_id = parents.parent_account_id: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "dim_parent_account: left join design_partner_parents on design_partner_parents.parent_account_id = parents.parent_account_id: a join column is read through CTE `design_partner_parents`, which reduces its rows with a shape dex does not carry into a probe (a DISTINCT), so probing the physical relation underneath would measure rows the model never joins",
+    "dim_parent_account: left join first_subscription on first_subscription.parent_account_id = parents.parent_account_id: a join column is read through CTE `first_subscription`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins",
+    "dim_parent_account: left join attributes on attributes.parent_account_id = parents.parent_account_id: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "dim_parent_account: left join paid_months on paid_months.parent_account_id = parents.parent_account_id: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "dim_parent_account: left join first_reseller on first_reseller.parent_account_id = parents.parent_account_id: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "dim_parent_account: left join reseller_committed AS reseller_at_first on reseller_at_first.parent_account_id = parents.parent_account_id AND reseller_at_first.month_end = paid_months.first_paid_month: a join column is read through CTE `reseller_committed`, which reduces its rows with a shape dex does not carry into a probe (a DISTINCT), so probing the physical relation underneath would measure rows the model never joins",
+    "dim_parent_account: left join reseller_committed AS reseller_at_last on reseller_at_last.parent_account_id = parents.parent_account_id AND reseller_at_last.month_end = paid_months.last_paid_month: a join column is read through CTE `reseller_committed`, which reduces its rows with a shape dex does not carry into a probe (a DISTINCT), so probing the physical relation underneath would measure rows the model never joins",
+    "dim_parent_account: inner join (SELECT company_name_normalized, ANY_VALUE(parent_account_id) IGNORE NULLS AS parent_account_id FROM companies WHERE lifecycle_stage <> 'partner' GROUP BY company_name_normalized HAVING COUNT(DISTINCT parent_account_id) = 1) AS by_name: a join column is read through a subquery, which reduces its rows with a shape dex does not carry into a probe (a HAVING filter), so probing the physical relation underneath would measure rows the model never joins",
+    "int_dunning_carries: inner join subscriptions AS subs on subs.subscription_id = gaps.subscription_id: a join column could not be resolved to a physical relation and column",
+    "int_dunning_carries: left join items on items.subscription_id = gaps.subscription_id AND items.created_at <= gaps.valued_at AND (items.ended_at IS NULL OR items.ended_at > gaps.valued_at): its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none",
+    "int_dunning_carries: left join \"analytics\".\"main\".\"stg_stripe__coupons\" AS coupons on coupons.coupon_id = subs.coupon_id: a join column could not be resolved to a physical relation and column",
+    "int_dunning_carries: inner join subscriptions AS next_sub on next_sub.stripe_customer_id = ended.stripe_customer_id AND next_sub.subscription_id <> ended.subscription_id AND next_sub.created_at > ended.ended_at AND next_sub.created_at <= ended.ended_at + INTERVAL '30' DAY: its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none",
+    "int_bridge_arr_monthly: inner join months: a join column is read through CTE `local_amounts`, which reduces its rows with a shape dex does not carry into a probe (a grouping modifier (GROUP BY ALL)), so probing the physical relation underneath would measure rows the model never joins",
+    "int_bridge_arr_monthly: inner join \"analytics\".\"main\".\"stg_fx_daily\" AS current_rate on current_rate.date_day = months.month_end AND current_rate.currency = local_amounts.currency: a join column is read through CTE `local_amounts`, which reduces its rows with a shape dex does not carry into a probe (a grouping modifier (GROUP BY ALL)), so probing the physical relation underneath would measure rows the model never joins",
+    "int_bridge_arr_monthly: left join months AS prior_month on prior_month.month_index = months.month_index - 12: a key is rewritten by an expression dex does not measure (only casts and lower, upper and trim are), so its coverage cannot be probed",
+    "int_bridge_arr_monthly: left join \"analytics\".\"main\".\"stg_fx_daily\" AS prior_rate on prior_rate.date_day = prior_month.month_end AND prior_rate.currency = local_amounts.currency: a join column is read through CTE `local_amounts`, which reduces its rows with a shape dex does not carry into a probe (a grouping modifier (GROUP BY ALL)), so probing the physical relation underneath would measure rows the model never joins",
+    "int_bridge_arr_monthly: inner join months on months.month_index BETWEEN atoms.month_index AND atoms.month_index + 2: no conjunctive column-to-column equality",
+    "int_hubspot_canonical_company: inner join canonical: a join column is read through CTE `canonical`, which reduces its rows with a shape dex does not carry into a probe (a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe), so probing the physical relation underneath would measure rows the model never joins",
+    "int_hubspot_canonical_company: inner join parents: a USING join with more than one relation already in scope: which one carries the column cannot be determined from the SQL text alone",
+    "int_hubspot_canonical_company: inner join companies on companies.hubspot_company_id = parent_walk.current_id: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "int_hubspot_canonical_company: inner join canonical AS up on up.hubspot_company_id = companies.parent_company_id: a join column is read through CTE `canonical`, which reduces its rows with a shape dex does not carry into a probe (a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe), so probing the physical relation underneath would measure rows the model never joins",
+    "int_hubspot_canonical_company: inner join folds on folds.hubspot_company_id = fold_walk.current_id: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "int_usage_rated_monthly: inner join \"analytics\".\"main\".\"int_stripe_customer_spine\" AS spine: a join column is read through CTE `tiered`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins",
+    "int_usage_rated_monthly: inner join \"analytics\".\"main\".\"plan_catalog\" AS overage on overage.component = 'overage' AND overage.tier = tiered.tier AND overage.currency = spine.currency: its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none",
+    "int_usage_rated_monthly: inner join \"analytics\".\"main\".\"int_month_ends\" AS months on months.month_start = billable.month_start: a join column is read through CTE `billable`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins",
+    "int_usage_rated_monthly: inner join platform_items on platform_items.stripe_customer_id = billable.stripe_customer_id AND platform_items.created_at <= months.month_end_at AND (platform_items.ended_at IS NULL OR platform_items.ended_at > months.month_start_at): its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none",
+    "int_usage_rated_monthly: inner join \"analytics\".\"main\".\"plan_catalog\" AS catalog on catalog.price_id = items.price_id AND catalog.component = 'platform': its condition filters as well as pairing keys (a conjunct that is not a column-to-column equality), and an overlap probe on the keys alone would count the rows that filter excludes as matches, hiding the rows left with none",
+    "int_reseller_customer_map: left join by_name on by_name.company_name_normalized = names.end_customer_name_normalized: a join column is read through CTE `by_name`, which reduces its rows with a shape dex does not carry into a probe (a HAVING filter), so probing the physical relation underneath would measure rows the model never joins",
+    "int_reseller_customer_map: left join by_override on by_override.source_key = names.reseller || '|' || names.end_customer_name: no conjunctive column-to-column equality",
+    "int_parent_arr_local_monthly: left join monthly: a join column is read through CTE `grid`, which reduces its rows with a shape dex does not carry into a probe (its cross join \"analytics\".\"main\".\"int_month_ends\" AS months, which can drop rows of `keys`), so probing the physical relation underneath would measure rows the model never joins",
+    "int_revenue_lines: inner join spine: a join column could not be resolved to a physical relation and column",
+    "int_revenue_lines: inner join months on months.month_end_at >= lines.period_start_at AND months.month_end_at < lines.period_end_at: no conjunctive column-to-column equality",
+    "int_revenue_lines: inner join months on months.month_end_at >= carries.gap_start_at AND months.month_end_at < carries.gap_end_at: no conjunctive column-to-column equality",
+    "int_stripe_customer_spine: left join companies on companies.hubspot_company_id = resolved.matched_company_id: a join column could not be resolved to a physical relation and column",
+    "int_stripe_customer_spine: left join by_metadata: a join column is read through CTE `by_metadata`, which reduces its rows with a shape dex does not carry into a probe (a join beside its filter or grouping), so probing the physical relation underneath would measure rows the model never joins",
+    "int_stripe_customer_spine: left join by_domain: a USING join with more than one relation already in scope: which one carries the column cannot be determined from the SQL text alone",
+    "int_stripe_customer_spine: left join by_override: a USING join with more than one relation already in scope: which one carries the column cannot be determined from the SQL text alone",
+    "int_stripe_customer_spine: inner join unique_domains on unique_domains.domain = customers.email_domain: a join column is read through CTE `unique_domains`, which reduces its rows with a shape dex does not carry into a probe (a HAVING filter), so probing the physical relation underneath would measure rows the model never joins",
+    "int_stripe_customer_spine: inner join companies on companies.hubspot_company_id = metadata_keys.company_key: a join column is read through a CTE whose body is a UNION or another set operation, which is not a warehouse relation and has no single physical column to probe",
+    "int_subscription_arr_monthly: inner join items on items.subscription_id = subscriptions.subscription_id: a join column could not be resolved to a physical relation and column",
+    "int_subscription_arr_monthly: inner join months on subscriptions.created_at <= months.month_end_at AND (subscriptions.ended_at IS NULL OR subscriptions.ended_at > months.month_end_at) AND items.created_at <= months.month_end_at AND (items.ended_at IS NULL OR items.ended_at > months.month_end_at) AND NOT COALESCE(subscriptions.trial_end_at > months.month_end_at, FALSE): no conjunctive column-to-column equality",
+    "int_subscription_arr_monthly: left join \"analytics\".\"main\".\"stg_stripe__coupons\" AS coupons on coupons.coupon_id = subscriptions.coupon_id: a join column could not be resolved to a physical relation and column",
+    "the declared additivity on dim_parent_account was not checked: there is no entity to order it by; declare a `time` role and a `foreign_key` role, or a composite grain naming both",
+    "the declared additivity on int_reseller_lines was not checked: there is no entity to order it by; declare a `time` role and a `foreign_key` role, or a composite grain naming both",
+    "the declared population on int_stripe_customer_spine names column(s) the built relation does not have, so it was not checked: is_test; a column a model aggregates away cannot carry its population rule into the result, so that rule is checked upstream or not at all",
+    "the declared additivity of stg_reseller__spacing.gross_minor was not checked: only 0 consecutive observation(s) within end_customer_name ordered by period_month, and the cumulative detector needs 20",
+    "the declared additivity of stg_reseller__spacing.margin_minor was not checked: only 0 consecutive observation(s) within end_customer_name ordered by period_month, and the cumulative detector needs 20",
+    "the declared additivity of stg_stripe__credit_notes.amount was not checked: only 0 consecutive observation(s) within invoice_id ordered by created_at, and the cumulative detector needs 20"
+  ],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

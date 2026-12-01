@@ -126,7 +126,8 @@ def check(root: Path, warehouse: str | None = None) -> dict:
        critical finding);
     3. every metric of the semantic layer answers through ``dex explore semantic query``;
     4. with a committed ``.dex/snapshot.json`` (Phase 5, #6), ``dex maintain check``: no
-       blocking drift against the accepted baseline.
+       blocking drift against the accepted baseline, the Standing Findings and the recurring
+       join movements of ``choam_nrr.drift`` set aside (each is listed with its reason).
     """
     root = Path(root).resolve()
     db = warehouse_path(root, warehouse)
@@ -178,8 +179,18 @@ def check(root: Path, warehouse: str | None = None) -> dict:
 
     drift = {"ran": False, "reason": "no committed .dex/snapshot.json (Phase 5, #6)"}
     if (root / ".dex" / "snapshot.json").exists():
+        from choam_nrr import drift as drift_mod
+
         result = dex.run(root, "maintain", "check", warehouse=db)
-        drift = {"ran": True, **_summarize_findings(result["data"].get("findings", []))}
+        found = result["data"].get("findings", [])
+        drift = {"ran": True, **_summarize_findings(found)}
+        drift["blocking"] = [
+            {k: f.get(k) for k in ("axis", "code", "identifier", "severity", "detail")}
+            for f in drift_mod.blocking_drift(found)
+        ]
+        classified = drift_mod.classify(found)
+        drift["standing"] = sorted(classified["standing"])
+        drift["recurring"] = sorted(classified["recurring"])
         if drift["blocking"]:
             problems.append("dex maintain check reported blocking drift")
 

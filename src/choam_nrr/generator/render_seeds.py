@@ -1,4 +1,4 @@
-"""Reviewed seeds: account overrides and the plan catalogue."""
+"""Reviewed seeds: account overrides, the plan catalogue and the reviewed parent companies."""
 
 from __future__ import annotations
 
@@ -60,4 +60,29 @@ def render(world: World, root: Path, seed: int) -> dict[str, int]:
         ],
         cat,
     )
-    return {"seed_account_overrides": n, "seed_plan_catalog": m}
+    # The corporate groups finance reviewed for the published numbers: every HubSpot company
+    # that is another company's parent at export. A parent not listed here is a hierarchy
+    # nobody reviewed yet (Phase 5, #6: a re-parent restates history).
+    children: dict[int, int] = {}
+    for c in world.companies:
+        if c.parent_id is not None:
+            children[c.parent_id] = children.get(c.parent_id, 0) + 1
+    rng = rng_for(seed, "render-seeds-parents")
+    k = write_csv(
+        root / "seeds" / "reviewed_parent_companies.csv",
+        ["hubspot_company_id", "child_companies", "reviewed_by", "reviewed_at"],
+        [
+            [
+                pid,
+                n_children,
+                rng.choice(["revops", "finance"]),
+                clock.first_day(clock.N_MONTHS - 1).isoformat(),
+            ]
+            for pid, n_children in sorted(children.items())
+        ],
+    )
+    return {
+        "seed_account_overrides": n,
+        "seed_plan_catalog": m,
+        "seed_reviewed_parent_companies": k,
+    }

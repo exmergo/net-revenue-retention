@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "plan_id": "p79e81bf2f2",
+  "created_at": "2026-12-01T04:13:02.939692+00:00",
+  "intent": "BR-9 follow-up (#6): restore BR-1's Population assumption on stg_reseller__fremen, which BR-9's declaration replaced instead of extending",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "models/staging/resellers/stg_reseller__fremen.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_reseller__fremen\n    description: 'Fremen Distribution GmbH statements: one row per period x end customer x product. EUR; German headers and 1.234,50 amounts; net = gross x (100 - Provision %) / 100, floored to the cent.'\n    config:\n      meta:\n        dex:\n          grain:\n            - period_month\n            - end_customer_name\n            - product_raw\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n          assumptions:\n            - decision: Population\n              chosen: every line of the Fremen statements as found (no other reseller's lines are its parent)\n              evidence: contract\n              detail: 'docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product.'\n              column: period_month\n            - decision: Fremen's November 2026 statement format\n              chosen: read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)\n              evidence: data\n              detail: 'maintain check (#6): column_added Kunde on raw.reseller_fremen; every statement before November keeps parsing exactly as before'\n              column: end_customer_name\n    columns:\n      - name: reseller\n        description: 'Reseller key: fremen, guild or spacing.'\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: reseller_name\n        description: The reseller's legal name.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: period_month\n        description: First day of the statement period (service month).\n        config:\n          meta:\n            dex:\n              role: time\n      - name: end_customer_name\n        description: End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product_raw\n        description: Product label as the statement wrote it.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product\n        description: platform, seats (committed) or credits (usage).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: tier\n        description: Platform tier (sietch, landsraad, imperium) where the label carries it.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: quantity\n        description: Units on the line.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: currency\n        description: Statement currency (eur).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: gross_minor\n        description: Gross amount, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:EUR\n      - name: margin_minor\n        description: Reseller margin, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:EUR\n      - name: net_minor\n        description: Revenue to CHOAM AI, net of the reseller's margin, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:EUR\n      - name: statement_version\n        description: Statement version kept (the latest per period).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: source_file\n        description: Raw file the line came from.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": "34027e69314ecf934777f69d3a2baf3101fbd9d28ee76859c86aa20c84081a77",
+      "op": "upsert",
+      "kind": "schema_yml"
+    }
+  ],
+  "applied_at": "2026-12-01T04:13:03.541103+00:00",
+  "refactor_models": null,
+  "refactor_baseline_ready": null,
+  "comparisons": {},
+  "identifier_conversions": null,
+  "change_scope": null,
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": null,
+  "retirement": null,
+  "toggle": null
+}

@@ -1,0 +1,253 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p79e81bf2f2",
+    "intent": "BR-9 follow-up (#6): restore BR-1's Population assumption on stg_reseller__fremen, which BR-9's declaration replaced instead of extending",
+    "edit_count": 1,
+    "paths": [
+      "models/staging/resellers/stg_reseller__fremen.yml"
+    ],
+    "plan_path": ".dex/plans/p79e81bf2f2.json",
+    "decisions": [
+      {
+        "model": "stg_reseller__fremen",
+        "decision": "Population",
+        "chosen": "every line of the Fremen statements as found (no other reseller's lines are its parent)",
+        "evidence": "contract",
+        "column": "period_month",
+        "detail": "docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product."
+      },
+      {
+        "model": "stg_reseller__fremen",
+        "decision": "Fremen's November 2026 statement format",
+        "chosen": "read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)",
+        "evidence": "data",
+        "column": "end_customer_name",
+        "detail": "maintain check (#6): column_added Kunde on raw.reseller_fremen; every statement before November keeps parsing exactly as before"
+      }
+    ],
+    "declarations": {
+      "stg_reseller__fremen": {
+        "drafted": {
+          "grain": {
+            "value": null,
+            "withheld": "reseller_fremen has no proven unique key in the cache"
+          },
+          "columns": {
+            "source_file": {
+              "from": "reseller_fremen._source_file",
+              "nullable": {
+                "value": false,
+                "evidence": "reseller_fremen._source_file held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "reseller_fremen.Betrag brutto (EUR)",
+              "used_in": [
+                "case"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "reseller_fremen",
+              "profiled": true,
+              "identifier": "analytics.raw.reseller_fremen"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "reseller_fremen.betrag brutto (eur)",
+              "this_model": [
+                {
+                  "usage": "case",
+                  "expression": "TRIM(\"betrag brutto (eur)\") LIKE '%,__'"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": {
+              "model": "stg_reseller__guild",
+              "key": {
+                "period_month": "period_month",
+                "end_customer_name": "end_customer_name",
+                "product_raw": "product_raw"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key"
+            ],
+            "detail": "end_customer_name, period_month, product_raw is unique on stg_reseller__guild (its declared grain) (grain: declared)",
+            "drafted": true,
+            "alternatives": [
+              {
+                "model": "stg_reseller__spacing",
+                "evidence": "unique_key"
+              }
+            ],
+            "driving_relation": "reseller_fremen",
+            "drives_from_parent": false
+          }
+        },
+        "declared": {
+          "description": "Fremen Distribution GmbH statements: one row per period x end customer x product. EUR; German headers and 1.234,50 amounts; net = gross x (100 - Provision %) / 100, floored to the cent.",
+          "grain": [
+            "period_month",
+            "end_customer_name",
+            "product_raw"
+          ],
+          "population": {
+            "rule": "Every row of its source, as the description says; nothing is filtered."
+          },
+          "assumptions": [
+            {
+              "decision": "Population",
+              "chosen": "every line of the Fremen statements as found (no other reseller's lines are its parent)",
+              "evidence": "contract",
+              "detail": "docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product.",
+              "column": "period_month"
+            },
+            {
+              "decision": "Fremen's November 2026 statement format",
+              "chosen": "read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)",
+              "evidence": "data",
+              "detail": "maintain check (#6): column_added Kunde on raw.reseller_fremen; every statement before November keeps parsing exactly as before",
+              "column": "end_customer_name"
+            }
+          ],
+          "columns": {
+            "reseller": {
+              "description": "Reseller key: fremen, guild or spacing.",
+              "role": "dimension"
+            },
+            "reseller_name": {
+              "description": "The reseller's legal name.",
+              "role": "attribute"
+            },
+            "period_month": {
+              "description": "First day of the statement period (service month).",
+              "role": "time"
+            },
+            "end_customer_name": {
+              "description": "End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).",
+              "role": "attribute"
+            },
+            "product_raw": {
+              "description": "Product label as the statement wrote it.",
+              "role": "attribute"
+            },
+            "product": {
+              "description": "platform, seats (committed) or credits (usage).",
+              "role": "dimension"
+            },
+            "tier": {
+              "description": "Platform tier (sietch, landsraad, imperium) where the label carries it.",
+              "role": "dimension"
+            },
+            "quantity": {
+              "description": "Units on the line.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "count"
+            },
+            "currency": {
+              "description": "Statement currency (eur).",
+              "role": "dimension"
+            },
+            "gross_minor": {
+              "description": "Gross amount, minor units.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:EUR"
+            },
+            "margin_minor": {
+              "description": "Reseller margin, minor units.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:EUR"
+            },
+            "net_minor": {
+              "description": "Revenue to CHOAM AI, net of the reseller's margin, minor units.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:EUR"
+            },
+            "statement_version": {
+              "description": "Statement version kept (the latest per period).",
+              "role": "attribute"
+            },
+            "source_file": {
+              "description": "Raw file the line came from.",
+              "role": "attribute"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      }
+    },
+    "generated_tests": {
+      "render_tests": false,
+      "counts": {
+        "not_rendered": 1
+      },
+      "tests": [
+        {
+          "model": "stg_reseller__fremen",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "3582dacdf63ee7c8",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        }
+      ]
+    },
+    "next": "review the diffs, then `transform apply p79e81bf2f2`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "'stg_reseller__fremen' declares no population.parent; dex drafts stg_reseller__guild (period_month -> stg_reseller__guild.period_month, end_customer_name -> stg_reseller__guild.end_customer_name, product_raw -> stg_reseller__guild.product_raw) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption. Its rows are driven from reseller_fremen, outside stg_reseller__guild's lineage, so its keys are whatever that relation holds"
+  ],
+  "diffs": [
+    {
+      "path": "models/staging/resellers/stg_reseller__fremen.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/resellers/stg_reseller__fremen.yml\n+++ b/models/staging/resellers/stg_reseller__fremen.yml\n@@ -13,6 +13,11 @@\n           population:\n             rule: Every row of its source, as the description says; nothing is filtered.\n           assumptions:\n+            - decision: Population\n+              chosen: every line of the Fremen statements as found (no other reseller's lines are its parent)\n+              evidence: contract\n+              detail: 'docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product.'\n+              column: period_month\n             - decision: Fremen's November 2026 statement format\n               chosen: read the end customer from `Endkunde` or `Kunde`, and parse amounts by their decimal mark (`1.234,50` or `1,234.50`)\n               evidence: data\n",
+      "additions": 5,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

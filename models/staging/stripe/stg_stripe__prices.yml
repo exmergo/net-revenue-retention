@@ -10,6 +10,12 @@ models:
             - price_id
           population:
             rule: Every row of its source, as the description says; nothing is filtered.
+          assumptions:
+            - decision: Which prices the model holds
+              chosen: every Stripe price, catalogued or not; it is not a child of stg_plan_catalog
+              evidence: contract
+              detail: a price missing from the reviewed catalogue is a coverage finding, held by the relationships test on stg_stripe__subscription_items.price_id (#6), never a row to drop here; November 2026 brought three such prices (Agent seat)
+              column: price_id
     columns:
       - name: price_id
         description: Stripe price id.

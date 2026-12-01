@@ -1,0 +1,47 @@
+{
+  "cap": {
+    "elided": 2,
+    "generated": 20,
+    "limit": 20
+  },
+  "complete": true,
+  "connector": "duckdb",
+  "counts": {
+    "caught_downstream": 5,
+    "generated": 20,
+    "killed": 0,
+    "not_run": 0,
+    "rejected": 0,
+    "survived": 15
+  },
+  "downstream": true,
+  "downstream_tests": {
+    "test.choam_nrr.assert_bridge_sums_naive_to_governed": "98751a1fc13b3fe4",
+    "test.choam_nrr.assert_capped_le_base": "14c0f33610ef46e1",
+    "test.choam_nrr.assert_every_parent_has_a_source": "f134cd404756b316",
+    "test.choam_nrr.assert_grr_le_nrr": "02daf5f231175bb5",
+    "test.choam_nrr.assert_movements_tie_to_nrr": "18b1333183507d8d",
+    "test.choam_nrr.not_null_dim_parent_account_parent_account_id.8990d9e971": "52fe9dc6897171be",
+    "test.choam_nrr.relationships_fct_arr_movements_parent_account_id__parent_account_id__ref_dim_parent_account_.fa9b1b39f1": "8f7d8e569adba2af",
+    "test.choam_nrr.relationships_fct_nrr_account_month_parent_account_id__parent_account_id__ref_dim_parent_account_.4cb1391a09": "a489e0845a02a0c9",
+    "test.choam_nrr.relationships_int_reseller_customer_map_parent_account_id__parent_account_id__ref_dim_parent_account_.1d3b63a860": "5708fe314330e5f3",
+    "test.choam_nrr.relationships_int_revenue_lines_parent_account_id__parent_account_id__ref_dim_parent_account_.aa3bbc68e0": "f9d8742dba8db0df",
+    "test.choam_nrr.relationships_int_stripe_customer_spine_parent_account_id__parent_account_id__ref_dim_parent_account_.c635806a3f": "b29170a73e7d01d2",
+    "test.choam_nrr.relationships_int_stripe_workspace_map_parent_account_id__parent_account_id__ref_dim_parent_account_.e806f2543c": "e6d504a42e99a61f",
+    "test.choam_nrr.unique_dim_parent_account_parent_account_id.c3eb0c8c11": "40d546d42dc380aa"
+  },
+  "engine_version": "1.19.2",
+  "equivalence_checked": true,
+  "incremental_counts": null,
+  "incremental_score": null,
+  "model": "fct_arr_monthly",
+  "model_id": "model.choam_nrr.fct_arr_monthly",
+  "not_run": 0,
+  "recorded_at": "2026-12-01T04:04:00+00:00",
+  "score": 0.0,
+  "score_with_downstream": 0.25,
+  "sql_digest": "7b60826105d2e20e",
+  "survivors": 15,
+  "tests_digest": "2c57ad3989463ea4",
+  "unsupported_sites": 0
+}

@@ -1,0 +1,79 @@
+{
+  "month": "2026-11",
+  "seed": 20240601,
+  "schema": {
+    "fremen": {
+      "file": "raw/resellers/fremen/2026-11.csv",
+      "renamed": {
+        "Endkunde": "Kunde"
+      },
+      "amount_format": {
+        "before": "1.234,50",
+        "after": "1,234.50"
+      },
+      "rows": 69,
+      "rows_at_or_over_1000_eur": 0
+    }
+  },
+  "semantic": {
+    "agent_seat_prices": {
+      "usd": "price_ur9ULi01MupNZ7tr00000000",
+      "eur": "price_Nu2E1XQZFIkbdtYW00000000",
+      "gbp": "price_MPLaluB3L11pHEj710000000"
+    },
+    "agent_seat_items": [
+      "si_1wG1ZoUOTtBRQl",
+      "si_2bfUppuP2hiiQY",
+      "si_6wKxxA45H1TnIX",
+      "si_7KXlfFwpKjw3x9",
+      "si_8SHp4tqCRTmhqw",
+      "si_IxELJzZmeIxJpd",
+      "si_RrhYmSKVEksR9M",
+      "si_TQu2vUmbYLS4kW",
+      "si_ceFr8kIH9TUoIA",
+      "si_kpQaTFrSl6bKvM",
+      "si_mWkjyEcSYa6W8c",
+      "si_vcUiy3kRFTDm0a"
+    ],
+    "agent_seat_subscriptions": [
+      "sub_0J6E1azS16IqQh",
+      "sub_1Ex4N4ckvslRsB",
+      "sub_FjEQRop9AxN0Hn",
+      "sub_H81x339CEqbNYt",
+      "sub_ILtmZ9z8i6wRUD",
+      "sub_QTdDMiJSGvPaLw",
+      "sub_TJNigBpyCN2BHc",
+      "sub_cjN0YFDvtOMONM",
+      "sub_g89UZKK63wo0Dt",
+      "sub_jxMY4szkxInmw7",
+      "sub_l5sus9ttQBV17R",
+      "sub_wAoL0zufrM3VnT"
+    ]
+  },
+  "spine": {
+    "reparented": [
+      {
+        "hubspot_company_id": "7410044114",
+        "new_parent_company_id": "7410041237",
+        "child_first_paid_month": "2025-12",
+        "child_arr_oct_2026": "52374.52"
+      },
+      {
+        "hubspot_company_id": "7410010960",
+        "new_parent_company_id": "7410038497",
+        "child_first_paid_month": "2025-11",
+        "child_arr_oct_2026": "14950.37"
+      }
+    ]
+  },
+  "volume": {
+    "november_rows": 5973,
+    "september_redelivered_rows": 5921,
+    "september_dropped_days_backfilled": 2614,
+    "september_backfilled_credits": 582596,
+    "backfill_ingested": [
+      "2026-11-18T13:00:00Z",
+      "2026-11-18T15:22:14Z"
+    ]
+  }
+}

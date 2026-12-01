@@ -49,9 +49,50 @@ def _load(args) -> int:
 def _build(args) -> int:
     from choam_nrr.build import build
 
-    summary = build(args.root, args.warehouse)
+    summary = build(args.root, args.warehouse, load_raw=not args.skip_load)
     print(json.dumps(summary, indent=2))
     return 0 if summary["success"] else 1
+
+
+def _check(args) -> int:
+    from choam_nrr.lifecycle import check
+
+    record = check(args.root, args.warehouse)
+    print(json.dumps(record, indent=2))
+    return 0 if record["success"] else 1
+
+
+def _questions(args) -> int:
+    from choam_nrr.recipes import RECIPES
+
+    width = max(map(len, RECIPES))
+    for name, summary in RECIPES.items():
+        print(f"{name.ljust(width)}  {summary}")
+    return 0
+
+
+def _question(args) -> int:
+    from choam_nrr.dex import DexError
+    from choam_nrr.recipes import RecipeError, answer, render
+
+    try:
+        envelope = answer(
+            args.root,
+            args.recipe,
+            name=" ".join(args.name) or None,
+            month=args.month,
+            limit=args.limit,
+            warehouse=args.warehouse,
+            withhold_names=args.withhold_names,
+        )
+    except (RecipeError, DexError) as exc:
+        print(f"choam-nrr question {args.recipe}: {exc}", file=sys.stderr)
+        return 2
+    if args.format == "json":
+        print(json.dumps(envelope, indent=2, default=str))
+    else:
+        print(render(envelope))
+    return 0
 
 
 def _scope(args) -> int:
@@ -80,11 +121,39 @@ def main(argv: list[str] | None = None) -> int:
     )
     ld.set_defaults(func=_load)
     bd = sub.add_parser(
-        "build", help="dbt build the governed models and data tests into the warehouse"
+        "build",
+        help="load raw/, then dbt build the governed models and tests via `dex transform build "
+        "--verify`",
     )
     bd.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
     bd.add_argument("--warehouse", default=None, help="DuckDB file (default: as for load)")
+    bd.add_argument("--skip-load", action="store_true", help="build the warehouse as loaded")
     bd.set_defaults(func=_build)
+    ck = sub.add_parser(
+        "check",
+        help="hold the build to Dex: maintain verify, every metric answers, drift vs snapshot",
+    )
+    ck.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
+    ck.add_argument("--warehouse", default=None, help="DuckDB file (default: as for load)")
+    ck.set_defaults(func=_check)
+    qs = sub.add_parser("questions", help="list the question recipes")
+    qs.set_defaults(func=_questions)
+    qn = sub.add_parser("question", help="answer a question recipe from governed metrics")
+    qn.add_argument("recipe", help="one of `choam-nrr questions`")
+    qn.add_argument("name", nargs="*", help="account: a parent account name or id")
+    qn.add_argument("--month", default=None, help="YYYY-MM (default: latest complete month)")
+    qn.add_argument("--limit", type=int, default=10, help="accounts: leaderboard length")
+    qn.add_argument(
+        "--format", choices=("table", "json"), default="table", help="table view or JSON envelope"
+    )
+    qn.add_argument(
+        "--withhold-names",
+        action="store_true",
+        help="print parent ids instead of names (for evidence committed to the repo)",
+    )
+    qn.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
+    qn.add_argument("--warehouse", default=None, help="DuckDB file (default: as for load)")
+    qn.set_defaults(func=_question)
     sc = sub.add_parser(
         "scope", help="replay the Phase 2 Dex session into .dex/review/ and docs/data-quality.md"
     )

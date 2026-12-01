@@ -179,15 +179,16 @@ def subscription_arr_micro(sub: Subscription, t: int, prices: dict, pct_of: dict
     return total
 
 
-def dunning_carries(subs: list[Subscription]) -> list[tuple[Subscription, int, int]]:
-    """(cancelled subscription, gap start, gap end) for each cancel + re-subscribe <= 30 days."""
+def dunning_carries(
+    subs: list[Subscription], window: int = DUNNING_WINDOW
+) -> list[tuple[Subscription, int, int]]:
+    """(cancelled subscription, gap start, gap end) for each cancel + re-subscribe within
+    ``window`` seconds (the governed policy: 30 days; the sensitivity recipe also reads 0 and 60)."""
     out = []
     for s1 in subs:
         if s1.ended is None:
             continue
-        nxt = [
-            s2 for s2 in subs if s2 is not s1 and s1.ended < s2.created <= s1.ended + DUNNING_WINDOW
-        ]
+        nxt = [s2 for s2 in subs if s2 is not s1 and s1.ended < s2.created <= s1.ended + window]
         if nxt:
             out.append((s1, s1.ended, min(s2.created for s2 in nxt)))
     return out

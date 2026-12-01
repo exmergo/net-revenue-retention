@@ -1,0 +1,714 @@
+{
+  "recipe": "account",
+  "question": "One parent account: ARR history, child customers, reseller names, sources",
+  "period": {
+    "month": "2026-10",
+    "base_month": "2025-10",
+    "trend": null,
+    "latest_complete_month": "2026-10"
+  },
+  "metrics": [
+    "arr_committed_reported_currency",
+    "arr_usage_reported_currency",
+    "arr_reported_currency",
+    "arr_committed",
+    "arr_usage",
+    "arr",
+    "nrr",
+    "grr",
+    "nrr_base_arr",
+    "nrr_retained_arr",
+    "eligible_parents"
+  ],
+  "coverage": {
+    "months_with_arr": 27,
+    "stripe_customers": 4,
+    "reseller_end_customer_names": 0,
+    "in_nrr_base": true
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore query",
+      "name": "find_parent",
+      "why": "Resolving a name to a parent account is a lookup, not a metric.",
+      "sql": "select parent_account_id, parent_account_name, motion, channel, reseller, segment, country,\n       strftime(first_paid_month, '%Y-%m') as first_paid_month,\n       strftime(last_paid_month, '%Y-%m') as last_paid_month, is_unmapped_placeholder\nfrom main.dim_parent_account\nwhere first_paid_month is not null\n  and (parent_account_id = '7410056992' or lower(parent_account_name) like '%7410056992%')\norder by parent_account_name",
+      "rows": 1
+    },
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "arr_committed_reported_currency",
+        "arr_usage_reported_currency",
+        "arr_reported_currency",
+        "arr_committed",
+        "arr_usage",
+        "arr"
+      ],
+      "group_by": [
+        "metric_time__month"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2024-06-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01' AND {{ Entity('parent_account') }} = '7410056992'",
+      "rows": 29
+    },
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr",
+        "grr",
+        "nrr_base_arr",
+        "nrr_retained_arr",
+        "eligible_parents"
+      ],
+      "group_by": [
+        "metric_time__month",
+        "nrr_account_month__account_class",
+        "nrr_account_month__nrr_scope"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2026-10-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01' AND {{ Entity('parent_account') }} = '7410056992'",
+      "rows": 1
+    },
+    {
+      "via": "dex explore query",
+      "name": "account_stripe_customers",
+      "why": "The spine's Stripe customers of one parent: rows, not a metric.",
+      "sql": "select stripe_customer_id, currency, resolved_by, hubspot_company_id\nfrom main.int_stripe_customer_spine\nwhere parent_account_id = '7410056992'\norder by stripe_customer_id",
+      "rows": 4
+    },
+    {
+      "via": "dex explore query",
+      "name": "account_reseller_names",
+      "why": "Reseller end-customer names mapped to one parent, counted per reseller (the names are PII-flagged by Dex's firewall).",
+      "sql": "select reseller, resolved_by, count(*) as names\nfrom main.int_reseller_customer_map\nwhere parent_account_id = '7410056992'\ngroup by all\norder by all",
+      "rows": 0
+    },
+    {
+      "via": "dex explore query",
+      "name": "account_sources",
+      "why": "Revenue lines by source system: a composition of the governed balance.",
+      "sql": "select lines.revenue_source, lines.component, count(*) as lines,\n       round(sum(lines.committed_arr_micro * fx.usd_per_unit * 0.0001), 2) as committed_arr_usd,\n       round(sum(lines.usage_amount_minor * fx.usd_per_unit * 0.01), 2) as usage_month_usd\nfrom main.int_revenue_lines as lines\njoin main.stg_fx_daily as fx\n    on fx.date_day = lines.month_end and fx.currency = lines.currency\nwhere lines.parent_account_id = '7410056992' and lines.month_end = (date '2026-10-01' + interval 1 month - interval 1 day)::date\ngroup by all\norder by all",
+      "rows": 3
+    }
+  ],
+  "result": {
+    "month": "2026-10",
+    "parent_account_id": "7410056992",
+    "name": "[withheld] 7410056992",
+    "motion": "direct",
+    "channel": "direct",
+    "reseller": null,
+    "segment": "Enterprise",
+    "country": "United States",
+    "first_paid_month": "2024-08",
+    "last_paid_month": "2026-10",
+    "nrr_scope": "headline",
+    "class": "expanding",
+    "nrr": 2.465548,
+    "grr": 1.0,
+    "base_arr": "34191.72",
+    "current_arr": "84301.32",
+    "stripe_customers": [
+      {
+        "stripe_customer_id": "cus_E96yRqiPUVINRs",
+        "currency": "usd",
+        "resolved_by": "metadata"
+      },
+      {
+        "stripe_customer_id": "cus_KhIUXFtgaGqUFN",
+        "currency": "usd",
+        "resolved_by": "metadata"
+      },
+      {
+        "stripe_customer_id": "cus_T2u5UHT2d4jNRn",
+        "currency": "usd",
+        "resolved_by": "metadata"
+      },
+      {
+        "stripe_customer_id": "cus_tDUjKhnwcD2Ykl",
+        "currency": "usd",
+        "resolved_by": "email_domain"
+      }
+    ],
+    "reseller_end_customer_names": [],
+    "sources": [
+      {
+        "revenue_source": "manual_invoice",
+        "component": "committed",
+        "lines": 1,
+        "committed_arr_usd": "39924.00",
+        "usage_month_usd": "0.00"
+      },
+      {
+        "revenue_source": "subscription",
+        "component": "committed",
+        "lines": 1,
+        "committed_arr_usd": "43392.00",
+        "usage_month_usd": "0.00"
+      },
+      {
+        "revenue_source": "usage_metering",
+        "component": "usage",
+        "lines": 1,
+        "committed_arr_usd": "0.00",
+        "usage_month_usd": "66.85"
+      }
+    ],
+    "history": {
+      "2024-08": {
+        "committed": "3624.00",
+        "usage": "0.00",
+        "total": "3624.00",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2024-09": {
+        "committed": "3624.00",
+        "usage": "171.08",
+        "total": "3795.08",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2024-10": {
+        "committed": "18036.00",
+        "usage": "311.52",
+        "total": "18347.52",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2024-11": {
+        "committed": "18036.00",
+        "usage": "501.76",
+        "total": "18537.76",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2024-12": {
+        "committed": "18036.00",
+        "usage": "545.72",
+        "total": "18581.72",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2025-01": {
+        "committed": "31044.00",
+        "usage": "635.60",
+        "total": "31679.60",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2025-02": {
+        "committed": "31044.00",
+        "usage": "637.04",
+        "total": "31681.04",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2025-03": {
+        "committed": "31392.00",
+        "usage": "646.88",
+        "total": "32038.88",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2025-04": {
+        "committed": "31392.00",
+        "usage": "673.56",
+        "total": "32065.56",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2025-05": {
+        "committed": "31392.00",
+        "usage": "743.24",
+        "total": "32135.24",
+        "committed_constant": null,
+        "usage_constant": null,
+        "total_constant": null
+      },
+      "2025-06": {
+        "committed": "31860.00",
+        "usage": "769.88",
+        "total": "32629.88",
+        "committed_constant": "31860.00",
+        "usage_constant": "769.88",
+        "total_constant": "32629.88"
+      },
+      "2025-07": {
+        "committed": "32328.00",
+        "usage": "775.20",
+        "total": "33103.20",
+        "committed_constant": "32328.00",
+        "usage_constant": "775.20",
+        "total_constant": "33103.20"
+      },
+      "2025-08": {
+        "committed": "32328.00",
+        "usage": "775.28",
+        "total": "33103.28",
+        "committed_constant": "32328.00",
+        "usage_constant": "775.28",
+        "total_constant": "33103.28"
+      },
+      "2025-09": {
+        "committed": "32328.00",
+        "usage": "887.96",
+        "total": "33215.96",
+        "committed_constant": "32328.00",
+        "usage_constant": "887.96",
+        "total_constant": "33215.96"
+      },
+      "2025-10": {
+        "committed": "33264.00",
+        "usage": "927.72",
+        "total": "34191.72",
+        "committed_constant": "33264.00",
+        "usage_constant": "927.72",
+        "total_constant": "34191.72"
+      },
+      "2025-11": {
+        "committed": "33264.00",
+        "usage": "1097.44",
+        "total": "34361.44",
+        "committed_constant": "33264.00",
+        "usage_constant": "1097.44",
+        "total_constant": "34361.44"
+      },
+      "2025-12": {
+        "committed": "33612.00",
+        "usage": "1214.72",
+        "total": "34826.72",
+        "committed_constant": "33612.00",
+        "usage_constant": "1214.72",
+        "total_constant": "34826.72"
+      },
+      "2026-01": {
+        "committed": "34548.00",
+        "usage": "1522.64",
+        "total": "36070.64",
+        "committed_constant": "34548.00",
+        "usage_constant": "1522.64",
+        "total_constant": "36070.64"
+      },
+      "2026-02": {
+        "committed": "35484.00",
+        "usage": "1805.04",
+        "total": "37289.04",
+        "committed_constant": "35484.00",
+        "usage_constant": "1805.04",
+        "total_constant": "37289.04"
+      },
+      "2026-03": {
+        "committed": "79788.00",
+        "usage": "1329.60",
+        "total": "81117.60",
+        "committed_constant": "79788.00",
+        "usage_constant": "1329.60",
+        "total_constant": "81117.60"
+      },
+      "2026-04": {
+        "committed": "80376.00",
+        "usage": "719.60",
+        "total": "81095.60",
+        "committed_constant": "80376.00",
+        "usage_constant": "719.60",
+        "total_constant": "81095.60"
+      },
+      "2026-05": {
+        "committed": "80376.00",
+        "usage": "6.04",
+        "total": "80382.04",
+        "committed_constant": "80376.00",
+        "usage_constant": "6.04",
+        "total_constant": "80382.04"
+      },
+      "2026-06": {
+        "committed": "80376.00",
+        "usage": "0.00",
+        "total": "80376.00",
+        "committed_constant": "80376.00",
+        "usage_constant": "0.00",
+        "total_constant": "80376.00"
+      },
+      "2026-07": {
+        "committed": "81552.00",
+        "usage": "0.00",
+        "total": "81552.00",
+        "committed_constant": "81552.00",
+        "usage_constant": "0.00",
+        "total_constant": "81552.00"
+      },
+      "2026-08": {
+        "committed": "81552.00",
+        "usage": "225.92",
+        "total": "81777.92",
+        "committed_constant": "81552.00",
+        "usage_constant": "225.92",
+        "total_constant": "81777.92"
+      },
+      "2026-09": {
+        "committed": "81552.00",
+        "usage": "717.92",
+        "total": "82269.92",
+        "committed_constant": "81552.00",
+        "usage_constant": "717.92",
+        "total_constant": "82269.92"
+      },
+      "2026-10": {
+        "committed": "83316.00",
+        "usage": "985.32",
+        "total": "84301.32",
+        "committed_constant": "83316.00",
+        "usage_constant": "985.32",
+        "total_constant": "84301.32"
+      }
+    }
+  },
+  "notes": [],
+  "tables": [
+    {
+      "title": "[withheld] 7410056992 (7410056992)",
+      "columns": [
+        {
+          "name": "Field",
+          "kind": "text"
+        },
+        {
+          "name": "Value",
+          "kind": "auto"
+        }
+      ],
+      "rows": [
+        [
+          "Motion / channel / reseller",
+          "direct / direct / -"
+        ],
+        [
+          "Segment, country",
+          "Enterprise, United States"
+        ],
+        [
+          "First / last paid month",
+          "2024-08 / 2026-10"
+        ],
+        [
+          "NRR 2026-10 (headline)",
+          [
+            "pct",
+            2.465548
+          ]
+        ],
+        [
+          "Class",
+          "expanding"
+        ],
+        [
+          "Base ARR (M-12)",
+          [
+            "usd",
+            "34191.72"
+          ]
+        ],
+        [
+          "Current ARR (M-12 rates)",
+          [
+            "usd",
+            "84301.32"
+          ]
+        ],
+        [
+          "Stripe customers",
+          "cus_E96yRqiPUVINRs, cus_KhIUXFtgaGqUFN, cus_T2u5UHT2d4jNRn, cus_tDUjKhnwcD2Ykl"
+        ],
+        [
+          "Reseller end-customer names",
+          "-"
+        ]
+      ]
+    },
+    {
+      "title": "Revenue sources, 2026-10",
+      "columns": [
+        {
+          "name": "Source",
+          "kind": "text"
+        },
+        {
+          "name": "Component",
+          "kind": "text"
+        },
+        {
+          "name": "Lines",
+          "kind": "int"
+        },
+        {
+          "name": "Committed ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "Usage (month)",
+          "kind": "usd"
+        }
+      ],
+      "rows": [
+        [
+          "manual_invoice",
+          "committed",
+          1,
+          "39924.00",
+          "0.00"
+        ],
+        [
+          "subscription",
+          "committed",
+          1,
+          "43392.00",
+          "0.00"
+        ],
+        [
+          "usage_metering",
+          "usage",
+          1,
+          "0.00",
+          "66.85"
+        ]
+      ]
+    },
+    {
+      "title": "ARR history",
+      "columns": [
+        {
+          "name": "Month",
+          "kind": "text"
+        },
+        {
+          "name": "Committed",
+          "kind": "usd"
+        },
+        {
+          "name": "Usage",
+          "kind": "usd"
+        },
+        {
+          "name": "ARR (reported)",
+          "kind": "usd"
+        },
+        {
+          "name": "ARR (M-12 rates)",
+          "kind": "usd"
+        }
+      ],
+      "rows": [
+        [
+          "2024-08",
+          "3624.00",
+          "0.00",
+          "3624.00",
+          null
+        ],
+        [
+          "2024-09",
+          "3624.00",
+          "171.08",
+          "3795.08",
+          null
+        ],
+        [
+          "2024-10",
+          "18036.00",
+          "311.52",
+          "18347.52",
+          null
+        ],
+        [
+          "2024-11",
+          "18036.00",
+          "501.76",
+          "18537.76",
+          null
+        ],
+        [
+          "2024-12",
+          "18036.00",
+          "545.72",
+          "18581.72",
+          null
+        ],
+        [
+          "2025-01",
+          "31044.00",
+          "635.60",
+          "31679.60",
+          null
+        ],
+        [
+          "2025-02",
+          "31044.00",
+          "637.04",
+          "31681.04",
+          null
+        ],
+        [
+          "2025-03",
+          "31392.00",
+          "646.88",
+          "32038.88",
+          null
+        ],
+        [
+          "2025-04",
+          "31392.00",
+          "673.56",
+          "32065.56",
+          null
+        ],
+        [
+          "2025-05",
+          "31392.00",
+          "743.24",
+          "32135.24",
+          null
+        ],
+        [
+          "2025-06",
+          "31860.00",
+          "769.88",
+          "32629.88",
+          "32629.88"
+        ],
+        [
+          "2025-07",
+          "32328.00",
+          "775.20",
+          "33103.20",
+          "33103.20"
+        ],
+        [
+          "2025-08",
+          "32328.00",
+          "775.28",
+          "33103.28",
+          "33103.28"
+        ],
+        [
+          "2025-09",
+          "32328.00",
+          "887.96",
+          "33215.96",
+          "33215.96"
+        ],
+        [
+          "2025-10",
+          "33264.00",
+          "927.72",
+          "34191.72",
+          "34191.72"
+        ],
+        [
+          "2025-11",
+          "33264.00",
+          "1097.44",
+          "34361.44",
+          "34361.44"
+        ],
+        [
+          "2025-12",
+          "33612.00",
+          "1214.72",
+          "34826.72",
+          "34826.72"
+        ],
+        [
+          "2026-01",
+          "34548.00",
+          "1522.64",
+          "36070.64",
+          "36070.64"
+        ],
+        [
+          "2026-02",
+          "35484.00",
+          "1805.04",
+          "37289.04",
+          "37289.04"
+        ],
+        [
+          "2026-03",
+          "79788.00",
+          "1329.60",
+          "81117.60",
+          "81117.60"
+        ],
+        [
+          "2026-04",
+          "80376.00",
+          "719.60",
+          "81095.60",
+          "81095.60"
+        ],
+        [
+          "2026-05",
+          "80376.00",
+          "6.04",
+          "80382.04",
+          "80382.04"
+        ],
+        [
+          "2026-06",
+          "80376.00",
+          "0.00",
+          "80376.00",
+          "80376.00"
+        ],
+        [
+          "2026-07",
+          "81552.00",
+          "0.00",
+          "81552.00",
+          "81552.00"
+        ],
+        [
+          "2026-08",
+          "81552.00",
+          "225.92",
+          "81777.92",
+          "81777.92"
+        ],
+        [
+          "2026-09",
+          "81552.00",
+          "717.92",
+          "82269.92",
+          "82269.92"
+        ],
+        [
+          "2026-10",
+          "83316.00",
+          "985.32",
+          "84301.32",
+          "84301.32"
+        ]
+      ]
+    }
+  ]
+}

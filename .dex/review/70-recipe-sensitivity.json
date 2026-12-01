@@ -1,0 +1,278 @@
+{
+  "recipe": "sensitivity",
+  "question": "Usage T3Mx4 vs current x12, constant vs reported currency, dunning 0/30/60 days",
+  "period": {
+    "month": "2026-10",
+    "base_month": "2025-10",
+    "trend": null,
+    "latest_complete_month": "2026-10"
+  },
+  "metrics": [
+    "nrr",
+    "grr",
+    "logo_retention",
+    "eligible_parents",
+    "nrr_reported_currency"
+  ],
+  "coverage": {
+    "scenario_engine_reproduces_governed": true,
+    "variants": [
+      "governed",
+      "usage_current_x12",
+      "reported_currency",
+      "dunning_0d",
+      "dunning_60d"
+    ]
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore query",
+      "name": "scenarios",
+      "why": "A scenario re-runs the ARR policy with one rule changed; the governed models implement the locked policy only (docs/requests/010-recipe-metrics.md). The `governed` variant re-derives the governed NRR and is checked against `nrr`.",
+      "sql": "with months as (\n    select month_index, month_end, month_end_at from main.int_month_ends\n),\n\nlines as (\n    select parent_account_id, currency, month_index, revenue_source,\n           committed_arr_micro, usage_amount_minor\n    from main.int_revenue_lines\n),\n\nsubscriptions as (\n    select subs.*, spine.parent_account_id\n    from main.stg_stripe__subscriptions as subs\n    join main.int_stripe_customer_spine as spine using (stripe_customer_id)\n),\n\nitems as (\n    select items.*, prices.unit_amount, prices.billing_interval\n    from main.stg_stripe__subscription_items as items\n    join main.stg_stripe__prices as prices using (price_id)\n),\n\n-- dunning_60d: the gaps of int_dunning_carries with a 60-day window, the only change\ngaps as (\n    select\n        ended.subscription_id,\n        ended.ended_at as gap_start_at,\n        min(next_sub.created_at) as gap_end_at,\n        any_value(ended.ended_at - interval 1 second) as valued_at\n    from subscriptions as ended\n    join subscriptions as next_sub\n        on next_sub.stripe_customer_id = ended.stripe_customer_id\n        and next_sub.subscription_id <> ended.subscription_id\n        and next_sub.created_at > ended.ended_at\n        and next_sub.created_at <= ended.ended_at + interval 60 day\n    where ended.ended_at is not null\n    group by all\n),\n\ncarries as (\n    select\n        subs.parent_account_id,\n        subs.currency,\n        gaps.gap_start_at,\n        gaps.gap_end_at,\n        coalesce(sum(\n            case\n                when subs.trial_end_at > gaps.valued_at then 0\n                else items.unit_amount * items.quantity\n                    * case when items.billing_interval = 'month' then 12 else 1 end\n                    * (100 - case\n                        when subs.coupon_id is not null\n                            and subs.discount_start_at <= gaps.valued_at\n                            and (subs.discount_end_at is null\n                                or subs.discount_end_at > gaps.valued_at)\n                            then coupons.percent_off\n                        else 0\n                    end)\n            end\n        ), 0) as carried_arr_micro\n    from gaps\n    join subscriptions as subs on subs.subscription_id = gaps.subscription_id\n    left join items\n        on items.subscription_id = gaps.subscription_id\n        and items.created_at <= gaps.valued_at\n        and (items.ended_at is null or items.ended_at > gaps.valued_at)\n    left join main.stg_stripe__coupons as coupons on coupons.coupon_id = subs.coupon_id\n    where subs.created_at <= gaps.valued_at\n    group by all\n),\n\ncarry_lines as (\n    select carries.parent_account_id, carries.currency, months.month_index,\n           carries.carried_arr_micro as committed_arr_micro\n    from carries\n    join months\n        on months.month_end_at >= carries.gap_start_at\n        and months.month_end_at < carries.gap_end_at\n    where carries.carried_arr_micro <> 0\n),\n\n-- design partners' free months (the 100% DP100-* coupons) at list price: the committed ARR the\n-- coupon removes, added back at each month-end inside the discount window\ndp_list_lines as (\n    select subs.parent_account_id, subs.currency, months.month_index,\n           sum(items.unit_amount * items.quantity\n               * case when items.billing_interval = 'month' then 12 else 1 end * 100)\n               as committed_arr_micro\n    from subscriptions as subs\n    join items on items.subscription_id = subs.subscription_id\n    join months\n        on subs.created_at <= months.month_end_at\n        and (subs.ended_at is null or subs.ended_at > months.month_end_at)\n        and items.created_at <= months.month_end_at\n        and (items.ended_at is null or items.ended_at > months.month_end_at)\n        and subs.discount_start_at <= months.month_end_at\n        and (subs.discount_end_at is null or subs.discount_end_at > months.month_end_at)\n    where subs.coupon_id like 'DP100-%'\n        and not coalesce(subs.trial_end_at > months.month_end_at, false)\n    group by all\n),\n\natoms as (\n    select v.variant, lines.parent_account_id, lines.currency, lines.month_index,\n           lines.committed_arr_micro, lines.usage_amount_minor\n    from lines\n    cross join (values ('governed'), ('usage_current_x12'), ('reported_currency'), ('dunning_0d'), ('dunning_60d')) as v (variant)\n    where not (v.variant in ('dunning_0d', 'dunning_60d') and lines.revenue_source = 'dunning_carry')\n    union all\n    select 'dunning_60d', parent_account_id, currency, month_index, committed_arr_micro, 0\n    from carry_lines\n    union all\n    select 'dp_list_price', parent_account_id, currency, month_index, committed_arr_micro, 0\n    from dp_list_lines\n),\n\nmonthly as (\n    select variant, parent_account_id, currency, month_index,\n           sum(committed_arr_micro) as committed_arr_micro,\n           sum(usage_amount_minor) as usage_amount_minor\n    from atoms\n    where variant in ('governed', 'usage_current_x12', 'reported_currency', 'dunning_0d', 'dunning_60d')\n    group by all\n),\n\ntargets as (\n    select month_index as target_index from months where month_index in (16, 28)\n),\n\narr_local as (\n    select\n        monthly.variant,\n        monthly.parent_account_id,\n        monthly.currency,\n        targets.target_index as month_index,\n        sum(case when monthly.month_index = targets.target_index\n            then monthly.committed_arr_micro else 0 end) as committed_arr_micro,\n        case when monthly.variant = 'usage_current_x12'\n            then 12 * sum(case when monthly.month_index = targets.target_index\n                then monthly.usage_amount_minor else 0 end)\n            else 4 * sum(monthly.usage_amount_minor)\n        end as usage_arr_minor\n    from monthly\n    join targets\n        on monthly.month_index between targets.target_index - 2 and targets.target_index\n    group by 1, 2, 3, 4\n),\n\nevaluations as (\n    select month_index as eval_index from months where month_index in (28)\n),\n\nbase as (\n    select arr_local.variant, arr_local.parent_account_id, evaluations.eval_index,\n           round(sum(arr_local.committed_arr_micro * fx.usd_per_unit * 0.0001), 2)\n               + round(sum(arr_local.usage_arr_minor * fx.usd_per_unit * 0.01), 2) as arr\n    from arr_local\n    join evaluations on arr_local.month_index = evaluations.eval_index - 12\n    join months as base_month on base_month.month_index = evaluations.eval_index - 12\n    join main.stg_fx_daily as fx\n        on fx.date_day = base_month.month_end and fx.currency = arr_local.currency\n    group by all\n),\n\ncurrent_arr as (\n    select arr_local.variant, arr_local.parent_account_id, evaluations.eval_index,\n           round(sum(arr_local.committed_arr_micro * fx.usd_per_unit * 0.0001), 2)\n               + round(sum(arr_local.usage_arr_minor * fx.usd_per_unit * 0.01), 2) as arr\n    from arr_local\n    join evaluations on arr_local.month_index = evaluations.eval_index\n    join months as rate_month\n        on rate_month.month_index = case when arr_local.variant = 'reported_currency'\n            then evaluations.eval_index else evaluations.eval_index - 12 end\n    join main.stg_fx_daily as fx\n        on fx.date_day = rate_month.month_end and fx.currency = arr_local.currency\n    group by all\n)\n\nselect\n    base.variant,\n    strftime(months.month_end, '%Y-%m') as month,\n    parents.motion,\n    count(*) as eligible_parents,\n    count(*) filter (where coalesce(current_arr.arr, 0) > 0) as retained_parents,\n    sum(base.arr) as base_arr,\n    sum(coalesce(current_arr.arr, 0)) as current_arr,\n    sum(least(coalesce(current_arr.arr, 0), base.arr)) as capped_arr\nfrom base\njoin months on months.month_index = base.eval_index\njoin main.dim_parent_account as parents on parents.parent_account_id = base.parent_account_id\nleft join current_arr\n    on current_arr.variant = base.variant\n    and current_arr.parent_account_id = base.parent_account_id\n    and current_arr.eval_index = base.eval_index\nwhere base.arr > 0\ngroup by all\norder by all",
+      "rows": 20
+    },
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr",
+        "grr",
+        "logo_retention",
+        "eligible_parents",
+        "nrr_reported_currency"
+      ],
+      "group_by": [
+        "metric_time__month"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2026-10-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01'",
+      "rows": 1
+    }
+  ],
+  "result": {
+    "month": "2026-10",
+    "governed_nrr": 1.17,
+    "scenarios": [
+      {
+        "policy": "usage",
+        "variant": "governed",
+        "label": "Usage T3M x4 (governed)",
+        "governed": true,
+        "nrr": 1.17,
+        "grr": 0.878775,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208,
+        "retained_parents": 180,
+        "base_arr": "2347920.17",
+        "current_arr": "2747065.65",
+        "capped_arr": "2063294.30",
+        "delta_pts": 0.0
+      },
+      {
+        "policy": "usage",
+        "variant": "usage_current_x12",
+        "label": "Usage current month x12",
+        "governed": false,
+        "nrr": 1.188452,
+        "grr": 0.877776,
+        "logo_retention": 0.846154,
+        "eligible_parents": 208,
+        "retained_parents": 176,
+        "base_arr": "2354756.27",
+        "current_arr": "2798515.07",
+        "capped_arr": "2066947.45",
+        "delta_pts": 1.8452
+      },
+      {
+        "policy": "currency",
+        "variant": "governed",
+        "label": "Constant currency, M-12 rates (governed)",
+        "governed": true,
+        "nrr": 1.17,
+        "grr": 0.878775,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208,
+        "retained_parents": 180,
+        "base_arr": "2347920.17",
+        "current_arr": "2747065.65",
+        "capped_arr": "2063294.30",
+        "delta_pts": 0.0
+      },
+      {
+        "policy": "currency",
+        "variant": "reported_currency",
+        "label": "Reported currency, each month's rates",
+        "governed": false,
+        "nrr": 1.157589,
+        "grr": 0.878207,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208,
+        "retained_parents": 180,
+        "base_arr": "2347920.17",
+        "current_arr": "2717926.45",
+        "capped_arr": "2061960.49",
+        "delta_pts": -1.2411
+      },
+      {
+        "policy": "dunning",
+        "variant": "dunning_0d",
+        "label": "Dunning window 0 days (every cancel is churn)",
+        "governed": false,
+        "nrr": 1.173869,
+        "grr": 0.878374,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208,
+        "retained_parents": 180,
+        "base_arr": "2340180.17",
+        "current_arr": "2747065.65",
+        "capped_arr": "2055554.30",
+        "delta_pts": 0.3869
+      },
+      {
+        "policy": "dunning",
+        "variant": "governed",
+        "label": "Dunning window 30 days (governed)",
+        "governed": true,
+        "nrr": 1.17,
+        "grr": 0.878775,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208,
+        "retained_parents": 180,
+        "base_arr": "2347920.17",
+        "current_arr": "2747065.65",
+        "capped_arr": "2063294.30",
+        "delta_pts": 0.0
+      },
+      {
+        "policy": "dunning",
+        "variant": "dunning_60d",
+        "label": "Dunning window 60 days",
+        "governed": false,
+        "nrr": 1.17,
+        "grr": 0.878775,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208,
+        "retained_parents": 180,
+        "base_arr": "2347920.17",
+        "current_arr": "2747065.65",
+        "capped_arr": "2063294.30",
+        "delta_pts": 0.0
+      }
+    ]
+  },
+  "notes": [
+    "Each variant changes one locked policy and keeps every other one; the governed row is re-derived by the same SQL and matches `nrr`, `grr` and `nrr_reported_currency`."
+  ],
+  "tables": [
+    {
+      "title": "NRR sensitivity to policy, 2026-10 (one rule changed at a time)",
+      "columns": [
+        {
+          "name": "Policy",
+          "kind": "text"
+        },
+        {
+          "name": "Variant",
+          "kind": "text"
+        },
+        {
+          "name": "NRR",
+          "kind": "pct"
+        },
+        {
+          "name": "vs governed",
+          "kind": "pts"
+        },
+        {
+          "name": "GRR",
+          "kind": "pct"
+        },
+        {
+          "name": "Logos",
+          "kind": "pct"
+        },
+        {
+          "name": "Base",
+          "kind": "int"
+        }
+      ],
+      "rows": [
+        [
+          "usage",
+          "Usage T3M x4 (governed)",
+          1.17,
+          0.0,
+          0.878775,
+          0.865385,
+          208
+        ],
+        [
+          "usage",
+          "Usage current month x12",
+          1.188452,
+          1.8452,
+          0.877776,
+          0.846154,
+          208
+        ],
+        [
+          "currency",
+          "Constant currency, M-12 rates (governed)",
+          1.17,
+          0.0,
+          0.878775,
+          0.865385,
+          208
+        ],
+        [
+          "currency",
+          "Reported currency, each month's rates",
+          1.157589,
+          -1.2411,
+          0.878207,
+          0.865385,
+          208
+        ],
+        [
+          "dunning",
+          "Dunning window 0 days (every cancel is churn)",
+          1.173869,
+          0.3869,
+          0.878374,
+          0.865385,
+          208
+        ],
+        [
+          "dunning",
+          "Dunning window 30 days (governed)",
+          1.17,
+          0.0,
+          0.878775,
+          0.865385,
+          208
+        ],
+        [
+          "dunning",
+          "Dunning window 60 days",
+          1.17,
+          0.0,
+          0.878775,
+          0.865385,
+          208
+        ]
+      ]
+    }
+  ]
+}

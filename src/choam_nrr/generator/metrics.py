@@ -22,6 +22,7 @@ from decimal import Decimal
 from . import clock
 from .model import World
 from .policy import (
+    DUNNING_WINDOW,
     Spine,
     dunning_carries,
     latest_reseller_lines,
@@ -34,6 +35,7 @@ from .policy import (
 )
 
 N = clock.N_MONTHS
+DP_COUPON_PREFIX = "DP100-"  # design partners' free months: 100% off for 3 or 6 months
 ME = [clock.month_end(i) for i in range(N)]
 ZERO = Decimal("0.00")
 
@@ -66,14 +68,33 @@ def _zeros():
 
 
 class Ledger:
-    """Per-customer and per-parent monthly atoms, aggregated into each bridge view."""
+    """Per-customer and per-parent monthly atoms, aggregated into each bridge view.
 
-    def __init__(self, world: World):
+    The keyword arguments describe the sensitivity scenarios of ``choam-nrr question
+    sensitivity`` and ``motions``; their defaults are the governed policy:
+
+    * ``dunning_window``  cancel + re-subscribe gap (seconds) that counts as continuous;
+    * ``dp_list_price``   value design partners' free months (the 100% ``DP100-*`` coupons) at
+                          list price instead of 0;
+    * ``usage_mode``      ``t3m_x4`` (usage of M-2..M x4) or ``current_x12`` (usage of M x12).
+    """
+
+    def __init__(
+        self,
+        world: World,
+        *,
+        dunning_window: int = DUNNING_WINDOW,
+        dp_list_price: bool = False,
+        usage_mode: str = "t3m_x4",
+    ):
         self.world = world
         self.spine = Spine(world)
         self.rates = month_end_rates(world)
+        self.usage_mode = usage_mode
         prices = {p.id: p for p in world.prices}
         pct_of = {c.id: c.percent_off for c in world.coupons}
+        if dp_list_price:
+            pct_of = {k: 0 if k.startswith(DP_COUPON_PREFIX) else v for k, v in pct_of.items()}
         subs_by_cust = defaultdict(list)
         for s in world.subscriptions:
             subs_by_cust[s.customer_id].append(s)
@@ -93,7 +114,7 @@ class Ledger:
                     v = subscription_arr_micro(s, ME[i], prices, pct_of)
                     if v:
                         self.sub[cid][i] += v
-            for s1, gap_start, gap_end in dunning_carries(subs):
+            for s1, gap_start, gap_end in dunning_carries(subs, dunning_window):
                 value = subscription_arr_micro(s1, gap_start - 1, prices, pct_of)
                 for i in range(N):
                     if gap_start <= ME[i] < gap_end:
@@ -175,7 +196,10 @@ class Ledger:
         com = {cur: vals[m] for cur, vals in view["committed"].get(key, {}).items()}
         use = {}
         for cur, vals in view["usage"].get(key, {}).items():
-            use[cur] = 4 * sum(vals[j] for j in range(max(0, m - 2), m + 1))
+            if self.usage_mode == "current_x12":
+                use[cur] = 12 * vals[m]
+            else:
+                use[cur] = 4 * sum(vals[j] for j in range(max(0, m - 2), m + 1))
         return to_usd(com, rates, 10_000), to_usd(use, rates, 100)
 
     # -- retention -----------------------------------------------------------------------
@@ -457,6 +481,50 @@ def build_truth(world: World) -> dict:
             "under_12_months": young,
         }
 
+    recipe_months = (N - 2, N - 1)
+    keys_of = {}
+    for k, p in parents_out.items():
+        keys_of.setdefault(("cohort", _quarter(p["first_paid_month"])), set()).add(k)
+        keys_of.setdefault(("motion", p["motion"]), set()).add(k)
+
+    def within(keys):
+        return lambda k, ks=frozenset(keys): k in ks
+
+    by_cohort = {
+        value: {
+            clock.label(m): summarize(led.retention("governed", m, within(keys)))
+            for m in recipe_months
+        }
+        for (kind, value), keys in sorted(keys_of.items())
+        if kind == "cohort"
+    }
+
+    # The sensitivity recipe: each scenario changes exactly one governed policy.
+    scenarios = {
+        "usage_current_x12": Ledger(world, usage_mode="current_x12"),
+        "dunning_0d": Ledger(world, dunning_window=0),
+        "dunning_60d": Ledger(world, dunning_window=60 * 86_400),
+        "dp_free_months_at_list_price": Ledger(world, dp_list_price=True),
+    }
+    dp_ledger = scenarios.pop("dp_free_months_at_list_price")
+    sensitivity = {}
+    for m in recipe_months:
+        row = {name: summarize(sl.retention("governed", m)) for name, sl in scenarios.items()}
+        row["reported_currency"] = summarize(led.retention("governed", m, constant=False))
+        sensitivity[clock.label(m)] = row
+    # Free months end within 6 months of a design partner's start (Jun-Dec 2024), so pricing them
+    # moves NRR only while those months are in the base: the motions recipe reads the series.
+    dp_keys = keys_of[("motion", "design_partner")]
+    dp_list_price = {
+        clock.label(m): {
+            "all": summarize(dp_ledger.retention("governed", m)),
+            "design_partner": summarize(dp_ledger.retention("governed", m, within(dp_keys))),
+        }
+        for m in range(12, N)
+    }
+
+    resellers = _reseller_truth(world, led, parents_out, first_paid, recipe_months)
+
     naive_customers = {}
     nv = led.view("naive")
     for key in nv["keys"]:
@@ -475,8 +543,110 @@ def build_truth(world: World) -> dict:
         "by_reseller": group("reseller"),
         "bridge": bridge,
         "accounts": accounts,
+        "by_cohort": by_cohort,
+        "sensitivity": sensitivity,
+        "dp_free_months_at_list_price": dp_list_price,
+        "resellers": resellers,
         "naive_customers": dict(sorted(naive_customers.items())),
         "fx_month_end": {
             clock.label(i): {c: str(r) for c, r in rates[i].items() if c != "usd"} for i in range(N)
+        },
+    }
+
+
+# ---------------------------------------------------------------- recipe helpers ----------
+
+# Statements that report gross and margin (Fremen: gross + `Provision %`; Guild: gross + margin).
+# Spacing Partners delivers net-only statements, so its margin is not observable.
+NET_ONLY_RESELLERS = frozenset({"spacing"})
+
+
+def _quarter(label: str) -> str:
+    """'2024-12' -> '2024-Q4', the format of dim_parent_account.first_paid_quarter."""
+    year, month = label.split("-")
+    return f"{year}-Q{(int(month) - 1) // 3 + 1}"
+
+
+def _units(minor: int | None) -> str | None:
+    return None if minor is None else str((Decimal(minor) / 100).quantize(Decimal("0.01")))
+
+
+def _reseller_truth(world: World, led: Ledger, parents_out: dict, first_paid: dict, months):
+    """Per reseller: statement margin (trailing 12 periods), unmapped share, and channel moves.
+
+    * margin: latest statement version, periods M-11..M, local currency; margin = gross - net
+      over lines that report gross (None for net-only statements);
+    * unmapped share: ARR of the reseller's UNMAPPED placeholder / reseller-statement ARR of the
+      parents whose reseller (earliest statement line) is that reseller, reported currency;
+    * channel moves: parents whose channel at their first paid month (reseller when reseller
+      committed revenue exists then, else direct) differs from their channel now.
+    """
+    from . import config as C
+
+    view = led.view("governed")
+    rates = led.rates
+    latest = latest_reseller_lines(world.reseller_lines)
+
+    def reseller_arr(key: str, m: int) -> Decimal:
+        com = {cur: vals[m] for cur, vals in led.res_committed.get(key, {}).items()}
+        use = {
+            cur: 4 * sum(vals[max(0, m - 2) : m + 1])
+            for cur, vals in led.res_usage.get(key, {}).items()
+        }
+        return to_usd(com, rates[m], 10_000) + to_usd(use, rates[m], 100)
+
+    by_reseller = {}
+    for r in sorted(C.RESELLERS):
+        attributed = sorted(k for k, p in parents_out.items() if p["reseller"] == r)
+        placeholder = C.RESELLERS[r]["placeholder"]
+        per_month = {}
+        for m in months:
+            lines = [ln for ln in latest if ln.reseller == r and m - 11 <= ln.period <= m]
+            net = sum(ln.net for ln in lines)
+            gross = None if r in NET_ONLY_RESELLERS else sum(ln.gross for ln in lines)
+            margin = None if gross is None else gross - net
+            total = sum((reseller_arr(k, m) for k in attributed), ZERO)
+            unmapped = (
+                sum(led.arr(view, placeholder, m, rates[m]), ZERO)
+                if placeholder in parents_out
+                else ZERO
+            )
+            per_month[clock.label(m)] = {
+                "statement_lines_t12m": len(lines),
+                "net_t12m": _units(net),
+                "gross_t12m": _units(gross),
+                "margin_t12m": _units(margin),
+                "margin_rate": _ratio(Decimal(margin), Decimal(gross)) if gross else None,
+                "reseller_arr": str(total),
+                "unmapped_arr": str(unmapped),
+                "unmapped_share": _ratio(unmapped, total),
+            }
+        by_reseller[r] = {"currency": C.RESELLERS[r]["currency"], "months": per_month}
+
+    moves = []
+    for key, p in sorted(parents_out.items()):
+        fp = first_paid[key]
+        started = (
+            "reseller"
+            if any(vals[fp] for vals in led.res_committed.get(key, {}).values())
+            else "direct"
+        )
+        if started != p["channel"]:
+            moves.append(
+                {
+                    "parent_account_id": key,
+                    "name": p["name"],
+                    "from_channel": started,
+                    "to_channel": p["channel"],
+                    "reseller": p["reseller"],
+                }
+            )
+    moved = frozenset(m["parent_account_id"] for m in moves)
+    return {
+        "by_reseller": by_reseller,
+        "channel_moves": moves,
+        "channel_moves_retention": {
+            clock.label(m): summarize(led.retention("governed", m, lambda k: k in moved))
+            for m in months
         },
     }

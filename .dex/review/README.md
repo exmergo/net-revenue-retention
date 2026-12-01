@@ -85,3 +85,21 @@ machine-local paths shortened. No profile envelope of this phase is saved: profi
 `choam-nrr build` rebuilds all of it; `tests/test_models.py` and `tests/test_metrics.py` check it
 against `tests/fixtures/truth.json` on a fresh warehouse, the latter through real MetricFlow
 queries run by `dex explore semantic query`.
+
+## Phase 4 (#5): CLI recipes
+
+`choam-nrr build` now loads `raw/` and builds through `dex transform build --target dev
+--verify`; `choam-nrr check` runs `dex maintain verify` and queries every metric; each
+`choam-nrr question <recipe>` reads governed metrics with `dex explore semantic query` and the
+documented ad-hoc reads with `dex explore query`. See `docs/requests/009-cli-recipes.md`.
+
+| Files | Command | What it shows |
+|---|---|---|
+| `55`–`58` | `dex config set query.max_rows 1000`, `query.max_payload_bytes 262144` (plan, then `--confirm`) | the account leaderboard (208 rows) exceeded the 50-row and 16 KiB defaults of `dex explore query`; each change is a reviewed diff with its reason in `.dex/config.yml` |
+| `59`, `60` | `dex transform plan` / `apply` `pe089ee53b6` | building in the repository, `--verify` drafted parents for `fct_arr_monthly`, `fct_arr_naive_monthly` and `int_usage_rated_monthly` and reported high `population_delta`; their intended populations are now recorded at contract tier (YAML only) |
+| `61` | `dex transform build --target dev --verify` (via `choam-nrr build`) | validated: 37 models, 83 tests pass, 1 warn (the Standing Violation); verification low 4, medium 1, nothing blocking |
+| `62` | `dex maintain verify` | the project as built: the same five low and medium findings |
+| `63`–`71` | `choam-nrr question <recipe> --withhold-names --format json` | the nine recipe envelopes on the committed sources (`account` asked by id): each lists its Dex calls, the governed metrics read and the SQL and reason of every ad-hoc read. Parent names are withheld: they equal values of `stripe_customers.name`, which Dex flags as PII, and no flagged value is committed (`tests/test_scope.py`) |
+
+`tests/test_recipes.py` rebuilds all of it from a fresh generator run in an isolated workspace
+and checks every recipe's numbers against `tests/fixtures/truth.json`.

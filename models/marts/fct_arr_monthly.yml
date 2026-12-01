@@ -12,6 +12,11 @@ models:
           population:
             rule: Paying parents (ARR > 0 in some month) x every calendar month.
           assumptions:
+            - decision: Population
+              chosen: 'paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)'
+              evidence: contract
+              detail: '#1 locked: NRR is a monthly series at the parent account, ARR(M) vs ARR(M-12); docs/requests/005-revenue-and-arr.md. A month without ARR is a 0 balance, not a missing row.'
+              column: parent_account_id
             - decision: FX conversion
               chosen: sum local amounts per currency, convert at the month-end rate (last published on or before the last day), round half up to cents per parent x month x component
               evidence: contract

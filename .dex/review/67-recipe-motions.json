@@ -1,0 +1,998 @@
+{
+  "recipe": "motions",
+  "question": "NRR, GRR and logo retention by motion; design-partner free months at list price",
+  "period": {
+    "month": "2026-10",
+    "base_month": "2025-10",
+    "trend": [
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "latest_complete_month": "2026-10"
+  },
+  "metrics": [
+    "nrr",
+    "grr",
+    "nrr_committed",
+    "logo_retention",
+    "eligible_parents",
+    "retained_parents",
+    "nrr_base_arr",
+    "nrr_retained_arr",
+    "parent_accounts",
+    "arr_reported_currency"
+  ],
+  "coverage": {
+    "motions": [
+      "design_partner",
+      "free_trial",
+      "direct",
+      "reseller"
+    ],
+    "eligible_parents": 208,
+    "scenario_engine_reproduces_governed": true,
+    "trend_months": 12
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr",
+        "grr",
+        "nrr_committed",
+        "logo_retention",
+        "eligible_parents",
+        "retained_parents",
+        "nrr_base_arr",
+        "nrr_retained_arr",
+        "parent_accounts",
+        "arr_reported_currency"
+      ],
+      "group_by": [
+        "metric_time__month",
+        "parent_account__motion"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2026-10-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01'",
+      "rows": 4
+    },
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr"
+      ],
+      "group_by": [
+        "metric_time__month"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2025-11-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01'",
+      "rows": 12
+    },
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr"
+      ],
+      "group_by": [
+        "metric_time__month"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2025-11-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01' AND {{ Dimension('parent_account__motion') }} = 'design_partner'",
+      "rows": 12
+    },
+    {
+      "via": "dex explore query",
+      "name": "scenarios",
+      "why": "A scenario re-runs the ARR policy with one rule changed; the governed models implement the locked policy only (docs/requests/010-recipe-metrics.md). The `governed` variant re-derives the governed NRR and is checked against `nrr`.",
+      "sql": "with months as (\n    select month_index, month_end, month_end_at from main.int_month_ends\n),\n\nlines as (\n    select parent_account_id, currency, month_index, revenue_source,\n           committed_arr_micro, usage_amount_minor\n    from main.int_revenue_lines\n),\n\nsubscriptions as (\n    select subs.*, spine.parent_account_id\n    from main.stg_stripe__subscriptions as subs\n    join main.int_stripe_customer_spine as spine using (stripe_customer_id)\n),\n\nitems as (\n    select items.*, prices.unit_amount, prices.billing_interval\n    from main.stg_stripe__subscription_items as items\n    join main.stg_stripe__prices as prices using (price_id)\n),\n\n-- dunning_60d: the gaps of int_dunning_carries with a 60-day window, the only change\ngaps as (\n    select\n        ended.subscription_id,\n        ended.ended_at as gap_start_at,\n        min(next_sub.created_at) as gap_end_at,\n        any_value(ended.ended_at - interval 1 second) as valued_at\n    from subscriptions as ended\n    join subscriptions as next_sub\n        on next_sub.stripe_customer_id = ended.stripe_customer_id\n        and next_sub.subscription_id <> ended.subscription_id\n        and next_sub.created_at > ended.ended_at\n        and next_sub.created_at <= ended.ended_at + interval 60 day\n    where ended.ended_at is not null\n    group by all\n),\n\ncarries as (\n    select\n        subs.parent_account_id,\n        subs.currency,\n        gaps.gap_start_at,\n        gaps.gap_end_at,\n        coalesce(sum(\n            case\n                when subs.trial_end_at > gaps.valued_at then 0\n                else items.unit_amount * items.quantity\n                    * case when items.billing_interval = 'month' then 12 else 1 end\n                    * (100 - case\n                        when subs.coupon_id is not null\n                            and subs.discount_start_at <= gaps.valued_at\n                            and (subs.discount_end_at is null\n                                or subs.discount_end_at > gaps.valued_at)\n                            then coupons.percent_off\n                        else 0\n                    end)\n            end\n        ), 0) as carried_arr_micro\n    from gaps\n    join subscriptions as subs on subs.subscription_id = gaps.subscription_id\n    left join items\n        on items.subscription_id = gaps.subscription_id\n        and items.created_at <= gaps.valued_at\n        and (items.ended_at is null or items.ended_at > gaps.valued_at)\n    left join main.stg_stripe__coupons as coupons on coupons.coupon_id = subs.coupon_id\n    where subs.created_at <= gaps.valued_at\n    group by all\n),\n\ncarry_lines as (\n    select carries.parent_account_id, carries.currency, months.month_index,\n           carries.carried_arr_micro as committed_arr_micro\n    from carries\n    join months\n        on months.month_end_at >= carries.gap_start_at\n        and months.month_end_at < carries.gap_end_at\n    where carries.carried_arr_micro <> 0\n),\n\n-- design partners' free months (the 100% DP100-* coupons) at list price: the committed ARR the\n-- coupon removes, added back at each month-end inside the discount window\ndp_list_lines as (\n    select subs.parent_account_id, subs.currency, months.month_index,\n           sum(items.unit_amount * items.quantity\n               * case when items.billing_interval = 'month' then 12 else 1 end * 100)\n               as committed_arr_micro\n    from subscriptions as subs\n    join items on items.subscription_id = subs.subscription_id\n    join months\n        on subs.created_at <= months.month_end_at\n        and (subs.ended_at is null or subs.ended_at > months.month_end_at)\n        and items.created_at <= months.month_end_at\n        and (items.ended_at is null or items.ended_at > months.month_end_at)\n        and subs.discount_start_at <= months.month_end_at\n        and (subs.discount_end_at is null or subs.discount_end_at > months.month_end_at)\n    where subs.coupon_id like 'DP100-%'\n        and not coalesce(subs.trial_end_at > months.month_end_at, false)\n    group by all\n),\n\natoms as (\n    select v.variant, lines.parent_account_id, lines.currency, lines.month_index,\n           lines.committed_arr_micro, lines.usage_amount_minor\n    from lines\n    cross join (values ('governed'), ('dp_list_price')) as v (variant)\n    where not (v.variant in ('dunning_0d', 'dunning_60d') and lines.revenue_source = 'dunning_carry')\n    union all\n    select 'dunning_60d', parent_account_id, currency, month_index, committed_arr_micro, 0\n    from carry_lines\n    union all\n    select 'dp_list_price', parent_account_id, currency, month_index, committed_arr_micro, 0\n    from dp_list_lines\n),\n\nmonthly as (\n    select variant, parent_account_id, currency, month_index,\n           sum(committed_arr_micro) as committed_arr_micro,\n           sum(usage_amount_minor) as usage_amount_minor\n    from atoms\n    where variant in ('governed', 'dp_list_price')\n    group by all\n),\n\ntargets as (\n    select month_index as target_index from months where month_index in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28)\n),\n\narr_local as (\n    select\n        monthly.variant,\n        monthly.parent_account_id,\n        monthly.currency,\n        targets.target_index as month_index,\n        sum(case when monthly.month_index = targets.target_index\n            then monthly.committed_arr_micro else 0 end) as committed_arr_micro,\n        case when monthly.variant = 'usage_current_x12'\n            then 12 * sum(case when monthly.month_index = targets.target_index\n                then monthly.usage_amount_minor else 0 end)\n            else 4 * sum(monthly.usage_amount_minor)\n        end as usage_arr_minor\n    from monthly\n    join targets\n        on monthly.month_index between targets.target_index - 2 and targets.target_index\n    group by 1, 2, 3, 4\n),\n\nevaluations as (\n    select month_index as eval_index from months where month_index in (17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28)\n),\n\nbase as (\n    select arr_local.variant, arr_local.parent_account_id, evaluations.eval_index,\n           round(sum(arr_local.committed_arr_micro * fx.usd_per_unit * 0.0001), 2)\n               + round(sum(arr_local.usage_arr_minor * fx.usd_per_unit * 0.01), 2) as arr\n    from arr_local\n    join evaluations on arr_local.month_index = evaluations.eval_index - 12\n    join months as base_month on base_month.month_index = evaluations.eval_index - 12\n    join main.stg_fx_daily as fx\n        on fx.date_day = base_month.month_end and fx.currency = arr_local.currency\n    group by all\n),\n\ncurrent_arr as (\n    select arr_local.variant, arr_local.parent_account_id, evaluations.eval_index,\n           round(sum(arr_local.committed_arr_micro * fx.usd_per_unit * 0.0001), 2)\n               + round(sum(arr_local.usage_arr_minor * fx.usd_per_unit * 0.01), 2) as arr\n    from arr_local\n    join evaluations on arr_local.month_index = evaluations.eval_index\n    join months as rate_month\n        on rate_month.month_index = case when arr_local.variant = 'reported_currency'\n            then evaluations.eval_index else evaluations.eval_index - 12 end\n    join main.stg_fx_daily as fx\n        on fx.date_day = rate_month.month_end and fx.currency = arr_local.currency\n    group by all\n)\n\nselect\n    base.variant,\n    strftime(months.month_end, '%Y-%m') as month,\n    parents.motion,\n    count(*) as eligible_parents,\n    count(*) filter (where coalesce(current_arr.arr, 0) > 0) as retained_parents,\n    sum(base.arr) as base_arr,\n    sum(coalesce(current_arr.arr, 0)) as current_arr,\n    sum(least(coalesce(current_arr.arr, 0), base.arr)) as capped_arr\nfrom base\njoin months on months.month_index = base.eval_index\njoin main.dim_parent_account as parents on parents.parent_account_id = base.parent_account_id\nleft join current_arr\n    on current_arr.variant = base.variant\n    and current_arr.parent_account_id = base.parent_account_id\n    and current_arr.eval_index = base.eval_index\nwhere base.arr > 0\ngroup by all\norder by all",
+      "rows": 96
+    }
+  ],
+  "result": {
+    "month": "2026-10",
+    "by_motion": {
+      "design_partner": {
+        "nrr": 1.40609,
+        "grr": 0.989171,
+        "nrr_committed": 1.169302,
+        "logo_retention": 1.0,
+        "eligible_parents": 18,
+        "retained_parents": 18,
+        "base_arr": "441776.82",
+        "current_arr": "621177.75",
+        "parent_accounts": 18,
+        "arr_reported_currency": "616031.36"
+      },
+      "free_trial": {
+        "nrr": 0.95609,
+        "grr": 0.738401,
+        "nrr_committed": 0.834756,
+        "logo_retention": 0.737705,
+        "eligible_parents": 61,
+        "retained_parents": 45,
+        "base_arr": "308664.70",
+        "current_arr": "295111.16",
+        "parent_accounts": 72,
+        "arr_reported_currency": "461041.66"
+      },
+      "direct": {
+        "nrr": 1.156089,
+        "grr": 0.879613,
+        "nrr_committed": 1.053695,
+        "logo_retention": 0.910891,
+        "eligible_parents": 101,
+        "retained_parents": 92,
+        "base_arr": "1436964.67",
+        "current_arr": "1661259.63",
+        "parent_accounts": 98,
+        "arr_reported_currency": "1742470.99"
+      },
+      "reseller": {
+        "nrr": 1.056089,
+        "grr": 0.837371,
+        "nrr_committed": 0.928545,
+        "logo_retention": 0.892857,
+        "eligible_parents": 28,
+        "retained_parents": 25,
+        "base_arr": "160513.98",
+        "current_arr": "169517.11",
+        "parent_accounts": 48,
+        "arr_reported_currency": "272146.55"
+      }
+    },
+    "dp_free_months_at_list_price": [
+      {
+        "month": "2025-11",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.169248,
+            "grr": 0.988137,
+            "logo_retention": 1.0,
+            "eligible_parents": 5,
+            "retained_parents": 5,
+            "base_arr": "99132.96",
+            "current_arr": "115911.04",
+            "capped_arr": "97956.96"
+          },
+          "list_price": {
+            "nrr": 1.331211,
+            "grr": 0.996042,
+            "logo_retention": 1.0,
+            "eligible_parents": 16,
+            "retained_parents": 16,
+            "base_arr": "297131.17",
+            "current_arr": "395544.37",
+            "capped_arr": "295955.17"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.20008,
+            "grr": 0.932503,
+            "logo_retention": 0.898734,
+            "eligible_parents": 79,
+            "retained_parents": 71,
+            "base_arr": "684995.69",
+            "current_arr": "822049.46",
+            "capped_arr": "638760.70"
+          },
+          "list_price": {
+            "nrr": 1.247667,
+            "grr": 0.947638,
+            "logo_retention": 0.911111,
+            "eligible_parents": 90,
+            "retained_parents": 82,
+            "base_arr": "882993.90",
+            "current_arr": "1101682.79",
+            "capped_arr": "836758.91"
+          }
+        },
+        "design_partner_delta_pts": 16.1963,
+        "all_delta_pts": 4.7587
+      },
+      {
+        "month": "2025-12",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.201837,
+            "grr": 0.991725,
+            "logo_retention": 1.0,
+            "eligible_parents": 7,
+            "retained_parents": 7,
+            "base_arr": "142109.70",
+            "current_arr": "170792.70",
+            "capped_arr": "140933.70"
+          },
+          "list_price": {
+            "nrr": 1.378879,
+            "grr": 0.996405,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "327146.06",
+            "current_arr": "451094.95",
+            "capped_arr": "325970.06"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.134866,
+            "grr": 0.918159,
+            "logo_retention": 0.892473,
+            "eligible_parents": 93,
+            "retained_parents": 83,
+            "base_arr": "815100.95",
+            "current_arr": "925030.68",
+            "capped_arr": "748392.00"
+          },
+          "list_price": {
+            "nrr": 1.205167,
+            "grr": 0.9333,
+            "logo_retention": 0.903846,
+            "eligible_parents": 104,
+            "retained_parents": 94,
+            "base_arr": "1000137.31",
+            "current_arr": "1205332.93",
+            "capped_arr": "933428.36"
+          }
+        },
+        "design_partner_delta_pts": 17.7042,
+        "all_delta_pts": 7.0301
+      },
+      {
+        "month": "2026-01",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.221063,
+            "grr": 0.994282,
+            "logo_retention": 1.0,
+            "eligible_parents": 11,
+            "retained_parents": 11,
+            "base_arr": "205679.74",
+            "current_arr": "251148.02",
+            "capped_arr": "204503.74"
+          },
+          "list_price": {
+            "nrr": 1.397809,
+            "grr": 0.996439,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "330269.94",
+            "current_arr": "461654.28",
+            "capped_arr": "329093.94"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.150474,
+            "grr": 0.917885,
+            "logo_retention": 0.890909,
+            "eligible_parents": 110,
+            "retained_parents": 98,
+            "base_arr": "997657.58",
+            "current_arr": "1147778.81",
+            "capped_arr": "915734.62"
+          },
+          "list_price": {
+            "nrr": 1.210325,
+            "grr": 0.927001,
+            "logo_retention": 0.897436,
+            "eligible_parents": 117,
+            "retained_parents": 105,
+            "base_arr": "1122247.78",
+            "current_arr": "1358285.07",
+            "capped_arr": "1040324.82"
+          }
+        },
+        "design_partner_delta_pts": 17.6746,
+        "all_delta_pts": 5.9851
+      },
+      {
+        "month": "2026-02",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.357097,
+            "grr": 0.995979,
+            "logo_retention": 1.0,
+            "eligible_parents": 15,
+            "retained_parents": 15,
+            "base_arr": "292488.87",
+            "current_arr": "396935.83",
+            "capped_arr": "291312.87"
+          },
+          "list_price": {
+            "nrr": 1.414666,
+            "grr": 0.996452,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "331416.87",
+            "current_arr": "468844.07",
+            "capped_arr": "330240.87"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.145969,
+            "grr": 0.929686,
+            "logo_retention": 0.900763,
+            "eligible_parents": 131,
+            "retained_parents": 118,
+            "base_arr": "1261319.31",
+            "current_arr": "1445432.86",
+            "capped_arr": "1172631.40"
+          },
+          "list_price": {
+            "nrr": 1.166963,
+            "grr": 0.931792,
+            "logo_retention": 0.902985,
+            "eligible_parents": 134,
+            "retained_parents": 121,
+            "base_arr": "1300247.31",
+            "current_arr": "1517341.10",
+            "capped_arr": "1211559.40"
+          }
+        },
+        "design_partner_delta_pts": 5.7569,
+        "all_delta_pts": 2.0994
+      },
+      {
+        "month": "2026-03",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.419447,
+            "grr": 0.996029,
+            "logo_retention": 1.0,
+            "eligible_parents": 17,
+            "retained_parents": 17,
+            "base_arr": "321390.85",
+            "current_arr": "456197.37",
+            "capped_arr": "320114.69"
+          },
+          "list_price": {
+            "nrr": 1.443739,
+            "grr": 0.996162,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "332526.85",
+            "current_arr": "480081.89",
+            "capped_arr": "331250.69"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.190406,
+            "grr": 0.934206,
+            "logo_retention": 0.892857,
+            "eligible_parents": 140,
+            "retained_parents": 125,
+            "base_arr": "1375799.21",
+            "current_arr": "1637760.28",
+            "capped_arr": "1285280.12"
+          },
+          "list_price": {
+            "nrr": 1.19807,
+            "grr": 0.934734,
+            "logo_retention": 0.893617,
+            "eligible_parents": 141,
+            "retained_parents": 126,
+            "base_arr": "1386935.21",
+            "current_arr": "1661644.80",
+            "capped_arr": "1296416.12"
+          }
+        },
+        "design_partner_delta_pts": 2.4292,
+        "all_delta_pts": 0.7664
+      },
+      {
+        "month": "2026-04",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.385813,
+            "grr": 0.996546,
+            "logo_retention": 1.0,
+            "eligible_parents": 17,
+            "retained_parents": 17,
+            "base_arr": "340475.95",
+            "current_arr": "471835.97",
+            "capped_arr": "339299.95"
+          },
+          "list_price": {
+            "nrr": 1.411677,
+            "grr": 0.99666,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "352079.95",
+            "current_arr": "497023.13",
+            "capped_arr": "350903.95"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.18478,
+            "grr": 0.931778,
+            "logo_retention": 0.890411,
+            "eligible_parents": 146,
+            "retained_parents": 130,
+            "base_arr": "1489353.62",
+            "current_arr": "1764556.90",
+            "capped_arr": "1387747.20"
+          },
+          "list_price": {
+            "nrr": 1.192401,
+            "grr": 0.932306,
+            "logo_retention": 0.891156,
+            "eligible_parents": 147,
+            "retained_parents": 131,
+            "base_arr": "1500957.62",
+            "current_arr": "1789744.06",
+            "capped_arr": "1399351.20"
+          }
+        },
+        "design_partner_delta_pts": 2.5864,
+        "all_delta_pts": 0.7621
+      },
+      {
+        "month": "2026-05",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.391008,
+            "grr": 0.995254,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "371799.54",
+            "current_arr": "517176.00",
+            "capped_arr": "370035.02"
+          },
+          "list_price": {
+            "nrr": 1.391008,
+            "grr": 0.995254,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "371799.54",
+            "current_arr": "517176.00",
+            "capped_arr": "370035.02"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.146401,
+            "grr": 0.901799,
+            "logo_retention": 0.89172,
+            "eligible_parents": 157,
+            "retained_parents": 140,
+            "base_arr": "1609969.37",
+            "current_arr": "1845669.74",
+            "capped_arr": "1451868.37"
+          },
+          "list_price": {
+            "nrr": 1.146401,
+            "grr": 0.901799,
+            "logo_retention": 0.89172,
+            "eligible_parents": 157,
+            "retained_parents": 140,
+            "base_arr": "1609969.37",
+            "current_arr": "1845669.74",
+            "capped_arr": "1451868.37"
+          }
+        },
+        "design_partner_delta_pts": 0.0,
+        "all_delta_pts": 0.0
+      },
+      {
+        "month": "2026-06",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.36119,
+            "grr": 0.9927,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "395696.84",
+            "current_arr": "538618.71",
+            "capped_arr": "392808.27"
+          },
+          "list_price": {
+            "nrr": 1.36119,
+            "grr": 0.9927,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "395696.84",
+            "current_arr": "538618.71",
+            "capped_arr": "392808.27"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.091302,
+            "grr": 0.852744,
+            "logo_retention": 0.875,
+            "eligible_parents": 160,
+            "retained_parents": 140,
+            "base_arr": "1709992.47",
+            "current_arr": "1866118.12",
+            "capped_arr": "1458185.10"
+          },
+          "list_price": {
+            "nrr": 1.091302,
+            "grr": 0.852744,
+            "logo_retention": 0.875,
+            "eligible_parents": 160,
+            "retained_parents": 140,
+            "base_arr": "1709992.47",
+            "current_arr": "1866118.12",
+            "capped_arr": "1458185.10"
+          }
+        },
+        "design_partner_delta_pts": 0.0,
+        "all_delta_pts": 0.0
+      },
+      {
+        "month": "2026-07",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.328706,
+            "grr": 0.992718,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "415738.85",
+            "current_arr": "552394.72",
+            "capped_arr": "412711.35"
+          },
+          "list_price": {
+            "nrr": 1.328706,
+            "grr": 0.992718,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "415738.85",
+            "current_arr": "552394.72",
+            "capped_arr": "412711.35"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.106541,
+            "grr": 0.855944,
+            "logo_retention": 0.855556,
+            "eligible_parents": 180,
+            "retained_parents": 154,
+            "base_arr": "1877052.32",
+            "current_arr": "2077035.97",
+            "capped_arr": "1606650.76"
+          },
+          "list_price": {
+            "nrr": 1.106541,
+            "grr": 0.855944,
+            "logo_retention": 0.855556,
+            "eligible_parents": 180,
+            "retained_parents": 154,
+            "base_arr": "1877052.32",
+            "current_arr": "2077035.97",
+            "capped_arr": "1606650.76"
+          }
+        },
+        "design_partner_delta_pts": 0.0,
+        "all_delta_pts": 0.0
+      },
+      {
+        "month": "2026-08",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.311764,
+            "grr": 0.988875,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "437483.26",
+            "current_arr": "573874.71",
+            "capped_arr": "432616.23"
+          },
+          "list_price": {
+            "nrr": 1.311764,
+            "grr": 0.988875,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "437483.26",
+            "current_arr": "573874.71",
+            "capped_arr": "432616.23"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.139511,
+            "grr": 0.875847,
+            "logo_retention": 0.857143,
+            "eligible_parents": 189,
+            "retained_parents": 162,
+            "base_arr": "2047671.11",
+            "current_arr": "2333342.77",
+            "capped_arr": "1793445.82"
+          },
+          "list_price": {
+            "nrr": 1.139511,
+            "grr": 0.875847,
+            "logo_retention": 0.857143,
+            "eligible_parents": 189,
+            "retained_parents": 162,
+            "base_arr": "2047671.11",
+            "current_arr": "2333342.77",
+            "capped_arr": "1793445.82"
+          }
+        },
+        "design_partner_delta_pts": 0.0,
+        "all_delta_pts": 0.0
+      },
+      {
+        "month": "2026-09",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.364152,
+            "grr": 0.989088,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "441773.73",
+            "current_arr": "602646.33",
+            "capped_arr": "436953.13"
+          },
+          "list_price": {
+            "nrr": 1.364152,
+            "grr": 0.989088,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "441773.73",
+            "current_arr": "602646.33",
+            "capped_arr": "436953.13"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.147397,
+            "grr": 0.87728,
+            "logo_retention": 0.848168,
+            "eligible_parents": 191,
+            "retained_parents": 162,
+            "base_arr": "2165132.46",
+            "current_arr": "2484266.91",
+            "capped_arr": "1899428.25"
+          },
+          "list_price": {
+            "nrr": 1.147397,
+            "grr": 0.87728,
+            "logo_retention": 0.848168,
+            "eligible_parents": 191,
+            "retained_parents": 162,
+            "base_arr": "2165132.46",
+            "current_arr": "2484266.91",
+            "capped_arr": "1899428.25"
+          }
+        },
+        "design_partner_delta_pts": 0.0,
+        "all_delta_pts": 0.0
+      },
+      {
+        "month": "2026-10",
+        "design_partner": {
+          "governed": {
+            "nrr": 1.40609,
+            "grr": 0.989171,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "441776.82",
+            "current_arr": "621177.75",
+            "capped_arr": "436993.00"
+          },
+          "list_price": {
+            "nrr": 1.40609,
+            "grr": 0.989171,
+            "logo_retention": 1.0,
+            "eligible_parents": 18,
+            "retained_parents": 18,
+            "base_arr": "441776.82",
+            "current_arr": "621177.75",
+            "capped_arr": "436993.00"
+          }
+        },
+        "all": {
+          "governed": {
+            "nrr": 1.17,
+            "grr": 0.878775,
+            "logo_retention": 0.865385,
+            "eligible_parents": 208,
+            "retained_parents": 180,
+            "base_arr": "2347920.17",
+            "current_arr": "2747065.65",
+            "capped_arr": "2063294.30"
+          },
+          "list_price": {
+            "nrr": 1.17,
+            "grr": 0.878775,
+            "logo_retention": 0.865385,
+            "eligible_parents": 208,
+            "retained_parents": 180,
+            "base_arr": "2347920.17",
+            "current_arr": "2747065.65",
+            "capped_arr": "2063294.30"
+          }
+        },
+        "design_partner_delta_pts": 0.0,
+        "all_delta_pts": 0.0
+      }
+    ]
+  },
+  "notes": [
+    "Free months are 0 ARR (locked): a design partner joins the NRR base 12 months after its first paid month. At list price its free months count, so it joins earlier.",
+    "Pricing free months moves NRR only while they are in the base month: every free period ended within six months of a Jun-Dec 2024 start."
+  ],
+  "tables": [
+    {
+      "title": "Retention by acquisition motion, 2026-10",
+      "columns": [
+        {
+          "name": "Motion",
+          "kind": "text"
+        },
+        {
+          "name": "NRR",
+          "kind": "pct"
+        },
+        {
+          "name": "GRR",
+          "kind": "pct"
+        },
+        {
+          "name": "Committed",
+          "kind": "pct"
+        },
+        {
+          "name": "Logos",
+          "kind": "pct"
+        },
+        {
+          "name": "Base",
+          "kind": "int"
+        },
+        {
+          "name": "Retained",
+          "kind": "int"
+        },
+        {
+          "name": "ARR (reported)",
+          "kind": "usd"
+        }
+      ],
+      "rows": [
+        [
+          "design_partner",
+          1.40609,
+          0.989171,
+          1.169302,
+          1.0,
+          18,
+          18,
+          "616031.36"
+        ],
+        [
+          "free_trial",
+          0.95609,
+          0.738401,
+          0.834756,
+          0.737705,
+          61,
+          45,
+          "461041.66"
+        ],
+        [
+          "direct",
+          1.156089,
+          0.879613,
+          1.053695,
+          0.910891,
+          101,
+          92,
+          "1742470.99"
+        ],
+        [
+          "reseller",
+          1.056089,
+          0.837371,
+          0.928545,
+          0.892857,
+          28,
+          25,
+          "272146.55"
+        ]
+      ]
+    },
+    {
+      "title": "Sensitivity: design partners' free months at list price instead of 0",
+      "columns": [
+        {
+          "name": "Month",
+          "kind": "text"
+        },
+        {
+          "name": "DP NRR",
+          "kind": "pct"
+        },
+        {
+          "name": "at list",
+          "kind": "pct"
+        },
+        {
+          "name": "Effect",
+          "kind": "pts"
+        },
+        {
+          "name": "DP base",
+          "kind": "int"
+        },
+        {
+          "name": "at list",
+          "kind": "int"
+        },
+        {
+          "name": "All NRR",
+          "kind": "pct"
+        },
+        {
+          "name": "at list",
+          "kind": "pct"
+        }
+      ],
+      "rows": [
+        [
+          "2025-11",
+          1.169248,
+          1.331211,
+          16.1963,
+          5,
+          16,
+          1.20008,
+          1.247667
+        ],
+        [
+          "2025-12",
+          1.201837,
+          1.378879,
+          17.7042,
+          7,
+          18,
+          1.134866,
+          1.205167
+        ],
+        [
+          "2026-01",
+          1.221063,
+          1.397809,
+          17.6746,
+          11,
+          18,
+          1.150474,
+          1.210325
+        ],
+        [
+          "2026-02",
+          1.357097,
+          1.414666,
+          5.7569,
+          15,
+          18,
+          1.145969,
+          1.166963
+        ],
+        [
+          "2026-03",
+          1.419447,
+          1.443739,
+          2.4292,
+          17,
+          18,
+          1.190406,
+          1.19807
+        ],
+        [
+          "2026-04",
+          1.385813,
+          1.411677,
+          2.5864,
+          17,
+          18,
+          1.18478,
+          1.192401
+        ],
+        [
+          "2026-05",
+          1.391008,
+          1.391008,
+          0.0,
+          18,
+          18,
+          1.146401,
+          1.146401
+        ],
+        [
+          "2026-06",
+          1.36119,
+          1.36119,
+          0.0,
+          18,
+          18,
+          1.091302,
+          1.091302
+        ],
+        [
+          "2026-07",
+          1.328706,
+          1.328706,
+          0.0,
+          18,
+          18,
+          1.106541,
+          1.106541
+        ],
+        [
+          "2026-08",
+          1.311764,
+          1.311764,
+          0.0,
+          18,
+          18,
+          1.139511,
+          1.139511
+        ],
+        [
+          "2026-09",
+          1.364152,
+          1.364152,
+          0.0,
+          18,
+          18,
+          1.147397,
+          1.147397
+        ],
+        [
+          "2026-10",
+          1.40609,
+          1.40609,
+          0.0,
+          18,
+          18,
+          1.17,
+          1.17
+        ]
+      ]
+    }
+  ]
+}

@@ -8,3 +8,8 @@ semantic:
   deployment: local
 cache:
   backend: filesystem
+query:
+  # recipes read one row per parent account (choam-nrr question accounts, #5)
+  max_rows: 1000
+  # the account leaderboard (208 rows) exceeds the 16 KiB default (#5)
+  max_payload_bytes: 262144

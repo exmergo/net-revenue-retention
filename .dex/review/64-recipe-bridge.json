@@ -1,0 +1,309 @@
+{
+  "recipe": "bridge",
+  "question": "The naive -> governed NRR waterfall, each step with its $ and pt effect",
+  "period": {
+    "month": "2026-10",
+    "base_month": "2025-10",
+    "trend": null,
+    "latest_complete_month": "2026-10"
+  },
+  "metrics": [
+    "nrr",
+    "nrr_naive"
+  ],
+  "coverage": {
+    "steps": 9,
+    "ties_to_governed_metrics": true
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore query",
+      "name": "bridge",
+      "why": "The nine bridge views are nine counterfactual definitions of ARR; the semantic layer publishes the governed one (`nrr`) and the naive one (`nrr_naive`), and the governed mart fct_nrr_bridge materializes all nine for this read.",
+      "sql": "select bridge_step, bridge_view, step_label, eligible_keys, base_arr, current_arr, nrr, delta_pts\nfrom main.fct_nrr_bridge\nwhere month_end = (date '2026-10-01' + interval 1 month - interval 1 day)::date\norder by bridge_step",
+      "rows": 9
+    },
+    {
+      "via": "dex explore semantic query",
+      "metrics": [
+        "nrr",
+        "nrr_naive"
+      ],
+      "group_by": [
+        "metric_time__month"
+      ],
+      "where": "{{ TimeDimension('metric_time', 'month') }} >= '2026-10-01' AND {{ TimeDimension('metric_time', 'month') }} <= '2026-10-01'",
+      "rows": 1
+    }
+  ],
+  "result": {
+    "month": "2026-10",
+    "naive_nrr": 0.939979,
+    "governed_nrr": 1.17,
+    "total_pts": 23.0021,
+    "steps": [
+      {
+        "step": 0,
+        "view": "naive",
+        "label": "Naive (billing-only calculation)",
+        "eligible": 201,
+        "base_arr": "1817700.32",
+        "current_arr": "1708600.18",
+        "nrr": 0.939979,
+        "delta_pts": null,
+        "delta_base_arr": null,
+        "delta_current_arr": null,
+        "delta_net_arr": null
+      },
+      {
+        "step": 1,
+        "view": "excl_test",
+        "label": "Test/internal customers removed",
+        "eligible": 195,
+        "base_arr": "1767313.59",
+        "current_arr": "1644952.20",
+        "nrr": 0.930764,
+        "delta_pts": -0.9215,
+        "delta_base_arr": "-50386.73",
+        "delta_current_arr": "-63647.98",
+        "delta_net_arr": "-13261.25"
+      },
+      {
+        "step": 2,
+        "view": "company",
+        "label": "Duplicate Stripe customers merged",
+        "eligible": 195,
+        "base_arr": "1767313.59",
+        "current_arr": "1656868.52",
+        "nrr": 0.937507,
+        "delta_pts": 0.6743,
+        "delta_base_arr": "0.00",
+        "delta_current_arr": "11916.32",
+        "delta_net_arr": "11916.32"
+      },
+      {
+        "step": 3,
+        "view": "parent",
+        "label": "Parent rollup",
+        "eligible": 177,
+        "base_arr": "1767313.55",
+        "current_arr": "1728723.27",
+        "nrr": 0.978164,
+        "delta_pts": 4.0657,
+        "delta_base_arr": "-0.04",
+        "delta_current_arr": "71854.75",
+        "delta_net_arr": "71854.79"
+      },
+      {
+        "step": 4,
+        "view": "dunning",
+        "label": "Dunning continuity",
+        "eligible": 180,
+        "base_arr": "1775053.55",
+        "current_arr": "1738203.27",
+        "nrr": 0.97924,
+        "delta_pts": 0.1076,
+        "delta_base_arr": "7740.00",
+        "delta_current_arr": "9480.00",
+        "delta_net_arr": "1740.00"
+      },
+      {
+        "step": 5,
+        "view": "manual",
+        "label": "Sales-led manual invoices included",
+        "eligible": 180,
+        "base_arr": "2106876.33",
+        "current_arr": "2171091.75",
+        "nrr": 1.030479,
+        "delta_pts": 5.1239,
+        "delta_base_arr": "331822.78",
+        "delta_current_arr": "432888.48",
+        "delta_net_arr": "101065.70"
+      },
+      {
+        "step": 6,
+        "view": "usage",
+        "label": "Usage T3Mx4 included",
+        "eligible": 180,
+        "base_arr": "2187406.19",
+        "current_arr": "2531466.61",
+        "nrr": 1.157292,
+        "delta_pts": 12.6813,
+        "delta_base_arr": "80529.86",
+        "delta_current_arr": "360374.86",
+        "delta_net_arr": "279845.00"
+      },
+      {
+        "step": 7,
+        "view": "reseller",
+        "label": "Reseller revenue, net of margin",
+        "eligible": 208,
+        "base_arr": "2347920.17",
+        "current_arr": "2717926.45",
+        "nrr": 1.157589,
+        "delta_pts": 0.0297,
+        "delta_base_arr": "160513.98",
+        "delta_current_arr": "186459.84",
+        "delta_net_arr": "25945.86"
+      },
+      {
+        "step": 8,
+        "view": "governed",
+        "label": "Constant currency",
+        "eligible": 208,
+        "base_arr": "2347920.17",
+        "current_arr": "2747065.65",
+        "nrr": 1.17,
+        "delta_pts": 1.2411,
+        "delta_base_arr": "0.00",
+        "delta_current_arr": "29139.20",
+        "delta_net_arr": "29139.20"
+      }
+    ]
+  },
+  "notes": [],
+  "tables": [
+    {
+      "title": "Naive -> governed NRR bridge, 2026-10",
+      "columns": [
+        {
+          "name": "#",
+          "kind": "int"
+        },
+        {
+          "name": "Step",
+          "kind": "text"
+        },
+        {
+          "name": "Base keys",
+          "kind": "int"
+        },
+        {
+          "name": "Base ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "Current ARR",
+          "kind": "usd"
+        },
+        {
+          "name": "NRR",
+          "kind": "pct"
+        },
+        {
+          "name": "Effect",
+          "kind": "pts"
+        },
+        {
+          "name": "Net $ effect",
+          "kind": "usd"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          "Naive (billing-only calculation)",
+          201,
+          "1817700.32",
+          "1708600.18",
+          0.939979,
+          null,
+          null
+        ],
+        [
+          1,
+          "Test/internal customers removed",
+          195,
+          "1767313.59",
+          "1644952.20",
+          0.930764,
+          -0.9215,
+          "-13261.25"
+        ],
+        [
+          2,
+          "Duplicate Stripe customers merged",
+          195,
+          "1767313.59",
+          "1656868.52",
+          0.937507,
+          0.6743,
+          "11916.32"
+        ],
+        [
+          3,
+          "Parent rollup",
+          177,
+          "1767313.55",
+          "1728723.27",
+          0.978164,
+          4.0657,
+          "71854.79"
+        ],
+        [
+          4,
+          "Dunning continuity",
+          180,
+          "1775053.55",
+          "1738203.27",
+          0.97924,
+          0.1076,
+          "1740.00"
+        ],
+        [
+          5,
+          "Sales-led manual invoices included",
+          180,
+          "2106876.33",
+          "2171091.75",
+          1.030479,
+          5.1239,
+          "101065.70"
+        ],
+        [
+          6,
+          "Usage T3Mx4 included",
+          180,
+          "2187406.19",
+          "2531466.61",
+          1.157292,
+          12.6813,
+          "279845.00"
+        ],
+        [
+          7,
+          "Reseller revenue, net of margin",
+          208,
+          "2347920.17",
+          "2717926.45",
+          1.157589,
+          0.0297,
+          "25945.86"
+        ],
+        [
+          8,
+          "Constant currency",
+          208,
+          "2347920.17",
+          "2747065.65",
+          1.17,
+          1.2411,
+          "29139.20"
+        ]
+      ]
+    }
+  ]
+}

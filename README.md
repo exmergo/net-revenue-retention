@@ -14,10 +14,18 @@ bash scripts/bootstrap.sh
 uv run --frozen choam-nrr generate   # deterministic raw sources + tests/fixtures/truth.json
 uv run --frozen choam-nrr load       # raw/ -> warehouse/analytics.duckdb, schemas raw and seeds
 uv run --frozen choam-nrr scope      # replay the Dex exploration -> .dex/review/, docs/data-quality.md
-uv run --frozen choam-nrr build      # dbt build: staging -> spine -> ARR -> NRR, data tests, headline
+uv run --frozen choam-nrr build      # load + `dex transform build --verify`: staging -> spine -> ARR -> NRR
+uv run --frozen choam-nrr check      # `dex maintain verify`; every governed metric answers
+uv run --frozen choam-nrr question headline
 uv run --frozen dex explore semantic query nrr,grr,arr,nrr_naive --group-by metric_time__month
 uv run --frozen pytest
 ```
+
+`choam-nrr questions` lists the recipes: `headline`, `bridge` (the naive → governed waterfall),
+`accounts`, `account <name>`, `motions`, `resellers`, `cohorts`, `sensitivity` and `status`.
+Each prints a table, or with `--format json` an envelope with its period, the governed metrics
+it read, coverage, source revision, code digest and every Dex call behind it. See
+[docs/requests/009-cli-recipes.md](docs/requests/009-cli-recipes.md).
 
 The raw sources under `raw/` are committed; `generate` reproduces them byte for byte. What they
 contain, and every policy the governed models must implement, is in

@@ -12,6 +12,11 @@ models:
           population:
             rule: Customer service months with a rated overage above 0.
           assumptions:
+            - decision: Population
+              chosen: 'spine customer x service month with metered usage rated above 0, from metering; not every subscription month (int_subscription_arr_monthly is not its parent), and usage can be metered in a month without a subscription balance'
+              evidence: contract
+              detail: 'Clarification on #1 (Usage ARR source: rated from usage metering, by service month); docs/requests/005-revenue-and-arr.md.'
+              column: stripe_customer_id
             - decision: Usage source
               chosen: rated from metering, not from overage invoices
               evidence: contract

@@ -25,15 +25,22 @@ def truth(generated) -> dict:
 
 @pytest.fixture(scope="session")
 def built(generated, tmp_path_factory) -> dict:
-    """Dogfood on DuckDB: the fresh raw sources loaded into a warehouse, the repository's dbt
-    project copied into a workspace (with a .dex/config.yml pointed at that warehouse) and built
-    with `choam-nrr build`."""
+    """Dogfood on DuckDB: the repository's dbt project copied into a workspace (with a
+    .dex/config.yml pointed at its own warehouse), then `choam-nrr build`: the fresh raw sources
+    loaded and the project built through `dex transform build --verify`."""
     from choam_nrr.build import build, workspace
-    from choam_nrr.load import load
 
     ws = tmp_path_factory.mktemp("ws")
     db = ws / "warehouse" / "analytics.duckdb"
-    load(generated, str(db))
     workspace(REPO, ws, db)
-    summary = build(ws, str(db))
+    summary = build(ws, str(db), raw_root=generated)
     return {"workspace": ws, "warehouse": db, "summary": summary}
+
+
+@pytest.fixture(scope="session")
+def checked(built) -> dict:
+    """`choam-nrr check` on the built workspace: what every recipe requires before answering."""
+    from choam_nrr.lifecycle import check
+
+    assert built["summary"]["success"], built["summary"]
+    return check(built["workspace"], str(built["warehouse"]))

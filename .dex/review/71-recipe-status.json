@@ -1,0 +1,226 @@
+{
+  "recipe": "status",
+  "question": "Build, check and freshness: test results, Dex verification, Standing Violations",
+  "period": {
+    "month": "2026-10"
+  },
+  "metrics": [],
+  "coverage": {
+    "sources": 7,
+    "build_recorded": true,
+    "checked": true
+  },
+  "provenance": {
+    "source_revision": {
+      "git_commit": "298e4f037133b7825492dcd5a91589e65f6e9566",
+      "raw_sha256": "sha256:e5820975581ce3194560ba99de1c53a63161014ca9d1f8124e6f8768814b529c"
+    },
+    "code_digest": "sha256:2bc5bd8a2297d59228a76aefd8116c519073769330d6e7f36043d50ab9e7ccbc",
+    "built_at": "2026-12-01T03:04:54+00:00",
+    "checked_at": "2026-12-01T03:05:00+00:00",
+    "ready": true,
+    "names_withheld": true,
+    "warehouse": "warehouse/analytics.duckdb",
+    "dex_version": "1.19.2"
+  },
+  "sources": [
+    {
+      "via": "dex explore query",
+      "name": "freshness",
+      "why": "Latest observation per source: a freshness probe, not a metric.",
+      "sql": "with calendar as (\n    select max(month_end) as last_day from main.int_month_ends\n),\n\nobserved as (\n    select 'stripe_invoices' as source, created_at::date as observed_on\n    from main.stg_stripe__invoices\n    union all\n    select 'usage_metering', event_date from main.stg_usage_daily\n    union all\n    select 'reseller_' || reseller, period_month from main.int_reseller_lines\n    union all\n    select 'fx_rates', published_on from main.stg_fx_daily\n    union all\n    select 'hubspot_companies', created_at::date from main.stg_hubspot__companies\n)\n\nselect\n    observed.source,\n    strftime(max(observed.observed_on) filter (where observed.observed_on <= calendar.last_day),\n        '%Y-%m-%d') as latest,\n    count(*) filter (where observed.observed_on > calendar.last_day) as rows_after_calendar\nfrom observed\ncross join calendar\ngroup by observed.source\norder by observed.source",
+      "rows": 7
+    },
+    {
+      "via": "dex explore query",
+      "name": "unmapped_reseller_names",
+      "why": "The Standing Violation's names per reseller (the dbt test counts them).",
+      "sql": "select reseller, count(*) as names\nfrom main.int_reseller_customer_map\nwhere parent_account_id like 'UNMAPPED-%'\ngroup by reseller\norder by reseller",
+      "rows": 3
+    }
+  ],
+  "result": {
+    "ready": true,
+    "reasons": [],
+    "calendar": {
+      "first_month": "2024-06",
+      "last_month": "2026-10"
+    },
+    "build": {
+      "built_at": "2026-12-01T03:04:54+00:00",
+      "success": true,
+      "outcome": "validated",
+      "nodes": {
+        "pass": 83,
+        "success": 37,
+        "warn": 1
+      },
+      "failed": [],
+      "other_warnings": {},
+      "verification": {
+        "ran": true,
+        "by_severity": {
+          "low": 4,
+          "medium": 1
+        },
+        "blocking": []
+      }
+    },
+    "check": {
+      "checked_at": "2026-12-01T03:05:00+00:00",
+      "success": true,
+      "problems": [],
+      "verify": {
+        "by_severity": {
+          "low": 4,
+          "medium": 1
+        },
+        "blocking": []
+      },
+      "metrics_tested": 34,
+      "drift": {
+        "ran": false,
+        "reason": "no committed .dex/snapshot.json (Phase 5, #6)"
+      }
+    },
+    "standing_violations": {
+      "assert_unmapped_reseller_names": {
+        "count": 4,
+        "by_reseller": {
+          "fremen": 2,
+          "guild": 1,
+          "spacing": 1
+        },
+        "policy": "warns at the measured baseline (4 names), fails above it (#1)"
+      }
+    },
+    "freshness": {
+      "fx_rates": "2026-10-31",
+      "hubspot_companies": "2026-10-26",
+      "reseller_fremen": "2026-10-01",
+      "reseller_guild": "2026-10-01",
+      "reseller_spacing": "2026-10-01",
+      "stripe_invoices": "2026-10-28",
+      "usage_metering": "2026-10-31"
+    },
+    "rows_after_calendar": {
+      "hubspot_companies": 1
+    }
+  },
+  "notes": [],
+  "tables": [
+    {
+      "title": "Status",
+      "columns": [
+        {
+          "name": "Item",
+          "kind": "text"
+        },
+        {
+          "name": "Value",
+          "kind": "text"
+        }
+      ],
+      "rows": [
+        [
+          "Ready to answer",
+          "yes"
+        ],
+        [
+          "Calendar",
+          "2024-06 .. 2026-10 (latest complete month)"
+        ],
+        [
+          "Built",
+          "2026-12-01T03:04:54+00:00 (validated)"
+        ],
+        [
+          "dbt nodes",
+          "pass 83, success 37, warn 1"
+        ],
+        [
+          "Failed nodes",
+          "none"
+        ],
+        [
+          "Dex build verification",
+          "low 4, medium 1; nothing blocking"
+        ],
+        [
+          "Checked",
+          "2026-12-01T03:05:00+00:00"
+        ],
+        [
+          "dex maintain verify",
+          "low 4, medium 1; nothing blocking"
+        ],
+        [
+          "Semantic metrics answering",
+          "34"
+        ],
+        [
+          "Drift check",
+          "no committed .dex/snapshot.json (Phase 5, #6)"
+        ],
+        [
+          "Standing Violation: assert_unmapped_reseller_names",
+          "4 (fremen 2, guild 1, spacing 1)"
+        ]
+      ]
+    },
+    {
+      "title": "Freshness (latest observation per source)",
+      "columns": [
+        {
+          "name": "Source",
+          "kind": "text"
+        },
+        {
+          "name": "Latest",
+          "kind": "text"
+        },
+        {
+          "name": "Dated after the calendar",
+          "kind": "int"
+        }
+      ],
+      "rows": [
+        [
+          "fx_rates",
+          "2026-10-31",
+          0
+        ],
+        [
+          "hubspot_companies",
+          "2026-10-26",
+          1
+        ],
+        [
+          "reseller_fremen",
+          "2026-10-01",
+          0
+        ],
+        [
+          "reseller_guild",
+          "2026-10-01",
+          0
+        ],
+        [
+          "reseller_spacing",
+          "2026-10-01",
+          0
+        ],
+        [
+          "stripe_invoices",
+          "2026-10-28",
+          0
+        ],
+        [
+          "usage_metering",
+          "2026-10-31",
+          0
+        ]
+      ]
+    }
+  ]
+}

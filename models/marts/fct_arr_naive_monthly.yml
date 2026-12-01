@@ -12,6 +12,11 @@ models:
           population:
             rule: Every Stripe customer, test ones included, from its first month with naive ARR > 0.
           assumptions:
+            - decision: Population
+              chosen: 'every Stripe customer, test ones included, x every month from its first month with naive ARR > 0, dense (0 after a cancel); not only the months with a subscription balance'
+              evidence: contract
+              detail: '#1 locked naive definition (Stripe customer level, test accounts included); docs/requests/005-revenue-and-arr.md. The naive base reads ARR(M-12) and ARR(M), so months after a cancel are 0 rows.'
+              column: stripe_customer_id
             - decision: Naive definition
               chosen: billing-only calculation as locked
               evidence: contract

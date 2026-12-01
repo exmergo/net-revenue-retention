@@ -61,3 +61,27 @@ How the session went, and what it decided:
 
 The findings, with counts and policies, are in `docs/data-quality.md`; the Scope Report and the
 Draft Build Requests for #4 are in `docs/requests/000-scope-nrr.md`.
+
+## Phase 3 (#4): building the governed models
+
+One `dex transform plan` per Build Request, read, applied with `dex transform apply` and built
+with `dex transform build --target dev --verify --for-plan`. Each request's doc is
+`docs/requests/002-*.md` … `008-*.md`; the plans themselves (edits, declarations, diffs) are in
+`.dex/plans/`, superseded drafts included. Envelopes are saved as Dex returned them, with
+machine-local paths shortened. No profile envelope of this phase is saved: profiles carry values.
+
+| Files | Build Request | Plan | What it shows |
+|---|---|---|---|
+| `21`–`23` | BR-1 staging | `p0c234b0898` | 19 staging models, seeds and three grain tests; 28 tests pass |
+| `24`–`29` | BR-1 follow-ups | `p23f7134440`, `pe4d3399962` | `--verify` flagged a high `population_delta`: Dex drafted each reseller's statements as another reseller's parent. The populations are now recorded at contract tier |
+| `30`–`32` | BR-2 spine | `p443e8b622b` | spine, canonical companies, workspace and reseller maps, `dim_parent_account`; validated, no findings |
+| `33`–`35` | BR-3 spine data quality | `pe8093ed11b` | 16 declared `references` rendered as `relationships`, four singular tests; the Standing Violation warns with 4 |
+| `36`–`39` | BR-4 revenue and ARR | `pb0e58c6fe4` | `compare` on `dim_parent_account` before apply: 0 rows added or removed, 7 columns added |
+| `40`–`43` | BR-5 NRR | `p188c041c06` | `compare` on `int_revenue_lines` (view → table): equivalent, 9,766 rows |
+| `44`–`46` | BR-6 mart data quality | `p15ca517722` | six singular tests; three ratio units corrected after `--verify` caught them |
+| `47`–`52` | BR-7 semantic layer | `pf9ceccd861`, `p8efa35646d` | the MetricFlow time spine, then 38 semantic definitions through `dex semantic plan` |
+| `53`, `54` | BR-7 read back | | `dex explore semantic list` and a governed query: Oct 2026 NRR 1.17, GRR 0.8788, ARR 3,124,803.69, naive 0.94 |
+
+`choam-nrr build` rebuilds all of it; `tests/test_models.py` and `tests/test_metrics.py` check it
+against `tests/fixtures/truth.json` on a fresh warehouse, the latter through real MetricFlow
+queries run by `dex explore semantic query`.

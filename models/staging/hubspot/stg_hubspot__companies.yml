@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: stg_hubspot__companies
+    description: One row per HubSpot company record, duplicates included (the spine folds them). Domain, name and segment normalized; the company owner is not carried.
+    config:
+      meta:
+        dex:
+          grain:
+            - hubspot_company_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+    columns:
+      - name: hubspot_company_id
+        description: HubSpot Record ID.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: c6acc62635c3b398
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 510ac8c33999f855
+      - name: company_name_normalized
+        description: 'Name under the documented rule: lowercase, & -> and, non [a-z0-9] runs -> space, b v -> bv, trailing legal tokens dropped.'
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: domain
+        description: Domain lowercased, http(s):// and www. and any path stripped.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: parent_company_id
+        description: Parent Company ID as found (resolved to the top of the chain by the spine).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: segment
+        description: Enterprise, Mid-Market, SMB, Partner or Unknown, from the free-text Segment.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: lifecycle_stage
+        description: Lifecycle stage, lowercased; partner companies are not name-matched.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: company_name
+        description: Company name as written in the source.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: segment_raw
+        description: Segment as typed in HubSpot.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: country
+        description: Country of the top HubSpot company, as HubSpot writes it.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: created_at
+        description: Creation instant, UTC.
+        config:
+          meta:
+            dex:
+              role: time

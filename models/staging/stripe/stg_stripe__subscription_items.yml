@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: stg_stripe__subscription_items
+    description: 'One row per subscription item: a price on a subscription for a span of time. A quantity or tier change ends one item and starts another.'
+    config:
+      meta:
+        dex:
+          grain:
+            - subscription_item_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+    columns:
+      - name: subscription_item_id
+        description: Stripe subscription item id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 9ef0ec42e8f762a4
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 2e9453eb5f8cb673
+      - name: subscription_id
+        description: Subscription the item belongs to.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__subscriptions.subscription_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__subscriptions')
+                field: subscription_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 38b4a09112f34835
+      - name: price_id
+        description: Price of the item.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__prices.price_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__prices')
+                field: price_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: ba45bbda15baffc6
+      - name: quantity
+        description: Seats or units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: created_at
+        description: Item start instant.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: ended_at
+        description: Item end instant; NULL while live.
+        config:
+          meta:
+            dex:
+              role: attribute

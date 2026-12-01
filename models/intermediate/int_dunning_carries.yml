@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: int_dunning_carries
+    description: 'One row per ended subscription followed within 30 days by another subscription of the same Stripe customer (dunning cancel and re-subscribe). Month-ends in [gap_start_at, gap_end_at) carry its committed ARR as of one second before it ended: no churn, no new logo.'
+    config:
+      meta:
+        dex:
+          grain:
+            - subscription_id
+          population:
+            rule: Ended subscriptions of spine customers with a re-subscribe in (ended_at, ended_at + 30 days].
+          assumptions:
+            - decision: Dunning continuity
+              chosen: same Stripe customer, re-subscribe within 30 days, carry the cancelled ARR
+              evidence: contract
+              detail: '#1 Dunning and its clarification.'
+              column: carried_arr_micro
+            - decision: Population
+              chosen: only the cancelled subscriptions with a re-subscribe within 30 days, not every subscription
+              evidence: contract
+              detail: '#1 Dunning: a cancel followed by a re-subscribe within 30 days.'
+              column: subscription_id
+    columns:
+      - name: subscription_id
+        description: The cancelled subscription.
+        config:
+          meta:
+            dex:
+              role: key
+              references: stg_stripe__subscriptions.subscription_id
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 60fc4c7757936e93
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 0b2e8871d511c512
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__subscriptions')
+                field: subscription_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: dbbfe74e4508db20
+      - name: stripe_customer_id
+        description: Stripe customer id.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+      - name: gap_start_at
+        description: End of the cancelled subscription; the carry starts here.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: gap_end_at
+        description: Creation of the next subscription; the carry ends before it.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: carried_arr_micro
+        description: Committed ARR of the ended subscription one second before it ended, micro units of the customer currency.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: micro units of currency

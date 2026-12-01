@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "plan_id": "p728e016445",
+  "created_at": "2026-12-01T02:09:00.682271+00:00",
+  "intent": "BR-7 (#4): MetricFlow time spine over the governed calendar",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "models/marts/metricflow_time_spine.sql",
+      "new_content": "-- One row per calendar day of the governed calendar: MetricFlow's time spine.\nselect cast(d as date) as date_day\nfrom generate_series(\n    cast('{{ var(\"calendar_start\") }}' as date),\n    cast('{{ var(\"calendar_end\") }}' as date),\n    interval 1 day\n) as t(d)\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/marts/metricflow_time_spine.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: metricflow_time_spine\n    description: One row per calendar day from var('calendar_start') to var('calendar_end'); MetricFlow's time spine.\n    time_spine:\n      standard_granularity_column: date_day\n    columns:\n      - name: date_day\n        granularity: day\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    }
+  ],
+  "applied_at": null,
+  "refactor_models": null,
+  "refactor_baseline_ready": null,
+  "comparisons": {},
+  "identifier_conversions": null,
+  "change_scope": null,
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": null,
+  "retirement": null,
+  "toggle": null
+}

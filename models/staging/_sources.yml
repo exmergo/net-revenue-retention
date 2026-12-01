@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      CHOAM AI's raw exports as found, loaded by `choam-nrr load` (docs/requests/001-raw-sources.md).
+      CSVs are text; Stripe keeps its JSON types. Staging owns every parse.
+    schema: raw
+    tables:
+      - name: stripe_customers
+      - name: stripe_subscriptions
+      - name: stripe_subscription_items
+      - name: stripe_prices
+      - name: stripe_coupons
+      - name: stripe_invoices
+      - name: stripe_invoice_lines
+      - name: stripe_credit_notes
+      - name: hubspot_companies
+      - name: hubspot_deals
+      - name: reseller_fremen
+      - name: reseller_guild
+      - name: reseller_spacing
+      - name: design_partner_agreements
+      - name: usage_daily
+      - name: fx_rates

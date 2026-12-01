@@ -1,0 +1,117 @@
+version: 2
+
+models:
+  - name: stg_stripe__customers
+    description: 'One row per Stripe customer, test and internal customers included and flagged. Email and name are not carried: only the test flag and the normalized email domain derived from the email leave this model.'
+    config:
+      meta:
+        dex:
+          grain:
+            - stripe_customer_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+          assumptions:
+            - decision: Personal data in staging
+              chosen: derive is_test and email_domain, drop email and name
+              evidence: request
+              detail: 'Decided while planning #4: nothing downstream needs the raw values and the repo goes public.'
+              column: email
+            - decision: Test and internal accounts
+              chosen: kept and flagged here; excluded by the spine
+              evidence: contract
+              detail: The naive calculation includes them (#1); every governed model goes through int_stripe_customer_spine, which drops them.
+              column: is_test
+    columns:
+      - name: stripe_customer_id
+        description: Stripe customer id (cus_...).
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 06b8ff3fe479ec79
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 682f2511aa9d2e07
+      - name: created_at
+        description: UTC timestamp (from Stripe epoch seconds)
+        config:
+          meta:
+            dex:
+              role: time
+      - name: currency
+        description: 'Billing currency: usd, eur or gbp.'
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: is_test
+        description: 'Test or internal account: lower(trim(email)) ends with @choam.ai or starts with test+.'
+        config:
+          meta:
+            dex:
+              role: dimension
+              null_rule: never
+        data_tests:
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 1ad4821c4c2c9cdf
+      - name: email_domain
+        description: Domain part of the lowercased, trimmed email; spine step 2 matches it to a HubSpot domain.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: metadata_hubspot_id
+        description: metadata.hubspot_id, digits only, leading zeros dropped (spine step 1, first key).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: metadata_hs_company
+        description: metadata.hs_company, digits only (spine step 1, second key).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: metadata_crm_id
+        description: metadata.crm_id, digits only, the HS- prefix dropped (spine step 1, third key).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: signup_source
+        description: metadata.signup_source as found.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: workspace_ids
+        description: 'Usage workspaces of the customer: metadata.workspace_id split on '','', trimmed, lowercased, ''-'' -> ''_''.'
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: is_livemode
+        description: Stripe livemode flag.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: is_delinquent
+        description: Stripe delinquent flag.
+        config:
+          meta:
+            dex:
+              role: attribute

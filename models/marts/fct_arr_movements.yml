@@ -1,0 +1,123 @@
+version: 2
+
+models:
+  - name: fct_arr_movements
+    description: 'One row per parent account x month-end with ARR at M-12 or M: the trailing-12-month ARR movement tied to NRR, at M-12 rates. In the base: expansion, contraction (current > 0) or churn (current = 0); outside it: new (first paid after M-12) or reactivation. base + expansion - contraction - churn = current over the base.'
+    config:
+      meta:
+        dex:
+          grain:
+            - parent_account_id
+            - month_end
+          population:
+            rule: Rows of fct_nrr_account_month with base_arr > 0 or current_arr > 0.
+          assumptions:
+            - decision: Movement basis
+              chosen: trailing 12 months at M-12 rates, tied to NRR
+              evidence: request
+              detail: 'Decided while planning #4 and posted on #1.'
+              column: movement_type
+            - decision: Population
+              chosen: fct_nrr_account_month rows with ARR at M-12 or at M
+              evidence: request
+              detail: Movements exist only where there is ARR to move.
+              column: parent_account_id
+    columns:
+      - name: parent_account_id
+        description: Parent account.
+        config:
+          meta:
+            dex:
+              role: key
+              references: dim_parent_account.parent_account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_parent_account')
+                field: parent_account_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 2317d45eeaa4b891
+      - name: month_end
+        description: Month-end.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: month_index
+        description: Months since var('calendar_start'), 0-based.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: movement_type
+        description: new, reactivation, expansion, contraction, churn or flat.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: opening_arr
+        description: ARR(M-12) at M-12 rates, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: closing_arr
+        description: ARR(M) at M-12 rates, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: new_arr
+        description: ARR(M) of a parent first paid after M-12, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: reactivation_arr
+        description: ARR(M) of a parent that paid before M-12 but had none at M-12, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: expansion_arr
+        description: current - base for a base parent that grew, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: contraction_arr
+        description: base - current for a base parent that shrank but kept ARR, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: churned_arr
+        description: Base ARR of a base parent with no ARR at M, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD

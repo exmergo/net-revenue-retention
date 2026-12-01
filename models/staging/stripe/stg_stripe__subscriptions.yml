@@ -1,0 +1,145 @@
+version: 2
+
+models:
+  - name: stg_stripe__subscriptions
+    description: One row per Stripe subscription, instants as UTC timestamps, the nested discount flattened.
+    config:
+      meta:
+        dex:
+          grain:
+            - subscription_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+          assumptions:
+            - decision: Population
+              chosen: every Stripe subscription in the export, with or without items or invoices
+              evidence: contract
+              detail: 'A staging model of raw.stripe_subscriptions: one row per API object.'
+              column: subscription_id
+    columns:
+      - name: subscription_id
+        description: Stripe subscription id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 52211c059ac82b65
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: effbd0339faf0c71
+      - name: stripe_customer_id
+        description: Owning Stripe customer.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__customers.stripe_customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__customers')
+                field: stripe_customer_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 0bb6ac77b4c739d2
+      - name: currency
+        description: Subscription currency.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: status
+        description: Stripe status at export.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: created_at
+        description: Creation instant; active from here (created <= t).
+        config:
+          meta:
+            dex:
+              role: time
+      - name: ended_at
+        description: End instant; active while ended_at > t. NULL while live.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: trial_start_at
+        description: Trial start, NULL without a trial.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: trial_end_at
+        description: Trial end; a subscription contributes 0 ARR while trial_end > t.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: had_trial
+        description: The subscription started with a free trial.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: coupon_id
+        description: Coupon of the nested discount.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: coupon_percent_off
+        description: Percent off of the nested coupon (100 for design-partner free months).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: discount_start_at
+        description: Discount start; the coupon applies when start <= t and (end NULL or end > t).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: discount_end_at
+        description: Discount end.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: collection_method
+        description: Stripe collection method.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: started_at
+        description: Subscription start date.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: canceled_at
+        description: Cancellation request instant.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: cancellation_reason
+        description: Stripe cancellation reason.
+        config:
+          meta:
+            dex:
+              role: dimension

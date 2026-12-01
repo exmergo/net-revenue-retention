@@ -1,0 +1,117 @@
+version: 2
+
+models:
+  - name: stg_reseller__fremen
+    description: 'Fremen Distribution GmbH statements: one row per period x end customer x product. EUR; German headers and 1.234,50 amounts; net = gross x (100 - Provision %) / 100, floored to the cent.'
+    config:
+      meta:
+        dex:
+          grain:
+            - period_month
+            - end_customer_name
+            - product_raw
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+          assumptions:
+            - decision: Population
+              chosen: every line of the Fremen statements as found (no other reseller's lines are its parent)
+              evidence: contract
+              detail: 'docs/requests/001-raw-sources.md: each reseller sends its own statements; the grain is period x end customer x product.'
+              column: period_month
+    columns:
+      - name: reseller
+        description: 'Reseller key: fremen, guild or spacing.'
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: reseller_name
+        description: The reseller's legal name.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: period_month
+        description: First day of the statement period (service month).
+        config:
+          meta:
+            dex:
+              role: time
+      - name: end_customer_name
+        description: End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: product_raw
+        description: Product label as the statement wrote it.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: product
+        description: platform, seats (committed) or credits (usage).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: tier
+        description: Platform tier (sietch, landsraad, imperium) where the label carries it.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: quantity
+        description: Units on the line.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: currency
+        description: Statement currency (eur).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: gross_minor
+        description: Gross amount, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: currency:EUR
+      - name: margin_minor
+        description: Reseller margin, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: currency:EUR
+      - name: net_minor
+        description: Revenue to CHOAM AI, net of the reseller's margin, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: currency:EUR
+      - name: statement_version
+        description: Statement version kept (the latest per period).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: source_file
+        description: Raw file the line came from.
+        config:
+          meta:
+            dex:
+              role: attribute

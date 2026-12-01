@@ -46,6 +46,14 @@ def _load(args) -> int:
     return 0
 
 
+def _build(args) -> int:
+    from choam_nrr.build import build
+
+    summary = build(args.root, args.warehouse)
+    print(json.dumps(summary, indent=2))
+    return 0 if summary["success"] else 1
+
+
 def _scope(args) -> int:
     from choam_nrr.scope.session import scope
 
@@ -71,6 +79,12 @@ def main(argv: list[str] | None = None) -> int:
         help="DuckDB file (default: $CHOAM_NRR_WAREHOUSE or warehouse/analytics.duckdb)",
     )
     ld.set_defaults(func=_load)
+    bd = sub.add_parser(
+        "build", help="dbt build the governed models and data tests into the warehouse"
+    )
+    bd.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
+    bd.add_argument("--warehouse", default=None, help="DuckDB file (default: as for load)")
+    bd.set_defaults(func=_build)
     sc = sub.add_parser(
         "scope", help="replay the Phase 2 Dex session into .dex/review/ and docs/data-quality.md"
     )

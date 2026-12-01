@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: int_usage_rated_monthly
+    description: 'One row per spine Stripe customer x service month with rated usage > 0, rated from metering: billable credits (all ingested rows, by event date; promo excluded) less the included credits of the latest platform item overlapping the month, priced per 1,000 credits at the tier''s overage price in the customer currency, rounded half up.'
+    config:
+      meta:
+        dex:
+          grain:
+            - stripe_customer_id
+            - month_index
+          population:
+            rule: Customer service months with a rated overage above 0.
+          assumptions:
+            - decision: Usage source
+              chosen: rated from metering, not from overage invoices
+              evidence: contract
+              detail: 'Clarification on #1 (Usage ARR source); reconciles to Stripe overage invoices through Sep 2026.'
+              column: usage_amount_minor
+    columns:
+      - name: stripe_customer_id
+        description: Spine Stripe customer.
+        config:
+          meta:
+            dex:
+              role: key
+              references: int_stripe_customer_spine.stripe_customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_stripe_customer_spine')
+                field: stripe_customer_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 79015194b080815c
+      - name: month_index
+        description: Service month index.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: month_end
+        description: Last day of the month; balances are measured at its last second (UTC).
+        config:
+          meta:
+            dex:
+              role: time
+      - name: currency
+        description: Currency code (usd, eur, gbp).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: tier
+        description: sietch, landsraad or imperium.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: billable_credits
+        description: Billable agent-compute credits of the customer's workspaces in the service month.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: included_credits
+        description: Included credits of the tier that rated the month.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: non_additive
+              unit: count
+      - name: overage_credits
+        description: Billable credits above the included credits.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: usage_amount_minor
+        description: Rated usage of the service month, minor units of `currency` (ARR applies T3M x 4).
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency

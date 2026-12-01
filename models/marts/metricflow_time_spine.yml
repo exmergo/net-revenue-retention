@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: metricflow_time_spine
+    description: 'One row per calendar day from var(''calendar_start'') to var(''calendar_end''): MetricFlow''s time spine.'
+    time_spine:
+      standard_granularity_column: date_day
+    config:
+      meta:
+        dex:
+          grain:
+            - date_day
+          population:
+            rule: Every day of the governed calendar.
+          assumptions:
+            - decision: Time spine range
+              chosen: the governed calendar vars
+              evidence: contract
+              detail: Same bounds as int_month_ends.
+              column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+        description: Calendar day.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 0e66447cbf0fbdac
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f4eb0e2c8d7c3b1c

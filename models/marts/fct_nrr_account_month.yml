@@ -1,0 +1,251 @@
+version: 2
+
+models:
+  - name: fct_nrr_account_month
+    description: 'One row per paying parent account x month-end from its first paid month, for months with an M-12 (the 13th calendar month on). Trailing-12-month NRR at the parent account in constant currency: base_arr = ARR(M-12) at M-12 rates, current_arr = ARR(M) at the same rates; in the base when base_arr > 0. retained_* and capped_* are the base''s numerators (0 outside it), so nrr = sum(retained_arr) / sum(eligible_base_arr). Parents paying under 12 months carry net expansion since first paid at first-paid rates, labelled not_in_headline.'
+    config:
+      meta:
+        dex:
+          grain:
+            - parent_account_id
+            - month_end
+          population:
+            rule: Paying parents x month-ends from the later of their first paid month and the 13th calendar month.
+          assumptions:
+            - decision: Headline NRR
+              chosen: T12M at the parent, base = ARR(M-12) > 0, constant currency at M-12 rates
+              evidence: contract
+              detail: '#1 Headline NRR and FX.'
+              column: retained_arr
+            - decision: Account class
+              chosen: churned (0), expanding (> 110%), contracting (< 90%), else stable
+              evidence: contract
+              detail: '#1 Account-level NRR.'
+              column: account_class
+            - decision: Population
+              chosen: the fct_arr_monthly rows from the later of the first paid month and the 13th calendar month, kept after churn
+              evidence: request
+              detail: '#4 BR-5: grain parent_account_id, month_end with base at M-12; a parent leaves the base 12 months after it churns.'
+              column: parent_account_id
+    columns:
+      - name: parent_account_id
+        description: Parent account.
+        config:
+          meta:
+            dex:
+              role: key
+              references: dim_parent_account.parent_account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_parent_account')
+                field: parent_account_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 42e9a583f6d87291
+      - name: month_end
+        description: Month-end.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: month_index
+        description: Months since var('calendar_start'), 0-based.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: nrr_scope
+        description: headline (in the NRR base), not_in_headline (paying under 12 months), outside_base.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: is_eligible
+        description: 'In the NRR base: ARR(M-12) > 0.'
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: is_retained
+        description: In the base with ARR(M) > 0.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: is_under_12_months
+        description: 'First paid within the last 12 months (after M-12, at or before M): outside the headline.'
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: base_arr
+        description: ARR(M-12) at the month-end rates of M-12, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: base_arr_committed
+        description: Committed ARR(M-12) at M-12 rates, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: current_arr
+        description: ARR(M) at the month-end rates of M-12 (constant currency), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: current_arr_committed
+        description: Committed ARR(M) at M-12 rates, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: current_arr_reported
+        description: ARR(M) at M's own month-end rates, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: eligible_base_arr
+        description: base_arr when the parent is in the base, else 0 (NRR and GRR denominator), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: eligible_base_arr_committed
+        description: base_arr_committed when the parent is in the base, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: retained_arr
+        description: current_arr when the parent is in the base, else 0 (NRR numerator), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: retained_arr_committed
+        description: current_arr_committed when in the base, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: retained_arr_reported
+        description: current_arr_reported when in the base, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: capped_arr
+        description: min(current_arr, base_arr) for a parent in the base, else 0 (GRR numerator), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: capped_arr_reported
+        description: min(current_arr_reported, base_arr) for a parent in the base, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: account_nrr
+        description: current_arr / base_arr for a parent in the base (1.0 = 100%; above 1 is expansion).
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: max
+              additivity: non_additive
+              unit: ratio
+      - name: account_class
+        description: expanding (> 110%), stable (90-110%), contracting (< 90%), churned (current 0); NULL outside the NRR base.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: delta_arr
+        description: current_arr - base_arr for a parent in the base, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: contribution_pts
+        description: '(current - base) / total base of the month x 100: points of the month''s NRR this parent contributes.'
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: percent
+      - name: first_paid_arr
+        description: ARR at the parent's first paid month, at that month's rates (under-12-month parents only), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: current_arr_at_first_paid_rates
+        description: ARR(M) at the month-end rates of the parent's first paid month (under-12-month parents only), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: since_first_paid_ratio
+        description: 'current_arr_at_first_paid_rates / first_paid_arr: net expansion since first paid, not in the headline.'
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: max
+              additivity: non_additive
+              unit: ratio

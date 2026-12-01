@@ -1,0 +1,464 @@
+{
+  "schema_version": 1,
+  "plan_id": "p0c234b0898",
+  "created_at": "2026-12-01T01:56:58.893395+00:00",
+  "intent": "BR-1 (#4): staging - one model per raw source, every parse in staging, grain stated",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "dbt_project.yml",
+      "new_content": "name: choam_nrr\nversion: 1.0.0\nconfig-version: 2\nprofile: choam_nrr\nmodel-paths:\n- models\nseed-paths:\n- seeds\ntest-paths:\n- data_tests\nmacro-paths:\n- macros\nclean-targets:\n- target\n- dbt_packages\nvars:\n  # The governed calendar: first revenue month through the last complete month at export.\n  # Phase 5 (the November drift) moves calendar_end; nothing else hard-codes a month.\n  calendar_start: '2024-06-01'\n  calendar_end: '2026-10-31'\nmodels:\n  choam_nrr:\n    staging:\n      +materialized: view\n    intermediate:\n      +materialized: view\n    marts:\n      +materialized: table\n",
+      "old_content_hash": "5fd79d4b0e07efcb9d35c405c7275dba2f21897fad626c979676085b90840277",
+      "op": "upsert",
+      "kind": "project_yml"
+    },
+    {
+      "path": "macros/normalize_company_name.sql",
+      "new_content": "{# The documented company-name rule (docs/requests/001-raw-sources.md): lowercase; '&' -> 'and';\n   every run of characters outside [a-z0-9] -> one space; fold 'b v' -> 'bv'; drop trailing legal\n   tokens. Mirrors choam_nrr.generator.names.normalize_company_name. #}\n{% macro normalize_company_name(column) -%}\ntrim(regexp_replace(\n    ' ' || regexp_replace(\n        trim(regexp_replace(replace(lower({{ column }}), '&', ' and '), '[^a-z0-9]+', ' ', 'g')),\n        '\\bb v\\b', 'bv', 'g'),\n    '( (inc|incorporated|ltd|limited|llc|gmbh|ag|corp|corporation|co|plc|sa|sas|bv))+$', ''))\n{%- endmacro %}\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "macro_sql"
+    },
+    {
+      "path": "macros/normalize_domain.sql",
+      "new_content": "{# lowercase; strip http(s)://, www. and any path. Empty -> NULL. #}\n{% macro normalize_domain(column) -%}\nnullif(trim(split_part(\n    regexp_replace(regexp_replace(lower(trim({{ column }})), '^https?://', ''), '^www\\.', ''),\n    '/', 1)), '')\n{%- endmacro %}\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "macro_sql"
+    },
+    {
+      "path": "models/staging/_sources.yml",
+      "new_content": "version: 2\n\nsources:\n  - name: raw\n    description: >\n      CHOAM AI's raw exports as found, loaded by `choam-nrr load` (docs/requests/001-raw-sources.md).\n      CSVs are text; Stripe keeps its JSON types. Staging owns every parse.\n    schema: raw\n    tables:\n      - name: stripe_customers\n      - name: stripe_subscriptions\n      - name: stripe_subscription_items\n      - name: stripe_prices\n      - name: stripe_coupons\n      - name: stripe_invoices\n      - name: stripe_invoice_lines\n      - name: stripe_credit_notes\n      - name: hubspot_companies\n      - name: hubspot_deals\n      - name: reseller_fremen\n      - name: reseller_guild\n      - name: reseller_spacing\n      - name: design_partner_agreements\n      - name: usage_daily\n      - name: fx_rates\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "seeds/_seeds.yml",
+      "new_content": "version: 2\n\nseeds:\n  - name: account_overrides\n    description: >\n      The RevOps-reviewed mapping sheet, emitted by the generator: spine step 3 for Stripe customers\n      (`stripe_customer`), duplicate HubSpot records folded into their canonical company\n      (`hubspot_company`), and reseller end-customer names (`reseller_customer`, keyed\n      `<reseller>|<raw name>`).\n    config:\n      column_types:\n        source: varchar\n        source_key: varchar\n        hubspot_company_id: varchar\n        reason: varchar\n        reviewed_by: varchar\n        reviewed_at: date\n  - name: plan_catalog\n    description: >\n      Price catalogue: tier, component, included agent-compute credits per month for platform\n      prices, and the overage price per 1,000 credits per tier and currency (minor units).\n    config:\n      column_types:\n        price_id: varchar\n        tier: varchar\n        component: varchar\n        billing_interval: varchar\n        currency: varchar\n        unit_amount: bigint\n        included_credits_per_month: bigint\n        overage_per_1k_credits: bigint\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__customers.sql",
+      "new_content": "-- One row per Stripe customer (test and internal ones included, flagged). Email and name are\n-- personal data: only the derived test flag and the normalized email domain leave this model.\nwith source as (\n    select * from {{ source('raw', 'stripe_customers') }}\n),\n\nkeys as (\n    select\n        *,\n        lower(trim(email)) as email_clean,\n        -- metadata HubSpot keys, digits only (the `HS-` prefix and stray characters dropped)\n        nullif(regexp_replace(cast(metadata.hubspot_id as varchar), '[^0-9]', '', 'g'), '')\n            as hubspot_id_digits,\n        nullif(regexp_replace(cast(metadata.hs_company as varchar), '[^0-9]', '', 'g'), '')\n            as hs_company_digits,\n        nullif(regexp_replace(cast(metadata.crm_id as varchar), '[^0-9]', '', 'g'), '')\n            as crm_id_digits\n    from source\n)\n\nselect\n    id as stripe_customer_id,\n    make_timestamp(created * 1000000) as created_at,\n    lower(currency) as currency,\n    (email_clean like '%@choam.ai' or email_clean like 'test+%') as is_test,\n    string_split(email_clean, '@')[-1] as email_domain,\n    -- leading zeros dropped so the keys compare with HubSpot Record IDs as numbers do\n    cast(try_cast(hubspot_id_digits as hugeint) as varchar) as metadata_hubspot_id,\n    cast(try_cast(hs_company_digits as hugeint) as varchar) as metadata_hs_company,\n    cast(try_cast(crm_id_digits as hugeint) as varchar) as metadata_crm_id,\n    metadata.signup_source as signup_source,\n    -- workspace ids: split on ',', trimmed, lowercased, '-' -> '_'\n    list_transform(\n        list_filter(string_split(coalesce(metadata.workspace_id, ''), ','), lambda w: trim(w) <> ''),\n        lambda w: replace(lower(trim(w)), '-', '_')\n    ) as workspace_ids,\n    livemode as is_livemode,\n    delinquent as is_delinquent\nfrom keys\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__subscriptions.sql",
+      "new_content": "-- One row per Stripe subscription. Stripe instants are UTC epoch seconds; make_timestamp() turns\n-- them into naive UTC timestamps whatever the session time zone. The coupon is the nested discount.\nwith source as (\n    select * from {{ source('raw', 'stripe_subscriptions') }}\n)\n\nselect\n    id as subscription_id,\n    customer as stripe_customer_id,\n    lower(currency) as currency,\n    status,\n    collection_method,\n    make_timestamp(created * 1000000) as created_at,\n    make_timestamp(start_date * 1000000) as started_at,\n    make_timestamp(ended_at * 1000000) as ended_at,\n    make_timestamp(canceled_at * 1000000) as canceled_at,\n    cancellation_details.reason as cancellation_reason,\n    make_timestamp(trial_start * 1000000) as trial_start_at,\n    make_timestamp(trial_end * 1000000) as trial_end_at,\n    trial_start is not null as had_trial,\n    discount.coupon.id as coupon_id,\n    discount.coupon.percent_off as coupon_percent_off,\n    make_timestamp(discount.start * 1000000) as discount_start_at,\n    make_timestamp(discount.\"end\" * 1000000) as discount_end_at\nfrom source\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__subscription_items.sql",
+      "new_content": "-- One row per subscription item (a price on a subscription for a span of time; a quantity or\n-- tier change ends one item and starts another).\nwith source as (\n    select * from {{ source('raw', 'stripe_subscription_items') }}\n)\n\nselect\n    id as subscription_item_id,\n    subscription as subscription_id,\n    price as price_id,\n    quantity,\n    make_timestamp(created * 1000000) as created_at,\n    make_timestamp(ended_at * 1000000) as ended_at\nfrom source\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__prices.sql",
+      "new_content": "-- One row per Stripe price. Amounts in minor units of the price's currency.\nwith source as (\n    select * from {{ source('raw', 'stripe_prices') }}\n)\n\nselect\n    id as price_id,\n    product as product_id,\n    nickname as price_nickname,\n    lower(currency) as currency,\n    unit_amount,\n    type as price_type,\n    recurring.\"interval\" as billing_interval,\n    recurring.usage_type as usage_type,\n    active as is_active,\n    make_timestamp(created * 1000000) as created_at\nfrom source\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__coupons.sql",
+      "new_content": "-- One row per coupon. The coupon name is not carried (Dex flags it; no policy reads it).\nwith source as (\n    select * from {{ source('raw', 'stripe_coupons') }}\n)\n\nselect\n    id as coupon_id,\n    percent_off,\n    duration,\n    duration_in_months,\n    valid as is_valid,\n    make_timestamp(created * 1000000) as created_at\nfrom source\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__invoices.sql",
+      "new_content": "-- One row per Stripe invoice. Amounts in minor units.\nwith source as (\n    select * from {{ source('raw', 'stripe_invoices') }}\n)\n\nselect\n    id as invoice_id,\n    customer as stripe_customer_id,\n    subscription as subscription_id,\n    number as invoice_number,\n    status,\n    billing_reason,\n    collection_method,\n    lower(currency) as currency,\n    subtotal,\n    total,\n    amount_due,\n    amount_paid,\n    make_timestamp(period_start * 1000000) as period_start_at,\n    make_timestamp(period_end * 1000000) as period_end_at,\n    make_timestamp(created * 1000000) as created_at\nfrom source\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__invoice_lines.sql",
+      "new_content": "-- One row per invoice line, with its `kind`: a subscription line, a metered overage line (a\n-- one-time price billed in arrears), or a sales-led manual line (no subscription, no price).\n-- Invoice lines are not revenue lines: committed ARR comes from subscription state.\nwith source as (\n    select * from {{ source('raw', 'stripe_invoice_lines') }}\n)\n\nselect\n    id as invoice_line_id,\n    invoice as invoice_id,\n    subscription as subscription_id,\n    subscription_item as subscription_item_id,\n    price as price_id,\n    case\n        when subscription is not null then 'subscription'\n        when price is not null then 'metered_overage'\n        else 'manual'\n    end as kind,\n    type as line_type,\n    cast(amount as bigint) as amount,\n    cast(coalesce(list_sum(list_transform(discount_amounts, lambda d: d.amount)), 0) as bigint)\n        as discount_amount,\n    lower(currency) as currency,\n    quantity,\n    proration as is_proration,\n    make_timestamp(period.start * 1000000) as period_start_at,\n    make_timestamp(period.\"end\" * 1000000) as period_end_at\nfrom source\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__credit_notes.sql",
+      "new_content": "-- One row per credit note. Staged and reported, read by no ARR model: credit notes do not adjust\n-- ARR (locked on #1, see docs/requests/002-staging.md).\nwith source as (\n    select * from {{ source('raw', 'stripe_credit_notes') }}\n)\n\nselect\n    id as credit_note_id,\n    invoice as invoice_id,\n    customer as stripe_customer_id,\n    amount,\n    lower(currency) as currency,\n    reason,\n    status,\n    make_timestamp(created * 1000000) as created_at\nfrom source\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/hubspot/stg_hubspot__companies.sql",
+      "new_content": "-- One row per HubSpot company record (duplicates included; the spine folds them). The company\n-- owner is not carried (personal data; no policy reads it).\nwith source as (\n    select * from {{ source('raw', 'hubspot_companies') }}\n),\n\ncleaned as (\n    select\n        trim(\"Record ID\") as hubspot_company_id,\n        \"Company name\" as company_name,\n        {{ normalize_domain('\"Company Domain Name\"') }} as domain,\n        nullif(trim(\"Parent Company ID\"), '') as parent_company_id,\n        lower(trim(coalesce(\"Segment\", ''))) as segment_clean,\n        \"Segment\" as segment_raw,\n        nullif(trim(\"Country/Region\"), '') as country,\n        try_strptime(trim(\"Create Date\"), '%Y-%m-%d %H:%M') as created_at,\n        lower(trim(\"Lifecycle Stage\")) as lifecycle_stage\n    from source\n)\n\nselect\n    hubspot_company_id,\n    company_name,\n    {{ normalize_company_name('company_name') }} as company_name_normalized,\n    domain,\n    parent_company_id,\n    case\n        when segment_clean = '' then 'Unknown'\n        when segment_clean like 'ent%' then 'Enterprise'\n        when segment_clean in ('mm', 'mid-market', 'mid market', 'midmarket') then 'Mid-Market'\n        when segment_clean in ('smb', 'small business') then 'SMB'\n        when segment_clean = 'partner' then 'Partner'\n        else 'Unknown'\n    end as segment,\n    segment_raw,\n    country,\n    created_at,\n    lifecycle_stage\nfrom cleaned\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/hubspot/stg_hubspot__deals.sql",
+      "new_content": "-- One row per HubSpot deal. A cross-check only: no ARR policy reads deal amounts. The deal owner\n-- is not carried (personal data).\nwith source as (\n    select * from {{ source('raw', 'hubspot_deals') }}\n),\n\ncleaned as (\n    select\n        *,\n        lower(trim(coalesce(\"Is design partner\", ''))) as dp_flag,\n        lower(trim(coalesce(\"Pilot\", ''))) as pilot_flag,\n        lower(trim(coalesce(\"Reseller\", ''))) as reseller_flag\n    from source\n)\n\nselect\n    trim(\"Record ID\") as deal_id,\n    \"Deal Name\" as deal_name,\n    nullif(trim(\"Associated Company IDs\"), '') as hubspot_company_id,\n    try_cast(replace(trim(\"Amount\"), ',', '') as decimal(18, 2)) as amount,\n    coalesce(\n        try_strptime(trim(\"Close Date\"), '%m/%d/%Y'),\n        try_strptime(trim(\"Close Date\"), '%Y-%m-%d')\n    )::date as close_date,\n    lower(trim(\"Deal Stage\")) as deal_stage,\n    lower(trim(\"Pipeline\")) as pipeline,\n    dp_flag in ('true', '1', 'yes', 'y') as is_design_partner,\n    pilot_flag in ('true', '1', 'yes', 'y', 'pilot') as is_pilot,\n    case\n        when reseller_flag like 'fremen%' then 'fremen'\n        when reseller_flag like 'guild%' then 'guild'\n        when reseller_flag like 'spacing%' then 'spacing'\n    end as reseller,\n    coalesce(\n        try_strptime(trim(\"Contract start date\"), '%Y-%m-%d'),\n        try_strptime(trim(\"Contract start date\"), '%m/%d/%Y')\n    )::date as contract_start_date,\n    coalesce(\n        try_strptime(trim(\"Contract end date\"), '%Y-%m-%d'),\n        try_strptime(trim(\"Contract end date\"), '%m/%d/%Y')\n    )::date as contract_end_date\nfrom cleaned\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__fremen.sql",
+      "new_content": "-- Fremen Distribution GmbH statements: one row per period x end customer x product. EUR, German\n-- headers, `1.234,50` amounts, gross plus `Provision %`; net = gross x (100 - Provision %) / 100.\nwith source as (\n    select * from {{ source('raw', 'reseller_fremen') }}\n),\n\nparsed as (\n    select\n        strptime('01/' || trim(\"Abrechnungsmonat\"), '%d/%m/%Y')::date as period_month,\n        \"Endkunde\" as end_customer_name,\n        trim(\"Produkt\") as product_raw,\n        try_cast(trim(\"Menge\") as bigint) as quantity,\n        -- German locale: '.' groups thousands, ',' is the decimal mark\n        cast(\n            cast(replace(replace(trim(\"Betrag brutto (EUR)\"), '.', ''), ',', '.') as decimal(18, 2))\n            * 100 as bigint\n        ) as gross_minor,\n        cast(trim(\"Provision %\") as integer) as margin_pct,\n        _source_file as source_file\n    from source\n)\n\nselect\n    'fremen' as reseller,\n    'Fremen Distribution GmbH' as reseller_name,\n    period_month,\n    end_customer_name,\n    product_raw,\n    case\n        when product_raw like 'Plattform %' then 'platform'\n        when product_raw = 'Arbeitspl\u00e4tze' then 'seats'\n        when product_raw = 'Agenten-Credits' then 'credits'\n    end as product,\n    lower(nullif(regexp_extract(product_raw, '^Plattform (.+)$', 1), '')) as tier,\n    quantity,\n    'eur' as currency,\n    gross_minor,\n    gross_minor - (gross_minor * (100 - margin_pct)) // 100 as margin_minor,\n    (gross_minor * (100 - margin_pct)) // 100 as net_minor,\n    1 as statement_version,\n    source_file\nfrom parsed\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__guild.sql",
+      "new_content": "-- Guild Navigators Ltd statements: one row per period x end customer x product. GBP, `Oct 2025`\n-- periods, gross plus margin with thousands separators; net = gross - margin.\nwith source as (\n    select * from {{ source('raw', 'reseller_guild') }}\n),\n\nparsed as (\n    select\n        strptime(trim(\"Statement Period\"), '%b %Y')::date as period_month,\n        \"Customer\" as end_customer_name,\n        trim(\"Product\") as product_raw,\n        try_cast(trim(\"Units\") as bigint) as quantity,\n        cast(cast(replace(trim(\"Gross (GBP)\"), ',', '') as decimal(18, 2)) * 100 as bigint)\n            as gross_minor,\n        cast(cast(replace(trim(\"Margin (GBP)\"), ',', '') as decimal(18, 2)) * 100 as bigint)\n            as margin_minor,\n        _source_file as source_file\n    from source\n)\n\nselect\n    'guild' as reseller,\n    'Guild Navigators Ltd' as reseller_name,\n    period_month,\n    end_customer_name,\n    product_raw,\n    case\n        when product_raw like 'Platform fee - %' then 'platform'\n        when product_raw = 'Seats' then 'seats'\n        when product_raw = 'Agent compute credits' then 'credits'\n    end as product,\n    lower(nullif(regexp_extract(product_raw, '^Platform fee - (.+)$', 1), '')) as tier,\n    quantity,\n    'gbp' as currency,\n    gross_minor,\n    margin_minor,\n    gross_minor - margin_minor as net_minor,\n    1 as statement_version,\n    source_file\nfrom parsed\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__spacing.sql",
+      "new_content": "-- Spacing Partners Inc statements: one row per period x end customer x product, latest\n-- `statement_version` only (a restatement replaces the whole period). USD, net only.\nwith source as (\n    select * from {{ source('raw', 'reseller_spacing') }}\n),\n\nparsed as (\n    select\n        strptime(trim(period) || '-01', '%Y-%m-%d')::date as period_month,\n        end_customer as end_customer_name,\n        trim(sku) as product_raw,\n        try_cast(trim(qty) as bigint) as quantity,\n        cast(cast(trim(net_usd) as decimal(18, 2)) * 100 as bigint) as net_minor,\n        cast(trim(statement_version) as integer) as statement_version,\n        _source_file as source_file\n    from source\n),\n\nlatest as (\n    select *\n    from parsed\n    qualify statement_version = max(statement_version) over (partition by period_month)\n)\n\nselect\n    'spacing' as reseller,\n    'Spacing Partners Inc' as reseller_name,\n    period_month,\n    end_customer_name,\n    product_raw,\n    case\n        when product_raw like 'PLT-%' then 'platform'\n        when product_raw like 'SEAT-%' then 'seats'\n        when product_raw = 'CRD' then 'credits'\n    end as product,\n    lower(nullif(regexp_extract(product_raw, '^(?:PLT|SEAT)-(.+)$', 1), '')) as tier,\n    quantity,\n    'usd' as currency,\n    cast(null as bigint) as gross_minor,\n    cast(null as bigint) as margin_minor,\n    net_minor,\n    statement_version,\n    source_file\nfrom latest\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/intermediate/int_reseller_lines.sql",
+      "new_content": "-- One row per reseller x period x end customer x product: the three statement layouts unioned,\n-- latest statement version only, net of the reseller's margin in the reseller's currency.\nwith unioned as (\n    select * from {{ ref('stg_reseller__fremen') }}\n    union all by name\n    select * from {{ ref('stg_reseller__guild') }}\n    union all by name\n    select * from {{ ref('stg_reseller__spacing') }}\n)\n\nselect\n    md5(reseller || '|' || strftime(period_month, '%Y-%m') || '|' || end_customer_name || '|'\n        || product_raw) as reseller_line_id,\n    reseller,\n    reseller_name,\n    period_month,\n    end_customer_name,\n    product,\n    tier,\n    product_raw,\n    quantity,\n    currency,\n    gross_minor,\n    margin_minor,\n    net_minor,\n    product in ('platform', 'seats') as is_committed,\n    statement_version,\n    source_file\nfrom unioned\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/other/stg_design_partners.sql",
+      "new_content": "-- One row per design-partner agreement (blank and note rows of the Sheets export dropped). Start\n-- dates are parsed by shape; the free period is converted to days (a month counts 30 days). The\n-- champion and notes columns are not carried (personal data).\nwith source as (\n    select * from {{ source('raw', 'design_partner_agreements') }}\n),\n\nrows as (\n    select\n        trim(\"Company\") as company_name,\n        trim(\"Start date\") as start_raw,\n        lower(trim(\"Free period\")) as free_raw,\n        lower(trim(coalesce(\"Converted?\", ''))) as converted_raw\n    from source\n    where nullif(trim(\"Company\"), '') is not null\n)\n\nselect\n    company_name,\n    {{ normalize_company_name('company_name') }} as company_name_normalized,\n    case\n        when regexp_matches(start_raw, '^\\d{4}-\\d{2}-\\d{2}$') then strptime(start_raw, '%Y-%m-%d')\n        -- dd/mm/yyyy and dd.mm.yyyy: a first part above 12 occurs, so day first\n        when regexp_matches(start_raw, '^\\d{2}/\\d{2}/\\d{4}$') then strptime(start_raw, '%d/%m/%Y')\n        when regexp_matches(start_raw, '^\\d{2}\\.\\d{2}\\.\\d{4}$') then strptime(start_raw, '%d.%m.%Y')\n        when regexp_matches(start_raw, '^\\d{2}/\\d{2}/\\d{2}$') then strptime(start_raw, '%m/%d/%y')\n        when regexp_matches(start_raw, '^[A-Za-z]+ \\d{1,2} \\d{4}$') then strptime(start_raw, '%B %d %Y')\n    end::date as start_date,\n    case\n        when regexp_matches(free_raw, '^\\d+ days?$')\n            then cast(regexp_extract(free_raw, '^(\\d+)', 1) as integer)\n        when regexp_matches(free_raw, '^\\d+ (mo|month|months)$')\n            then 30 * cast(regexp_extract(free_raw, '^(\\d+)', 1) as integer)\n        when regexp_matches(free_raw, '^three (mo|month|months)$') then 90\n        when regexp_matches(free_raw, '^six (mo|month|months)$') then 180\n    end as free_period_days,\n    case\n        when converted_raw in ('true', 'y', 'yes', '1') then true\n        when converted_raw in ('false', 'n', 'no', '0') then false\n    end as converted\nfrom rows\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/other/stg_usage_daily.sql",
+      "new_content": "-- One row per workspace x event date x credit type: the business grain of usage metering. Rows\n-- are kept whichever monthly file they were ingested into (late rows land in the next file).\nwith source as (\n    select * from {{ source('raw', 'usage_daily') }}\n)\n\nselect\n    replace(lower(trim(workspace_id)), '-', '_') as workspace_id,\n    cast(event_date as date) as event_date,\n    lower(trim(credit_type)) as credit_type,\n    cast(credits as bigint) as credits,\n    strptime(trim(ingested_at), '%Y-%m-%dT%H:%M:%SZ') as ingested_at,\n    _source_file as source_file\nfrom source\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/staging/other/stg_fx_daily.sql",
+      "new_content": "-- One row per calendar day x currency, USD per unit, forward-filled: each day carries the last\n-- rate published on or before it (weekends and missing holidays included). USD is 1.\nwith rates as (\n    select\n        cast(date as date) as rate_date,\n        lower(substr(trim(currency_pair), 1, 3)) as currency,\n        cast(rate as decimal(18, 6)) as usd_per_unit\n    from {{ source('raw', 'fx_rates') }}\n),\n\ndays as (\n    select cast(d as date) as date_day\n    from generate_series(\n        (select min(rate_date) from rates),\n        cast('{{ var(\"calendar_end\") }}' as date),\n        interval 1 day\n    ) as t(d)\n),\n\ngrid as (\n    select days.date_day, c.currency\n    from days\n    cross join (select distinct currency from rates) as c\n),\n\nfilled as (\n    select\n        grid.date_day,\n        grid.currency,\n        rates.usd_per_unit,\n        rates.rate_date as published_on\n    from grid\n    asof join rates\n        on grid.currency = rates.currency\n        and grid.date_day >= rates.rate_date\n)\n\nselect date_day, currency, usd_per_unit, published_on, published_on < date_day as is_filled\nfrom filled\nunion all\nselect date_day, 'usd', cast(1 as decimal(18, 6)), date_day, false\nfrom days\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "data_tests/assert_usage_daily_grain_unique.sql",
+      "new_content": "-- stg_usage_daily is unique on its business grain: workspace x event date x credit type.\nselect workspace_id, event_date, credit_type, count(*) as row_count\nfrom {{ ref('stg_usage_daily') }}\ngroup by all\nhaving count(*) > 1\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "test_sql"
+    },
+    {
+      "path": "data_tests/assert_reseller_lines_grain_unique.sql",
+      "new_content": "-- int_reseller_lines is unique on reseller x period x end customer x product, after restatements.\nselect reseller, period_month, end_customer_name, product_raw, count(*) as row_count\nfrom {{ ref('int_reseller_lines') }}\ngroup by all\nhaving count(*) > 1\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "test_sql"
+    },
+    {
+      "path": "data_tests/assert_fx_daily_has_no_gap.sql",
+      "new_content": "-- stg_fx_daily holds a rate for every calendar day and currency from the first published rate\n-- through var('calendar_end'): the month-end rule (last rate on or before the last day) never\n-- finds a hole.\nselect\n    currency,\n    count(*) as days,\n    min(date_day) as first_day,\n    max(date_day) as last_day\nfrom {{ ref('stg_fx_daily') }}\ngroup by currency\nhaving count(*) <> date_diff('day', min(date_day), max(date_day)) + 1\n    or max(date_day) <> cast('{{ var(\"calendar_end\") }}' as date)\n    or count(usd_per_unit) <> count(*)\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "test_sql"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__customers.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__customers\n    description: 'One row per Stripe customer, test and internal customers included and flagged. Email and name are not carried: only the test flag and the normalized email domain derived from the email leave this model.'\n    config:\n      meta:\n        dex:\n          grain:\n            - stripe_customer_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n          assumptions:\n            - decision: Personal data in staging\n              chosen: derive is_test and email_domain, drop email and name\n              evidence: request\n              detail: 'Decided while planning #4: nothing downstream needs the raw values and the repo goes public.'\n              column: email\n            - decision: Test and internal accounts\n              chosen: kept and flagged here; excluded by the spine\n              evidence: contract\n              detail: The naive calculation includes them (#1); every governed model goes through int_stripe_customer_spine, which drops them.\n              column: is_test\n    columns:\n      - name: stripe_customer_id\n        description: Stripe customer id (cus_...).\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 06b8ff3fe479ec79\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 682f2511aa9d2e07\n      - name: created_at\n        description: UTC timestamp (from Stripe epoch seconds)\n        config:\n          meta:\n            dex:\n              role: time\n      - name: currency\n        description: 'Billing currency: usd, eur or gbp.'\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: is_test\n        description: 'Test or internal account: lower(trim(email)) ends with @choam.ai or starts with test+.'\n        config:\n          meta:\n            dex:\n              role: dimension\n              null_rule: never\n        data_tests:\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 1ad4821c4c2c9cdf\n      - name: email_domain\n        description: Domain part of the lowercased, trimmed email; spine step 2 matches it to a HubSpot domain.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: metadata_hubspot_id\n        description: metadata.hubspot_id, digits only, leading zeros dropped (spine step 1, first key).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: metadata_hs_company\n        description: metadata.hs_company, digits only (spine step 1, second key).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: metadata_crm_id\n        description: metadata.crm_id, digits only, the HS- prefix dropped (spine step 1, third key).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: signup_source\n        description: metadata.signup_source as found.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: workspace_ids\n        description: 'Usage workspaces of the customer: metadata.workspace_id split on '','', trimmed, lowercased, ''-'' -> ''_''.'\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: is_livemode\n        description: Stripe livemode flag.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: is_delinquent\n        description: Stripe delinquent flag.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__subscriptions.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__subscriptions\n    description: One row per Stripe subscription, instants as UTC timestamps, the nested discount flattened.\n    config:\n      meta:\n        dex:\n          grain:\n            - subscription_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: subscription_id\n        description: Stripe subscription id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 52211c059ac82b65\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: effbd0339faf0c71\n      - name: stripe_customer_id\n        description: Owning Stripe customer.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: currency\n        description: Subscription currency.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: status\n        description: Stripe status at export.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: created_at\n        description: Creation instant; active from here (created <= t).\n        config:\n          meta:\n            dex:\n              role: time\n      - name: ended_at\n        description: End instant; active while ended_at > t. NULL while live.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: trial_start_at\n        description: Trial start, NULL without a trial.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: trial_end_at\n        description: Trial end; a subscription contributes 0 ARR while trial_end > t.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: had_trial\n        description: The subscription started with a free trial.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: coupon_id\n        description: Coupon of the nested discount.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: coupon_percent_off\n        description: Percent off of the nested coupon (100 for design-partner free months).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: discount_start_at\n        description: Discount start; the coupon applies when start <= t and (end NULL or end > t).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: discount_end_at\n        description: Discount end.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: collection_method\n        description: Stripe collection method.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: started_at\n        description: Subscription start date.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: canceled_at\n        description: Cancellation request instant.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: cancellation_reason\n        description: Stripe cancellation reason.\n        config:\n          meta:\n            dex:\n              role: dimension\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__subscription_items.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__subscription_items\n    description: 'One row per subscription item: a price on a subscription for a span of time. A quantity or tier change ends one item and starts another.'\n    config:\n      meta:\n        dex:\n          grain:\n            - subscription_item_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: subscription_item_id\n        description: Stripe subscription item id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 9ef0ec42e8f762a4\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 2e9453eb5f8cb673\n      - name: subscription_id\n        description: Subscription the item belongs to.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: price_id\n        description: Price of the item.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: quantity\n        description: Seats or units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: created_at\n        description: Item start instant.\n        config:\n          meta:\n            dex:\n              role: time\n      - name: ended_at\n        description: Item end instant; NULL while live.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__prices.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__prices\n    description: One row per Stripe price; amounts in minor units of the price currency.\n    config:\n      meta:\n        dex:\n          grain:\n            - price_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: price_id\n        description: Stripe price id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 6a47466243439ee3\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: ac41cee464ad4b62\n      - name: unit_amount\n        description: Unit amount, minor units.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: billing_interval\n        description: month or year; NULL for one-time (overage) prices.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: price_type\n        description: recurring or one_time.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: currency\n        description: Price currency.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: product_id\n        description: Stripe product id.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: price_nickname\n        description: Price nickname.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: usage_type\n        description: Stripe recurring usage type.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: is_active\n        description: Active flag.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: created_at\n        description: Creation instant, UTC.\n        config:\n          meta:\n            dex:\n              role: time\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__coupons.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__coupons\n    description: One row per coupon. The coupon name is not carried (Dex flags it; no policy reads it).\n    config:\n      meta:\n        dex:\n          grain:\n            - coupon_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: coupon_id\n        description: Stripe coupon id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 899cf27b769e5bd9\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 7f0bac44f5a531de\n      - name: percent_off\n        description: Percent off.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: duration\n        description: Coupon duration.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: duration_in_months\n        description: Coupon duration in months.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: is_valid\n        description: Coupon validity.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: created_at\n        description: Creation instant, UTC.\n        config:\n          meta:\n            dex:\n              role: time\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__invoices.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__invoices\n    description: One row per Stripe invoice; amounts in minor units.\n    config:\n      meta:\n        dex:\n          grain:\n            - invoice_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: invoice_id\n        description: Stripe invoice id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 3037fb22186d323c\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: f577ac77e20f3f81\n      - name: stripe_customer_id\n        description: Billed customer.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: status\n        description: paid, open, void or uncollectible. Manual-invoice ARR reads paid and open only.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: amount_paid\n        description: Amount paid, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: subscription_id\n        description: Stripe subscription id.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: invoice_number\n        description: Invoice number.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: billing_reason\n        description: Stripe billing reason.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: collection_method\n        description: Stripe collection method.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: currency\n        description: Currency code (usd, eur, gbp).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: subtotal\n        description: Invoice subtotal, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: total\n        description: Invoice total, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: amount_due\n        description: Amount due, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: period_start_at\n        description: Service period start, UTC.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: period_end_at\n        description: Service period end (exclusive), UTC.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: created_at\n        description: Creation instant, UTC.\n        config:\n          meta:\n            dex:\n              role: time\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__invoice_lines.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__invoice_lines\n    description: 'One row per invoice line with its kind: subscription, metered_overage (a one-time price billed in arrears) or manual (sales-led, no subscription and no price). Invoice lines are not revenue lines: committed ARR comes from subscription state and usage from metering.'\n    config:\n      meta:\n        dex:\n          grain:\n            - invoice_line_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: invoice_line_id\n        description: Stripe invoice line id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: b943441c22e32425\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: c15cd9e6144717d1\n      - name: invoice_id\n        description: Invoice of the line.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: kind\n        description: subscription, metered_overage or manual.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: amount\n        description: Line amount, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: discount_amount\n        description: Sum of the line's discount amounts, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: period_start_at\n        description: Service period start.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: period_end_at\n        description: Service period end (exclusive).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: subscription_id\n        description: Stripe subscription id.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: subscription_item_id\n        description: Stripe subscription item id.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: price_id\n        description: Stripe price id.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: line_type\n        description: Stripe line type.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: currency\n        description: Currency code (usd, eur, gbp).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: quantity\n        description: Units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: is_proration\n        description: Stripe proration line.\n        config:\n          meta:\n            dex:\n              role: dimension\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/stripe/stg_stripe__credit_notes.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_stripe__credit_notes\n    description: 'One row per credit note. Staged and reported, read by no ARR model: credit notes do not adjust ARR (decision recorded on #1 while planning #4).'\n    config:\n      meta:\n        dex:\n          grain:\n            - credit_note_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n          assumptions:\n            - decision: Credit notes and ARR\n              chosen: not netted\n              evidence: request\n              detail: 'Locked on #1: usage is rated from metering, committed from subscription state; credit notes are a billing concession.'\n    columns:\n      - name: credit_note_id\n        description: Stripe credit note id.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: e572e68ec3d0757f\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 626f07778ab6f5f5\n      - name: amount\n        description: Credited amount, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: invoice_id\n        description: Stripe invoice id.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: stripe_customer_id\n        description: Stripe customer id.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: currency\n        description: Currency code (usd, eur, gbp).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: reason\n        description: Reason code.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: status\n        description: Status.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: created_at\n        description: Creation instant, UTC.\n        config:\n          meta:\n            dex:\n              role: time\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/hubspot/stg_hubspot__companies.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_hubspot__companies\n    description: One row per HubSpot company record, duplicates included (the spine folds them). Domain, name and segment normalized; the company owner is not carried.\n    config:\n      meta:\n        dex:\n          grain:\n            - hubspot_company_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: hubspot_company_id\n        description: HubSpot Record ID.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: c6acc62635c3b398\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 510ac8c33999f855\n      - name: company_name_normalized\n        description: 'Name under the documented rule: lowercase, & -> and, non [a-z0-9] runs -> space, b v -> bv, trailing legal tokens dropped.'\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: domain\n        description: Domain lowercased, http(s):// and www. and any path stripped.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: parent_company_id\n        description: Parent Company ID as found (resolved to the top of the chain by the spine).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: segment\n        description: Enterprise, Mid-Market, SMB, Partner or Unknown, from the free-text Segment.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: lifecycle_stage\n        description: Lifecycle stage, lowercased; partner companies are not name-matched.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: company_name\n        description: Company name as written in the source.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: segment_raw\n        description: Segment as typed in HubSpot.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: country\n        description: Country of the top HubSpot company, as HubSpot writes it.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: created_at\n        description: Creation instant, UTC.\n        config:\n          meta:\n            dex:\n              role: time\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/hubspot/stg_hubspot__deals.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_hubspot__deals\n    description: 'One row per HubSpot deal. A cross-check only: no ARR policy reads deal amounts. The deal owner is not carried.'\n    config:\n      meta:\n        dex:\n          grain:\n            - deal_id\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: deal_id\n        description: HubSpot deal Record ID.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: ce1cc71afb94814b\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: b48b126040d12dce\n      - name: amount\n        description: Deal amount.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: is_design_partner\n        description: Is design partner flag, normalized from its inconsistent spellings.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: reseller\n        description: fremen, guild or spacing when the Reseller field names one.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: deal_name\n        description: Deal name.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: hubspot_company_id\n        description: HubSpot Record ID of the (canonical) company.\n        config:\n          meta:\n            dex:\n              role: foreign_key\n      - name: close_date\n        description: Deal close date.\n        config:\n          meta:\n            dex:\n              role: time\n      - name: deal_stage\n        description: closed won or closed lost.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: pipeline\n        description: Deal pipeline.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: is_pilot\n        description: Pilot flag on the deal.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: contract_start_date\n        description: Contract start date on the deal.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: contract_end_date\n        description: Contract end date on the deal.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__fremen.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_reseller__fremen\n    description: 'Fremen Distribution GmbH statements: one row per period x end customer x product. EUR; German headers and 1.234,50 amounts; net = gross x (100 - Provision %) / 100, floored to the cent.'\n    config:\n      meta:\n        dex:\n          grain:\n            - period_month\n            - end_customer_name\n            - product_raw\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: reseller\n        description: 'Reseller key: fremen, guild or spacing.'\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: reseller_name\n        description: The reseller's legal name.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: period_month\n        description: First day of the statement period (service month).\n        config:\n          meta:\n            dex:\n              role: time\n      - name: end_customer_name\n        description: End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product_raw\n        description: Product label as the statement wrote it.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product\n        description: platform, seats (committed) or credits (usage).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: tier\n        description: Platform tier (sietch, landsraad, imperium) where the label carries it.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: quantity\n        description: Units on the line.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: currency\n        description: Statement currency (eur).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: gross_minor\n        description: Gross amount, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:EUR\n      - name: margin_minor\n        description: Reseller margin, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:EUR\n      - name: net_minor\n        description: Revenue to CHOAM AI, net of the reseller's margin, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:EUR\n      - name: statement_version\n        description: Statement version kept (the latest per period).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: source_file\n        description: Raw file the line came from.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__guild.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_reseller__guild\n    description: 'Guild Navigators Ltd statements: one row per period x end customer x product. GBP; net = gross - margin.'\n    config:\n      meta:\n        dex:\n          grain:\n            - period_month\n            - end_customer_name\n            - product_raw\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: reseller\n        description: 'Reseller key: fremen, guild or spacing.'\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: reseller_name\n        description: The reseller's legal name.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: period_month\n        description: First day of the statement period (service month).\n        config:\n          meta:\n            dex:\n              role: time\n      - name: end_customer_name\n        description: End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product_raw\n        description: Product label as the statement wrote it.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product\n        description: platform, seats (committed) or credits (usage).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: tier\n        description: Platform tier (sietch, landsraad, imperium) where the label carries it.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: quantity\n        description: Units on the line.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: currency\n        description: Statement currency (gbp).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: gross_minor\n        description: Gross amount, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:GBP\n      - name: margin_minor\n        description: Reseller margin, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:GBP\n      - name: net_minor\n        description: Revenue to CHOAM AI, net of the reseller's margin, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:GBP\n      - name: statement_version\n        description: Statement version kept (the latest per period).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: source_file\n        description: Raw file the line came from.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__spacing.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_reseller__spacing\n    description: 'Spacing Partners Inc statements: one row per period x end customer x product, latest statement_version per period only (a restatement replaces the whole period). USD, net only.'\n    config:\n      meta:\n        dex:\n          grain:\n            - period_month\n            - end_customer_name\n            - product_raw\n          population:\n            rule: Only the highest statement_version of each period; earlier versions of a restated period are dropped.\n          assumptions:\n            - decision: Restated periods\n              chosen: keep the highest statement_version per period\n              evidence: contract\n              detail: 'docs/requests/001-raw-sources.md: a restatement replaces the whole period.'\n              column: statement_version\n    columns:\n      - name: reseller\n        description: 'Reseller key: fremen, guild or spacing.'\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: reseller_name\n        description: The reseller's legal name.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: period_month\n        description: First day of the statement period (service month).\n        config:\n          meta:\n            dex:\n              role: time\n      - name: end_customer_name\n        description: End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product_raw\n        description: Product label as the statement wrote it.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product\n        description: platform, seats (committed) or credits (usage).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: tier\n        description: Platform tier (sietch, landsraad, imperium) where the label carries it.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: quantity\n        description: Units on the line.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: currency\n        description: Statement currency (usd).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: gross_minor\n        description: 'Gross amount, minor units. NULL: Spacing reports net only.'\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n      - name: margin_minor\n        description: Reseller margin, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n      - name: net_minor\n        description: Revenue to CHOAM AI, net of the reseller's margin, minor units.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n      - name: statement_version\n        description: Statement version kept (the latest per period).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: source_file\n        description: Raw file the line came from.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/intermediate/int_reseller_lines.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: int_reseller_lines\n    description: 'One row per reseller x period x end customer x product: the three statement layouts unioned, latest version only, net of margin in the reseller''s currency.'\n    config:\n      meta:\n        dex:\n          grain:\n            - reseller_line_id\n          population:\n            rule: Every statement line of the three resellers, latest statement_version per reseller and period.\n          assumptions:\n            - decision: Committed vs usage reseller lines\n              chosen: platform and seats committed (net x 12), credits usage (T3M x 4)\n              evidence: contract\n              detail: docs/requests/001-raw-sources.md, Resellers.\n              column: is_committed\n    columns:\n      - name: reseller\n        description: 'Reseller key: fremen, guild or spacing.'\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: reseller_name\n        description: The reseller's legal name.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: period_month\n        description: First day of the statement period (service month).\n        config:\n          meta:\n            dex:\n              role: time\n      - name: end_customer_name\n        description: End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product_raw\n        description: Product label as the statement wrote it.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: product\n        description: platform, seats (committed) or credits (usage).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: tier\n        description: Platform tier (sietch, landsraad, imperium) where the label carries it.\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: quantity\n        description: Units on the line.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: currency\n        description: Statement currency (eur/gbp/usd).\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: gross_minor\n        description: Gross amount, minor units; NULL for Spacing (net only).\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: margin_minor\n        description: Reseller margin, minor units; NULL for Spacing.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: net_minor\n        description: Revenue to CHOAM AI net of margin, minor units of `currency`.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: minor units of currency\n      - name: statement_version\n        description: Statement version kept (the latest per period).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: source_file\n        description: Raw file the line came from.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: reseller_line_id\n        description: md5 of reseller | period | end customer | product label.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 3b5f300e1c0cceed\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 671d5e02a7038be8\n      - name: is_committed\n        description: Platform and seat lines are committed (net x 12); credit lines are usage (T3M x 4).\n        config:\n          meta:\n            dex:\n              role: dimension\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/other/stg_design_partners.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_design_partners\n    description: One row per design-partner agreement (blank and note rows of the Sheets export dropped). Start dates parsed by shape; free period in days (a month counts 30). Champion and notes are not carried.\n    config:\n      meta:\n        dex:\n          grain:\n            - company_name\n          population:\n            rule: 'Agreement rows only: rows with a blank Company (blank rows and RevOps note rows of the Sheets export) are dropped.'\n          assumptions:\n            - decision: Ambiguous slash dates\n              chosen: dd/mm/yyyy day first; mm/dd/yy month first\n              evidence: data\n              detail: 'A four-digit-year slash date with a first part above 12 occurs (Scope Report #3).'\n              column: start_date\n    columns:\n      - name: company_name\n        description: Company as written in the sheet.\n        config:\n          meta:\n            dex:\n              role: key\n        data_tests:\n          - unique:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: dff6492a23eb854e\n          - not_null:\n              config:\n                meta:\n                  disable_test_samples: true\n                  dex:\n                    claim: 040dba7e45419d05\n      - name: company_name_normalized\n        description: Normalized name; matched to a parent account by name.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: start_date\n        description: 'Kickoff date, parsed by shape: ISO; dd/mm/yyyy and dd.mm.yyyy; mm/dd/yy; Month dd yyyy.'\n        config:\n          meta:\n            dex:\n              role: time\n      - name: free_period_days\n        description: Free period in days.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: non_additive\n              unit: days\n      - name: converted\n        description: Converted flag, NULL where the sheet is blank.\n        config:\n          meta:\n            dex:\n              role: dimension\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/other/stg_usage_daily.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_usage_daily\n    description: One row per workspace x event date x credit type (the business grain of usage metering), whichever monthly file the row was ingested into.\n    config:\n      meta:\n        dex:\n          grain:\n            - workspace_id\n            - event_date\n            - credit_type\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n          assumptions:\n            - decision: Usage grain\n              chosen: workspace x event_date x credit_type, not Dex's ingested_at x workspace_id\n              evidence: data\n              detail: 'Scope Report #3: Dex''s proposal is unique by accident.'\n    columns:\n      - name: workspace_id\n        description: Workspace, lowercased, '-' -> '_'.\n        config:\n          meta:\n            dex:\n              role: key\n      - name: event_date\n        description: Service day.\n        config:\n          meta:\n            dex:\n              role: time\n      - name: credit_type\n        description: billable or promo; promo credits never count.\n        config:\n          meta:\n            dex:\n              role: key\n      - name: credits\n        description: Agent compute credits.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: count\n      - name: ingested_at\n        description: Ingestion instant (late rows land in the next month's file).\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: source_file\n        description: Raw file the row came from.\n        config:\n          meta:\n            dex:\n              role: attribute\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    },
+    {
+      "path": "models/staging/other/stg_fx_daily.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: stg_fx_daily\n    description: One row per calendar day x currency (usd, eur, gbp), USD per unit, forward-filled from the last rate published on or before the day; USD is 1. Month-end lookups read the month's last day.\n    config:\n      meta:\n        dex:\n          grain:\n            - date_day\n            - currency\n          population:\n            rule: Every row of its source, as the description says; nothing is filtered.\n    columns:\n      - name: date_day\n        description: Calendar day.\n        config:\n          meta:\n            dex:\n              role: time\n      - name: currency\n        description: usd, eur or gbp.\n        config:\n          meta:\n            dex:\n              role: key\n      - name: usd_per_unit\n        description: USD per unit of the currency.\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: max\n              additivity: non_additive\n      - name: published_on\n        description: Date of the published rate carried.\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: is_filled\n        description: True when the day carries an earlier day's rate.\n        config:\n          meta:\n            dex:\n              role: dimension\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    }
+  ],
+  "applied_at": "2026-12-01T01:57:04.162623+00:00",
+  "refactor_models": null,
+  "refactor_baseline_ready": null,
+  "comparisons": {},
+  "identifier_conversions": {
+    "stg_stripe__customers": [
+      {
+        "column": "hubspot_id",
+        "authored": "CAST(metadata.hubspot_id AS TEXT)",
+        "status": "unchecked",
+        "reason_code": "probe_refused"
+      },
+      {
+        "column": "crm_id",
+        "authored": "CAST(metadata.crm_id AS TEXT)",
+        "status": "unchecked",
+        "reason_code": "probe_refused"
+      },
+      {
+        "column": "hubspot_id_digits",
+        "authored": "CAST(TRY_CAST(hubspot_id_digits AS INT128) AS TEXT)",
+        "status": "unchecked",
+        "reason_code": "probe_refused"
+      },
+      {
+        "column": "crm_id_digits",
+        "authored": "CAST(TRY_CAST(crm_id_digits AS INT128) AS TEXT)",
+        "status": "unchecked",
+        "reason_code": "probe_refused"
+      },
+      {
+        "column": "workspace_id",
+        "authored": "TRANSFORM(FILTER(SPLIT(COALESCE(metadata.workspace_id, ''), ','), w -> TRIM(w) <> ''), w -> REPLACE(LOWER(TRIM(w)), '-', '_'))",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      }
+    ],
+    "stg_hubspot__deals": [
+      {
+        "column": "Record ID",
+        "authored": "TRIM(\"Record ID\")",
+        "status": "lossless"
+      },
+      {
+        "column": "Associated Company IDs",
+        "authored": "TRIM(\"Associated Company IDs\")",
+        "status": "lossless"
+      }
+    ],
+    "stg_reseller__fremen": [
+      {
+        "column": "Produkt",
+        "authored": "TRIM(\"Produkt\")",
+        "status": "lossless"
+      },
+      {
+        "column": "Abrechnungsmonat",
+        "authored": "TRIM(\"Abrechnungsmonat\")",
+        "status": "lossless"
+      },
+      {
+        "column": "product_raw",
+        "authored": "CASE WHEN product_raw LIKE 'Plattform %' THEN 'platform' WHEN product_raw = 'Arbeitspl\u00e4tze' THEN 'seats' WHEN product_raw = 'Agenten-Credits' THEN 'credits' END",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      }
+    ],
+    "stg_reseller__guild": [
+      {
+        "column": "Product",
+        "authored": "TRIM(\"Product\")",
+        "status": "unchecked",
+        "reason_code": "cap_reached"
+      },
+      {
+        "column": "Statement Period",
+        "authored": "TRIM(\"Statement Period\")",
+        "status": "unchecked",
+        "reason_code": "cap_reached"
+      },
+      {
+        "column": "product_raw",
+        "authored": "CASE WHEN product_raw LIKE 'Platform fee - %' THEN 'platform' WHEN product_raw = 'Seats' THEN 'seats' WHEN product_raw = 'Agent compute credits' THEN 'credits' END",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      }
+    ],
+    "stg_reseller__spacing": [
+      {
+        "column": "sku",
+        "authored": "TRIM(sku)",
+        "status": "unchecked",
+        "reason_code": "cap_reached"
+      },
+      {
+        "column": "period",
+        "authored": "TRIM(period)",
+        "status": "unchecked",
+        "reason_code": "cap_reached"
+      },
+      {
+        "column": "product_raw",
+        "authored": "CASE WHEN product_raw LIKE 'PLT-%' THEN 'platform' WHEN product_raw LIKE 'SEAT-%' THEN 'seats' WHEN product_raw = 'CRD' THEN 'credits' END",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      }
+    ],
+    "int_reseller_lines": [
+      {
+        "column": "product_raw",
+        "authored": "MD5(reseller || '|' || TIME_TO_STR(period_month, '%Y-%m') || '|' || end_customer_name || '|' || product_raw)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      },
+      {
+        "column": "end_customer_name",
+        "authored": "MD5(reseller || '|' || TIME_TO_STR(period_month, '%Y-%m') || '|' || end_customer_name || '|' || product_raw)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      },
+      {
+        "column": "reseller",
+        "authored": "MD5(reseller || '|' || TIME_TO_STR(period_month, '%Y-%m') || '|' || end_customer_name || '|' || product_raw)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      },
+      {
+        "column": "period_month",
+        "authored": "MD5(reseller || '|' || TIME_TO_STR(period_month, '%Y-%m') || '|' || end_customer_name || '|' || product_raw)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      }
+    ],
+    "stg_usage_daily": [
+      {
+        "column": "event_date",
+        "authored": "CAST(event_date AS DATE)",
+        "status": "unchecked",
+        "reason_code": "cap_reached"
+      },
+      {
+        "column": "credit_type",
+        "authored": "LOWER(TRIM(credit_type))",
+        "status": "unchecked",
+        "reason_code": "cap_reached"
+      },
+      {
+        "column": "workspace_id",
+        "authored": "LOWER(TRIM(workspace_id))",
+        "status": "unchecked",
+        "reason_code": "cap_reached"
+      }
+    ]
+  },
+  "change_scope": null,
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": null,
+  "retirement": null,
+  "toggle": null
+}

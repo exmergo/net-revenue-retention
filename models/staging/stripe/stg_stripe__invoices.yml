@@ -1,0 +1,156 @@
+version: 2
+
+models:
+  - name: stg_stripe__invoices
+    description: One row per Stripe invoice; amounts in minor units.
+    config:
+      meta:
+        dex:
+          grain:
+            - invoice_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+          assumptions:
+            - decision: Population
+              chosen: every Stripe invoice in the export, credited or not
+              evidence: contract
+              detail: 'A staging model of raw.stripe_invoices: one row per API object.'
+              column: invoice_id
+    columns:
+      - name: invoice_id
+        description: Stripe invoice id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 3037fb22186d323c
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f577ac77e20f3f81
+      - name: stripe_customer_id
+        description: Billed customer.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__customers.stripe_customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__customers')
+                field: stripe_customer_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f9910a7eb2dba051
+      - name: status
+        description: paid, open, void or uncollectible. Manual-invoice ARR reads paid and open only.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: amount_paid
+        description: Amount paid, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: subscription_id
+        description: Stripe subscription id.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__subscriptions.subscription_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__subscriptions')
+                field: subscription_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: a2653f26e9089e32
+      - name: invoice_number
+        description: Invoice number.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: billing_reason
+        description: Stripe billing reason.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: collection_method
+        description: Stripe collection method.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: currency
+        description: Currency code (usd, eur, gbp).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: subtotal
+        description: Invoice subtotal, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: total
+        description: Invoice total, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: amount_due
+        description: Amount due, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: period_start_at
+        description: Service period start, UTC.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: period_end_at
+        description: Service period end (exclusive), UTC.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: created_at
+        description: Creation instant, UTC.
+        config:
+          meta:
+            dex:
+              role: time

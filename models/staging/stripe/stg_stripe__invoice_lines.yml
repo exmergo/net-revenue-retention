@@ -1,0 +1,163 @@
+version: 2
+
+models:
+  - name: stg_stripe__invoice_lines
+    description: 'One row per invoice line with its kind: subscription, metered_overage (a one-time price billed in arrears) or manual (sales-led, no subscription and no price). Invoice lines are not revenue lines: committed ARR comes from subscription state and usage from metering.'
+    config:
+      meta:
+        dex:
+          grain:
+            - invoice_line_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+    columns:
+      - name: invoice_line_id
+        description: Stripe invoice line id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: b943441c22e32425
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: c15cd9e6144717d1
+      - name: invoice_id
+        description: Invoice of the line.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__invoices.invoice_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__invoices')
+                field: invoice_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 09de29d764a9f665
+      - name: kind
+        description: subscription, metered_overage or manual.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: amount
+        description: Line amount, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: discount_amount
+        description: Sum of the line's discount amounts, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: period_start_at
+        description: Service period start.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: period_end_at
+        description: Service period end (exclusive).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: subscription_id
+        description: Stripe subscription id.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__subscriptions.subscription_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__subscriptions')
+                field: subscription_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 668b190d2141b256
+      - name: subscription_item_id
+        description: Stripe subscription item id.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__subscription_items.subscription_item_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__subscription_items')
+                field: subscription_item_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 116c7dde01077466
+      - name: price_id
+        description: Stripe price id.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__prices.price_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__prices')
+                field: price_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f3962e49e41b0145
+      - name: line_type
+        description: Stripe line type.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: currency
+        description: Currency code (usd, eur, gbp).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: quantity
+        description: Units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: is_proration
+        description: Stripe proration line.
+        config:
+          meta:
+            dex:
+              role: dimension

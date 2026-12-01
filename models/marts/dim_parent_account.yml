@@ -1,0 +1,139 @@
+version: 2
+
+models:
+  - name: dim_parent_account
+    description: One row per parent account the spine reaches (top HubSpot company of every non-test Stripe customer and reseller end customer, plus a placeholder per reseller). Revenue attributes - first paid month, motion, channel, reseller - are NULL for parents that never had ARR > 0.
+    config:
+      meta:
+        dex:
+          grain:
+            - parent_account_id
+          population:
+            rule: Parents of int_stripe_customer_spine and int_reseller_customer_map, paying or not.
+          assumptions:
+            - decision: Parent population
+              chosen: 'unchanged by this request: revenue columns are added, no row'
+              evidence: request
+              detail: '#4 BR-4 adds first_paid_month, motion, channel and reseller.'
+              column: parent_account_id
+            - decision: Motion, channel, reseller
+              chosen: 'first match wins: design_partner, reseller, free_trial, direct'
+              evidence: contract
+              detail: 001-raw-sources.md (Attributes).
+              column: motion
+    columns:
+      - name: parent_account_id
+        description: Parent account id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 9f80815d37cffc8c
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 4204f7d70603cd61
+      - name: is_design_partner
+        description: Design-partner flag.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: stripe_customers
+        description: Non-test Stripe customers under the parent.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: parent_account_name
+        description: Top company name, or 'Unmapped (<reseller>)' for a placeholder.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: is_unmapped_placeholder
+        description: UNMAPPED-<RESELLER>, the placeholder parent of a reseller's unmapped end-customer names.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: segment
+        description: Enterprise, Mid-Market, SMB, Partner or Unknown.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: country
+        description: Country of the top HubSpot company, as HubSpot writes it.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: reseller_end_customer_names
+        description: Reseller end-customer names mapped to the parent.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: started_with_free_trial
+        description: The parent's earliest Stripe subscription (by creation, then id) had a free trial.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: first_paid_month
+        description: First month-end with governed ARR > 0.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: first_paid_cohort
+        description: First paid month as YYYY-MM.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: first_paid_quarter
+        description: Quarter of the first paid month, YYYY-Qn.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: last_paid_month
+        description: Latest month-end with governed ARR > 0.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: motion
+        description: 'Acquisition motion, first match wins: design_partner, reseller, free_trial, direct; NULL if never paid.'
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: channel
+        description: reseller when reseller committed revenue exists in the latest paid month, else direct; NULL if never paid.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: reseller
+        description: fremen, guild or spacing.
+        config:
+          meta:
+            dex:
+              role: dimension

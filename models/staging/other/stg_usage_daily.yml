@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_usage_daily
+    description: One row per workspace x event date x credit type (the business grain of usage metering), whichever monthly file the row was ingested into.
+    config:
+      meta:
+        dex:
+          grain:
+            - workspace_id
+            - event_date
+            - credit_type
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+          assumptions:
+            - decision: Usage grain
+              chosen: workspace x event_date x credit_type, not Dex's ingested_at x workspace_id
+              evidence: data
+              detail: 'Scope Report #3: Dex''s proposal is unique by accident.'
+    columns:
+      - name: workspace_id
+        description: Workspace, lowercased, '-' -> '_'.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: event_date
+        description: Service day.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: credit_type
+        description: billable or promo; promo credits never count.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: credits
+        description: Agent compute credits.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: ingested_at
+        description: Ingestion instant (late rows land in the next month's file).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: source_file
+        description: Raw file the row came from.
+        config:
+          meta:
+            dex:
+              role: attribute

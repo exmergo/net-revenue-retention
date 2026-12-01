@@ -4,9 +4,11 @@
 |---|---|
 | Request Kind | `semantic_metric` |
 | Issue | #4, Build Request 7 |
+| PR | #11 |
 | Depends on | 005, 006 |
 | Plans | `pf9ceccd861` (time spine, `transform plan`), `p8efa35646d` (`semantic plan`, 38 definitions) |
-| Evidence | `.dex/review/47-*` … `54-*` |
+| Evidence | `.dex/review/` 47–54 |
+| Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 
 ## Request
 

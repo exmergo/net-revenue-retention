@@ -1,0 +1,53 @@
+name: Bug report
+description: A command, model, metric or recipe behaves incorrectly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. The data here is synthetic, but never paste credentials or real customer data from your own warehouse.
+
+        If a number looks wrong, first check it against the definition in [docs/definition.md](https://github.com/exmergo/net-revenue-retention/blob/main/docs/definition.md): a governed number that differs from a billing export is usually a policy, not a bug.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - bootstrap / generate / load / build / check
+        - A metric returns a wrong number
+        - A question recipe (`choam-nrr question …`)
+        - The drift story (`choam-nrr drift`)
+        - The request trail (`choam-nrr trail`)
+        - Dex explore / transform / maintain
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened
+      description: For a recipe, paste the `--format json` envelope's `result`, `coverage` and `notes`; for a Dex call, its `status`, `errors`, `warnings` and `reason`.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: The number or behaviour you expected, and where it comes from (a definition, `tests/fixtures/truth.json`, another tool).
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Status
+      description: Output of `uv run --frozen choam-nrr question status`, and your OS and `uv --version`.
+      render: text

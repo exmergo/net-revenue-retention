@@ -2,11 +2,13 @@
 
 | | |
 |---|---|
-| Request Kind | `maintain` (Drift Check) + `build` (BR-9) |
+| Request Kind | Fix (Drift Check: `maintain check` + `reconcile`) + `model` (BR-9, staging rewrites) |
 | Issue | #6 (Phase 5 of #1); decisions escalated to #13 |
+| PR | #14 |
 | Depends on | 011 |
 | Plans | reconcile `p2163081342` (advisory, not applied); BR-9 `pdcd8e92315`, follow-up `p79e81bf2f2` |
-| Evidence | `.dex/review/87`–`103`, `109` |
+| Evidence | `.dex/review/` 87–103, 109 |
+| Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 
 The narrative is [docs/drift-story.md](../drift-story.md). This doc is the record.
 

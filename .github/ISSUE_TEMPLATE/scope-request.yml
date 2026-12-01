@@ -1,0 +1,31 @@
+name: Scope Request
+description: State an analytics goal before anyone writes a ticket. Scope explores the data and returns a Scope Report with Draft Build Requests.
+title: "Scope Request: "
+labels: [kind:scope]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **The issue body is the request.** Write the goal as one YAML document in the box below. This is the format Dex Enterprise admits for Scope: it explores the dbt project and the warehouse, never changes either, and posts a Scope Report on the issue (the relations involved, their grain and joins, data-quality risks, the business decisions still open, and Draft Build Requests to paste into a [Build Request](https://github.com/exmergo/net-revenue-retention/issues/new?template=build-request.yml)). The report carries aggregate statistics only, never a warehouse value.
+
+        In this repository a person runs it with open-source Dex instead (`dex explore …`), as Phase 2 did: [docs/requests/000-scope-nrr.md](https://github.com/exmergo/net-revenue-retention/blob/main/docs/requests/000-scope-nrr.md) is that Scope Report.
+
+        Name the relations you already know under `relations`; each is checked against the project, never trusted to exist. Leave it out if you do not know.
+  - type: textarea
+    id: request
+    attributes:
+      label: Scope Request
+      description: One YAML document. Do not wrap it in a code fence.
+      value: |
+        kind: scope
+        goal: |
+          NRR and GRR, trailing 12 months, at the parent-account level, by acquisition
+          motion, reseller and first-paid cohort. Map Stripe customers, HubSpot companies,
+          reseller end customers, usage workspaces and design-partner agreements to one
+          parent account.
+        relations:
+          - raw.stripe_customers
+          - raw.hubspot_companies
+          - raw.usage_daily
+    validations:
+      required: true

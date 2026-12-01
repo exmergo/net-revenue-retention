@@ -4,9 +4,10 @@
 |---|---|
 | Request Kind | `model` |
 | Issue | #4 (Phase 3 of #1), Build Request 1 |
+| PR | #11 |
 | Depends on | #2 (`raw/`, seeds), #3 (Scope Report, profiles) |
 | Plan | `p0c234b0898` (applied), then `p23f7134440` and `pe4d3399962` (declarations only: reseller populations) |
-| Evidence | `.dex/review/21-*` … `29-*` |
+| Evidence | `.dex/review/` 21–29 |
 | Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 
 ## Request

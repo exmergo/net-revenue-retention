@@ -4,9 +4,11 @@
 |---|---|
 | Request Kind | `data_quality` |
 | Issue | #4, Build Request 3 |
+| PR | #11 |
 | Depends on | 003 |
 | Plan | `pe8093ed11b` |
-| Evidence | `.dex/review/33-*` … `35-*` |
+| Evidence | `.dex/review/` 33–35 |
+| Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 
 ## Request
 

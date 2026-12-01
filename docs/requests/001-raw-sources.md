@@ -4,9 +4,10 @@
 |---|---|
 | Request Kind | `model` (source data) |
 | Issue | #2 (Phase 1 of #1) |
+| PR | #9 |
 | Depends on | nothing |
 | Produces | `raw/`, `seeds/account_overrides.csv`, `seeds/plan_catalog.csv`, `tests/fixtures/truth.json`, schema `raw` in `warehouse/analytics.duckdb` |
-| Evidence | `.dex/review/01-connect.json`, `.dex/review/02-inventory.json` |
+| Evidence | `.dex/review/` 01, 02 |
 | Built with | open-source Dex in an agent session; no Dex Enterprise run is implied |
 
 ## Request

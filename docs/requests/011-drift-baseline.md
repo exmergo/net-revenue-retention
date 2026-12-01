@@ -2,11 +2,13 @@
 
 | | |
 |---|---|
-| Request Kind | `build` (BR-8) + `maintain` baseline |
+| Request Kind | `model` + `data_quality` (BR-8: `stg_plan_catalog` and two coverage contracts; two Build Requests under Enterprise) + the Fix baseline (`maintain snapshot`) |
 | Issue | #6 (Phase 5 of #1) |
+| PR | #14 |
 | Depends on | 002–009 |
 | Plans | `p729f779b14` (superseded), `pd4bc0d1c20`, `p6be2a07ee6` |
-| Evidence | `.dex/review/72`–`80` (BR-8), `81`–`85` (baseline), `86` (mutation), `104`–`108` (committed baseline) |
+| Evidence | `.dex/review/` 72–80 (BR-8), 81–85 (baseline), 86 (mutation), 104–108 (committed baseline) |
+| Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 
 ## Request
 

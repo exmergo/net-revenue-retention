@@ -31,7 +31,8 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = [".venv", "target", "dbt_packages", "warehouse"]
+# .agents/skills is vendored from exmergo/dex, pinned by skills-lock.json: not ours to restyle.
+extend-exclude = [".venv", "target", "dbt_packages", "warehouse", ".agents"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

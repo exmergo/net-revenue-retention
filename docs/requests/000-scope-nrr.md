@@ -4,9 +4,10 @@
 |---|---|
 | Request Kind | `scope` |
 | Issue | #3 (Phase 2 of #1) |
+| PR | #10 |
 | Depends on | #2 (`raw/`, seeds, schema `raw`) |
 | Produces | this report, [../data-quality.md](../data-quality.md), the Draft Build Requests that become the checklist of #4 |
-| Evidence | `.dex/review/03-*.json` … `20-*.json`, `scope-manifest.json`, narrated in `.dex/review/README.md` |
+| Evidence | `.dex/review/` 03–20, `scope-manifest.json` |
 | Reproduce | `uv run --frozen choam-nrr load && uv run --frozen choam-nrr scope` |
 | Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 

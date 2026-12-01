@@ -1,0 +1,68 @@
+name: Build Request
+description: Ask for one governed change (a model, its data tests, or a metric), written in Dex Enterprise's request format.
+title: "Build Request: "
+labels: [build-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **The issue body is the request.** Write it as one YAML document in the box below; the title and comments are prose around it. This is the format Dex Enterprise admits from an issue, so the same body could be submitted to Build in a company's own GitHub Actions. In this repository, a person runs it with open-source Dex instead: `dex transform plan` → `apply` → `build --verify`, then a pull request with its `docs/requests/NNN-*.md` and `.dex/review/` evidence (see [docs/dex-enterprise.md](https://github.com/exmergo/net-revenue-retention/blob/main/docs/dex-enterprise.md)).
+
+        **One Request Kind per request:**
+
+        - `semantic_metric`: a metric in `models/semantic.yml`. Add `expect` with values you already know: Build checks the built metric against them, exactly, and never shows them to the model. State values you know exactly (a count, a balance to the cent), at the key the engine returns (`2026-10-01T00:00:00` for a month).
+        - `model`: a dbt model. `grain` (the columns one row is unique on) is required: it is a business decision, so a request without it is refused, never guessed.
+        - `data_quality`: tests and docs on models that already exist. `rules` in your own words.
+
+        **Policies go in `description`** (or in `rules`), one per line. The request format refuses keys it does not know, because a request may not name any authority; a `policies:` key would be refused. If a policy is not yet locked on the [master plan](https://github.com/exmergo/net-revenue-retention/issues?q=label%3Aplan), say so: Build answers *Needs Clarification* instead of inventing one.
+
+        A `model` request looks like this:
+
+        ```yaml
+        schema_version: 2
+        kind: model
+        model: fct_nrr_account_month
+        description: |
+          Trailing-12-month retention per parent account and month-end.
+          Policy: base = ARR at M-12, both sides at M-12 FX rates (constant currency).
+          Policy: free design-partner months are 0 ARR; a parent joins the base 12 months after its first paid month.
+        grain: [parent_account_id, month_end]
+        ```
+
+        A `data_quality` request:
+
+        ```yaml
+        schema_version: 2
+        kind: data_quality
+        models: [fct_nrr_account_month, fct_nrr_bridge]
+        rules:
+          - GRR is at most NRR in every month.
+          - The naive NRR plus every bridge step equals the governed NRR.
+        ```
+  - type: textarea
+    id: request
+    attributes:
+      label: Build Request
+      description: One YAML document. Keep the keys shown; replace the values. Do not wrap it in a code fence.
+      value: |
+        schema_version: 2
+        kind: semantic_metric
+        metric: eligible_parents
+        description: |
+          Parent accounts in the NRR base at each month-end: parents with governed ARR > 0
+          twelve months earlier (M-12). Counted at the parent account, never the Stripe customer.
+          Policy: test and internal customers are excluded.
+          Policy: free design-partner and trial months are 0 ARR, so a parent joins the base
+          12 months after its first paid month.
+          Policy: reseller end customers roll up to their parent; unmapped names go to one
+          placeholder parent per reseller, which counts.
+          Policy: a cancel followed by a re-subscribe within 30 days is continuous.
+        expect:
+          group_by: [metric_time__month]
+          values:
+            - key: "2026-09-01T00:00:00"
+              value: 191
+            - key: "2026-10-01T00:00:00"
+              value: 208
+    validations:
+      required: true

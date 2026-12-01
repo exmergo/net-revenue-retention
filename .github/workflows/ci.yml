@@ -1,0 +1,63 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+jobs:
+  tests:
+    name: tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.5"
+          enable-cache: true
+      - name: uv sync (locked)
+        run: uv sync --locked --python '${{ matrix.python }}'
+      - name: ruff
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+      # Every model, test, macro and metric traces to an applied Dex plan, a request doc, an
+      # issue, a PR and evidence, and is byte-equal to what its plan applied.
+      - name: request trail
+        run: uv run --frozen choam-nrr trail
+      # Each step below regenerates the raw sources in an isolated directory and, from the build
+      # step on, builds them into a fresh DuckDB through `dex transform build --verify`.
+      - name: generator truth (raw/ reproduces byte for byte; planted findings hold)
+        run: uv run --frozen pytest -q tests/test_generator_truth.py tests/test_load_duckdb.py
+      - name: exploration replay (Scope Report evidence, no PII committed)
+        run: uv run --frozen pytest -q tests/test_scope.py
+      - name: build (dbt models equal truth.json to the cent)
+        run: uv run --frozen pytest -q tests/test_models.py
+      - name: metrics = truth (MetricFlow through Dex)
+        run: uv run --frozen pytest -q tests/test_metrics.py
+      - name: recipes (choam-nrr question …)
+        run: uv run --frozen pytest -q tests/test_recipes.py
+      - name: drift caught (November lands; maintain check + reconcile)
+        run: uv run --frozen pytest -q tests/test_drift.py
+      - name: request trail and issue forms (expect holds through Dex)
+        run: uv run --frozen pytest -q tests/test_trail.py
+      - name: every test file is in a step above
+        run: |
+          listed=$(grep -o 'tests/test_[a-z_]*\.py' .github/workflows/ci.yml | sort -u)
+          present=$(ls tests/test_*.py | sort -u)
+          diff <(echo "$listed") <(echo "$present")

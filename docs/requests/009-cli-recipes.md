@@ -2,11 +2,13 @@
 
 | | |
 |---|---|
-| Request Kind | `build` (surface) |
+| Request Kind | none for the recipes (application code under `src/`, outside every Build Request Kind); `data_quality` for plan `pe089ee53b6` (population declarations) |
 | Issue | #5 (Phase 4 of #1) |
+| PR | #12 |
 | Depends on | 002–008 |
 | Plans | `pe089ee53b6` (population declarations found while dogfooding, below) |
-| Evidence | `.dex/review/55-*` … `71-*` |
+| Evidence | `.dex/review/` 55–71 |
+| Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 
 ## Request
 

@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Actions stay pinned by commit SHA; Dependabot proposes the new SHA and its version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns: ["*"]
+        exclude-patterns: ["exmergo-dex-core"]
+    # Dex, dbt and MetricFlow updates change how metrics execute. Dex gets its own pull request:
+    # rebuild, run `choam-nrr check` against the committed .dex/snapshot.json, and review every
+    # finding before accepting it (CONTRIBUTING.md).
+    open-pull-requests-limit: 3

@@ -1,0 +1,466 @@
+# The governed ARR and NRR metrics of CHOAM AI (MetricFlow). Policies are locked on the master-plan
+# issue (#1) and written out in docs/requests/001-raw-sources.md and 008-semantic-arr-nrr.md.
+# Every ARR figure is a month-end balance: summed across parent accounts, never across months
+# (each measure is non-additive over month_end and reads the latest month in the window).
+
+semantic_models:
+  - name: parent_accounts
+    description: One row per parent account (dim_parent_account), the entity governed metrics roll up to.
+    model: ref('dim_parent_account')
+    entities:
+      - name: parent_account
+        type: primary
+        expr: parent_account_id
+    dimensions:
+      - name: motion
+        type: categorical
+        description: Acquisition motion, first match wins - design_partner, reseller, free_trial, direct.
+      - name: channel
+        type: categorical
+        description: reseller when reseller committed revenue exists in the latest paid month, else direct.
+      - name: reseller
+        type: categorical
+        description: Reseller of the parent's earliest statement line (fremen, guild, spacing); NULL when none.
+      - name: segment
+        type: categorical
+        description: Segment of the top HubSpot company - Enterprise, Mid-Market, SMB or Unknown.
+      - name: first_paid_cohort
+        type: categorical
+        description: First month with governed ARR > 0, as YYYY-MM.
+      - name: first_paid_quarter
+        type: categorical
+        description: Quarter of the first paid month, as YYYY-Qn.
+      - name: is_unmapped_placeholder
+        type: categorical
+        description: True for UNMAPPED-<RESELLER>, the placeholder parent of a reseller's unmapped names.
+
+  - name: arr_monthly
+    description: Month-end ARR per parent account (fct_arr_monthly).
+    model: ref('fct_arr_monthly')
+    defaults:
+      agg_time_dimension: month_end
+    entities:
+      - name: arr_month
+        type: primary
+        expr: parent_account_id || '|' || cast(month_end as varchar)
+      - name: parent_account
+        type: foreign
+        expr: parent_account_id
+    dimensions:
+      - name: month_end
+        type: time
+        type_params:
+          time_granularity: day
+      - name: is_top5
+        type: categorical
+        description: One of the five largest parents of the month by reported ARR, ranked over all parents.
+    measures:
+      - name: arr_constant_currency
+        description: ARR at the month-end rates of M-12; NULL in the first 12 calendar months.
+        agg: sum
+        expr: arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: arr_committed_constant_currency
+        agg: sum
+        expr: arr_committed
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: arr_usage_constant_currency
+        agg: sum
+        expr: arr_usage
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: arr_reported
+        agg: sum
+        expr: arr_reported
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: arr_committed_reported
+        agg: sum
+        expr: arr_committed_reported
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: arr_usage_reported
+        agg: sum
+        expr: arr_usage_reported
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: top5_arr_reported
+        agg: sum
+        expr: case when is_top5 then arr_reported else 0 end
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: reseller_arr_reported
+        description: ARR from reseller statements (net of margin), reported currency.
+        agg: sum
+        expr: arr_reseller_reported
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: unmapped_reseller_arr_reported
+        agg: sum
+        expr: case when is_unmapped_placeholder then arr_reported else 0 end
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: active_parents
+        agg: sum
+        expr: case when is_active then 1 else 0 end
+        non_additive_dimension: {name: month_end, window_choice: max}
+
+  - name: nrr_account_month
+    description: Trailing-12-month retention per parent account and month-end (fct_nrr_account_month).
+    model: ref('fct_nrr_account_month')
+    defaults:
+      agg_time_dimension: month_end
+    entities:
+      - name: nrr_account_month
+        type: primary
+        expr: parent_account_id || '|' || cast(month_end as varchar)
+      - name: parent_account
+        type: foreign
+        expr: parent_account_id
+    dimensions:
+      - name: month_end
+        type: time
+        type_params:
+          time_granularity: day
+      - name: account_class
+        type: categorical
+        description: expanding (> 110%), stable (90-110%), contracting (< 90%), churned (0); NULL outside the base.
+      - name: nrr_scope
+        type: categorical
+        description: headline (in the NRR base), not_in_headline (paying for under 12 months), outside_base.
+    measures:
+      - name: nrr_base_arr
+        description: ARR(M-12) of the base, parents with ARR(M-12) > 0, at M-12 rates.
+        agg: sum
+        expr: eligible_base_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: nrr_retained_arr
+        description: ARR(M) of the base parents at M-12 rates (constant currency).
+        agg: sum
+        expr: retained_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: nrr_retained_arr_reported
+        agg: sum
+        expr: retained_arr_reported
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: nrr_base_arr_committed
+        agg: sum
+        expr: eligible_base_arr_committed
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: nrr_retained_arr_committed
+        agg: sum
+        expr: retained_arr_committed
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: grr_capped_arr
+        agg: sum
+        expr: capped_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: base_parents
+        agg: sum
+        expr: case when is_eligible then 1 else 0 end
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: retained_base_parents
+        agg: sum
+        expr: case when is_retained then 1 else 0 end
+        non_additive_dimension: {name: month_end, window_choice: max}
+
+  - name: arr_movements
+    description: Trailing-12-month ARR movements per parent account and month-end, at M-12 rates (fct_arr_movements).
+    model: ref('fct_arr_movements')
+    defaults:
+      agg_time_dimension: month_end
+    entities:
+      - name: arr_movement
+        type: primary
+        expr: parent_account_id || '|' || cast(month_end as varchar)
+      - name: parent_account
+        type: foreign
+        expr: parent_account_id
+    dimensions:
+      - name: month_end
+        type: time
+        type_params:
+          time_granularity: day
+      - name: movement_type
+        type: categorical
+        description: new, reactivation, expansion, contraction, churn or flat.
+    measures:
+      - name: movement_new_arr
+        agg: sum
+        expr: new_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: movement_reactivation_arr
+        agg: sum
+        expr: reactivation_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: movement_expansion_arr
+        agg: sum
+        expr: expansion_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: movement_contraction_arr
+        agg: sum
+        expr: contraction_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: movement_churned_arr
+        agg: sum
+        expr: churned_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+
+  - name: naive_customer_month
+    description: The billing-only calculation per Stripe customer and month-end (fct_arr_naive_monthly).
+    model: ref('fct_arr_naive_monthly')
+    defaults:
+      agg_time_dimension: month_end
+    entities:
+      - name: naive_customer_month
+        type: primary
+        expr: stripe_customer_id || '|' || cast(month_end as varchar)
+    dimensions:
+      - name: month_end
+        type: time
+        type_params:
+          time_granularity: day
+      - name: is_test
+        type: categorical
+    measures:
+      - name: naive_arr
+        agg: sum
+        expr: arr_naive
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: naive_base_arr
+        agg: sum
+        expr: naive_base_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+      - name: naive_retained_arr
+        agg: sum
+        expr: naive_retained_arr
+        non_additive_dimension: {name: month_end, window_choice: max}
+
+metrics:
+  # ---- balances (a month-end balance: summed across accounts, never across months) ----
+  - name: arr
+    label: ARR (constant currency)
+    description: >
+      Governed ARR at the parent account, a month-end balance. Committed (platform + seats,
+      normalized x12, net of discounts, plus sales-led manual invoices, dunning gaps carried) plus
+      usage (rated overage of months M-2..M, x4, promo credits excluded) plus reseller revenue net of
+      margin, converted at the month-end rates of M-12 (constant currency); NULL before the 13th
+      calendar month. Test and internal accounts excluded.
+    type: simple
+    type_params:
+      measure: arr_constant_currency
+  - name: arr_committed
+    label: Committed ARR (constant currency)
+    description: The committed part of `arr`, at M-12 rates. arr_committed + arr_usage = arr.
+    type: simple
+    type_params:
+      measure: arr_committed_constant_currency
+  - name: arr_usage
+    label: Usage ARR (constant currency)
+    description: The usage part of `arr` (trailing 3 complete months x4), at M-12 rates.
+    type: simple
+    type_params:
+      measure: arr_usage_constant_currency
+  - name: arr_reported_currency
+    label: ARR (reported currency)
+    description: Governed ARR converted at the month's own month-end rates (last published rate on or before the last day).
+    type: simple
+    type_params:
+      measure: arr_reported
+  - name: arr_committed_reported_currency
+    label: Committed ARR (reported currency)
+    description: The committed part of `arr_reported_currency`.
+    type: simple
+    type_params:
+      measure: arr_committed_reported
+  - name: arr_usage_reported_currency
+    label: Usage ARR (reported currency)
+    description: The usage part of `arr_reported_currency`.
+    type: simple
+    type_params:
+      measure: arr_usage_reported
+  - name: arr_naive
+    label: Naive ARR (billing-only calculation)
+    description: >
+      A billing-only calculation, never any vendor's output - Stripe customer grain, subscription
+      items only (annual / 12, coupons applied, trials 0), month-end spot FX, test accounts
+      included. No manual invoices, usage, resellers or dunning continuity.
+    type: simple
+    type_params:
+      measure: naive_arr
+
+  # ---- retention ratios ----
+  - name: nrr
+    label: NRR (governed)
+    description: >
+      Headline net revenue retention, trailing 12 months, at the parent account: ARR(M) of the
+      parents with ARR > 0 at M-12, divided by their ARR(M-12), both at the month-end rates of M-12
+      (constant currency). A parent joins the base 12 months after its first paid month (free
+      design-partner and trial months are 0 ARR). Read it at one month-end at a time.
+    type: ratio
+    type_params:
+      numerator: nrr_retained_arr
+      denominator: nrr_base_arr
+  - name: nrr_committed
+    label: NRR (committed only)
+    description: As `nrr`, on committed ARR only (no usage), same base parents.
+    type: ratio
+    type_params:
+      numerator: nrr_retained_arr_committed
+      denominator: nrr_base_arr_committed
+  - name: nrr_reported_currency
+    label: NRR (reported currency)
+    description: As `nrr`, with ARR(M) at M's own month-end rates and ARR(M-12) at M-12's.
+    type: ratio
+    type_params:
+      numerator: nrr_retained_arr_reported
+      denominator: nrr_base_arr
+  - name: nrr_naive
+    label: NRR (naive, billing-only calculation)
+    description: >
+      The billing-only NRR - Stripe customer grain, subscription items only, spot FX, test
+      accounts included; base = customers with naive ARR > 0 at M-12. Not sliceable by parent
+      attributes.
+    type: ratio
+    type_params:
+      numerator: naive_retained_arr
+      denominator: naive_base_arr
+  - name: grr
+    label: GRR
+    description: Gross revenue retention - as `nrr`, with each base parent's ARR(M) capped at its ARR(M-12).
+    type: ratio
+    type_params:
+      numerator: grr_capped_arr
+      denominator: nrr_base_arr
+
+  # ---- flows (trailing 12 months to M, at M-12 rates; tie to nrr) ----
+  - name: new_arr
+    label: New ARR (T12M)
+    description: ARR(M) of parents whose first paid month is after M-12, at M-12 rates.
+    type: simple
+    type_params:
+      measure: movement_new_arr
+  - name: expansion_arr
+    label: Expansion ARR (T12M)
+    description: ARR(M) - ARR(M-12) over base parents whose ARR grew, at M-12 rates. nrr = 1 + (expansion - contraction - churn) / base.
+    type: simple
+    type_params:
+      measure: movement_expansion_arr
+  - name: contraction_arr
+    label: Contraction ARR (T12M)
+    description: ARR(M-12) - ARR(M) over base parents whose ARR shrank but stayed above 0, at M-12 rates.
+    type: simple
+    type_params:
+      measure: movement_contraction_arr
+  - name: churned_arr
+    label: Churned ARR (T12M)
+    description: ARR(M-12) of base parents with no ARR at M. Dunning gaps of 30 days or less are not churn.
+    type: simple
+    type_params:
+      measure: movement_churned_arr
+  - name: reactivation_arr
+    label: Reactivation ARR (T12M)
+    description: ARR(M) of parents that paid before M-12 but had no ARR at M-12, at M-12 rates.
+    type: simple
+    type_params:
+      measure: movement_reactivation_arr
+
+  # ---- counts ----
+  - name: parent_accounts
+    label: Paying parent accounts
+    description: Parent accounts with governed ARR > 0 (reported currency) at the month-end.
+    type: simple
+    type_params:
+      measure: active_parents
+  - name: eligible_parents
+    label: Parents in the NRR base
+    description: Parent accounts with ARR > 0 at M-12, the NRR base.
+    type: simple
+    type_params:
+      measure: base_parents
+  - name: retained_parents
+    label: Retained base parents
+    description: Base parents with ARR > 0 at M.
+    type: simple
+    type_params:
+      measure: retained_base_parents
+  - name: logo_retention
+    label: Logo retention
+    description: Retained base parents / base parents (a count ratio).
+    type: ratio
+    type_params:
+      numerator: retained_parents
+      denominator: eligible_parents
+
+  # ---- shares ----
+  - name: top5_concentration
+    label: Top-5 concentration
+    description: >
+      Share of reported-currency ARR held by the month's five largest parents, ranked once over
+      all parents. Sliced by a dimension it reads "share of this slice held by the company-wide
+      top 5".
+    type: ratio
+    type_params:
+      numerator: top5_arr_reported_currency
+      denominator: arr_reported_currency
+  - name: unmapped_reseller_share
+    label: Unmapped reseller share
+    description: >
+      ARR of the UNMAPPED-<RESELLER> placeholder parents / ARR from reseller statements (net of
+      margin), reported currency. Names stay unmapped until the reviewed seed maps them.
+    type: ratio
+    type_params:
+      numerator: unmapped_reseller_arr_reported_currency
+      denominator: reseller_arr_reported_currency
+
+  # ---- components of the ratios above ----
+  - name: nrr_base_arr
+    label: NRR base ARR
+    description: ARR(M-12) of the NRR base parents, at M-12 rates (the denominator of nrr and grr).
+    type: simple
+    type_params:
+      measure: nrr_base_arr
+  - name: nrr_retained_arr
+    label: NRR retained ARR
+    description: ARR(M) of the NRR base parents, at M-12 rates (the numerator of nrr).
+    type: simple
+    type_params:
+      measure: nrr_retained_arr
+  - name: nrr_retained_arr_reported
+    description: ARR(M) of the NRR base parents at M's own rates.
+    type: simple
+    type_params:
+      measure: nrr_retained_arr_reported
+  - name: nrr_base_arr_committed
+    description: Committed ARR(M-12) of the NRR base parents.
+    type: simple
+    type_params:
+      measure: nrr_base_arr_committed
+  - name: nrr_retained_arr_committed
+    description: Committed ARR(M) of the NRR base parents, at M-12 rates.
+    type: simple
+    type_params:
+      measure: nrr_retained_arr_committed
+  - name: grr_capped_arr
+    description: ARR(M) of the base parents, each capped at its base, at M-12 rates.
+    type: simple
+    type_params:
+      measure: grr_capped_arr
+  - name: naive_base_arr
+    description: Naive ARR(M-12) of customers in the naive base.
+    type: simple
+    type_params:
+      measure: naive_base_arr
+  - name: naive_retained_arr
+    description: Naive ARR(M) of customers in the naive base.
+    type: simple
+    type_params:
+      measure: naive_retained_arr
+  - name: top5_arr_reported_currency
+    description: Reported ARR of the month's five largest parents.
+    type: simple
+    type_params:
+      measure: top5_arr_reported
+  - name: reseller_arr_reported_currency
+    description: ARR from reseller statements, net of margin, reported currency.
+    type: simple
+    type_params:
+      measure: reseller_arr_reported
+  - name: unmapped_reseller_arr_reported_currency
+    description: ARR of the unmapped-reseller placeholder parents, reported currency.
+    type: simple
+    type_params:
+      measure: unmapped_reseller_arr_reported

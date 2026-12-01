@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_fx_daily
+    description: One row per calendar day x currency (usd, eur, gbp), USD per unit, forward-filled from the last rate published on or before the day; USD is 1. Month-end lookups read the month's last day.
+    config:
+      meta:
+        dex:
+          grain:
+            - date_day
+            - currency
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+    columns:
+      - name: date_day
+        description: Calendar day.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: currency
+        description: usd, eur or gbp.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: usd_per_unit
+        description: USD per unit of the currency.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: max
+              additivity: non_additive
+      - name: published_on
+        description: Date of the published rate carried.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: is_filled
+        description: True when the day carries an earlier day's rate.
+        config:
+          meta:
+            dex:
+              role: dimension

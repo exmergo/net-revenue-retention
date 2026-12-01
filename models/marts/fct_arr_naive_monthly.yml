@@ -1,0 +1,103 @@
+version: 2
+
+models:
+  - name: fct_arr_naive_monthly
+    description: 'One row per Stripe customer x month-end, from its first month with naive ARR > 0 to the end of the calendar: the billing-only calculation (Stripe customer grain, subscription items only, coupons applied, trials 0, no dunning carry, month-end spot FX, test accounts included and flagged). Never described as any vendor''s output.'
+    config:
+      meta:
+        dex:
+          grain:
+            - stripe_customer_id
+            - month_end
+          population:
+            rule: Every Stripe customer, test ones included, from its first month with naive ARR > 0.
+          assumptions:
+            - decision: Naive definition
+              chosen: billing-only calculation as locked
+              evidence: contract
+              detail: '#1 Naive definition.'
+              column: arr_naive
+    columns:
+      - name: stripe_customer_id
+        description: Stripe customer.
+        config:
+          meta:
+            dex:
+              role: key
+              references: stg_stripe__customers.stripe_customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__customers')
+                field: stripe_customer_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 40ada7aafb30c9ec
+      - name: month_end
+        description: Month-end.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: month_index
+        description: Months since var('calendar_start'), 0-based.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: is_test
+        description: Test or internal Stripe customer (@choam.ai or test+ email).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: currency
+        description: Currency code (usd, eur, gbp).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: arr_naive
+        description: Naive ARR, USD at the month-end spot rate.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: arr_naive_prior_year
+        description: Naive ARR of the same customer at M-12 (at M-12 spot rates), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: is_in_naive_base
+        description: Naive ARR > 0 at M-12.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: naive_base_arr
+        description: arr_naive_prior_year when the customer is in the naive base, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: naive_retained_arr
+        description: arr_naive when the customer is in the naive base, else 0, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD

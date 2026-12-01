@@ -1,0 +1,108 @@
+version: 2
+
+models:
+  - name: int_hubspot_canonical_company
+    description: One row per HubSpot company record with its canonical company (duplicate records folded by hubspot_company overrides, chains followed) and its parent account, the top of the canonical Parent Company ID chain.
+    config:
+      meta:
+        dex:
+          grain:
+            - hubspot_company_id
+          population:
+            rule: Every HubSpot company record, duplicates included.
+            parent:
+              model: stg_hubspot__companies
+              key:
+                hubspot_company_id: hubspot_company_id
+          assumptions:
+            - decision: Account spine order
+              chosen: metadata key -> email domain -> reviewed override, then duplicate folds and the top of the parent chain
+              evidence: contract
+              detail: 'Locked in #1 (Account spine); rules in docs/requests/001-raw-sources.md.'
+              column: parent_account_id
+    columns:
+      - name: hubspot_company_id
+        description: HubSpot Record ID.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 9233541f8f0e16da
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: e039f5e79f734df5
+      - name: parent_account_id
+        description: 'Record ID of the top canonical company of the chain: the parent account.'
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: company_name
+        description: Company name as written in the source.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: company_name_normalized
+        description: Company name under the documented normalization rule (lowercase, & -> and, punctuation -> space, legal tokens dropped).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: domain
+        description: Normalized company domain (lowercase; no scheme, www. or path).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: parent_company_id
+        description: Parent Company ID as found in HubSpot.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: segment
+        description: Enterprise, Mid-Market, SMB, Partner or Unknown.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: country
+        description: Country of the top HubSpot company, as HubSpot writes it.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: lifecycle_stage
+        description: HubSpot lifecycle stage, lowercased.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: canonical_company_id
+        description: The record after following hubspot_company folds (itself when not a duplicate).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: is_folded_duplicate
+        description: A duplicate record folded into another by a hubspot_company override.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: chain_depth
+        description: Steps from the record to the top of its canonical parent chain.
+        config:
+          meta:
+            dex:
+              role: attribute

@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: int_bridge_arr_monthly
+    description: 'One row per bridge view x key x month-end with ARR > 0 at the month''s own rates or at M-12 rates. The nine views of the naive -> governed bridge (order locked in #1), each changing one thing: naive, excl_test, company, parent, dunning, manual, usage, reseller, governed.'
+    config:
+      meta:
+        dex:
+          grain:
+            - bridge_step
+            - bridge_key
+            - month_index
+          population:
+            rule: View x key x month-ends with a non-zero ARR.
+          assumptions:
+            - decision: Bridge views
+              chosen: 'nine cumulative views, each changing one thing, in the order of #1'
+              evidence: contract
+              detail: '#1 Naive -> governed bridge; reference implementation in choam_nrr.generator.metrics.'
+              column: bridge_step
+    columns:
+      - name: bridge_step
+        description: 0 naive .. 8 governed.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: bridge_key
+        description: The view's key.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: month_index
+        description: Calendar month index.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: bridge_view
+        description: naive, excl_test, company, parent, dunning, manual, usage, reseller, governed.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: month_end
+        description: Last day of the month; balances are measured at its last second (UTC).
+        config:
+          meta:
+            dex:
+              role: time
+      - name: arr_reported
+        description: ARR at the month's own month-end rates (reported currency), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: arr_constant
+        description: ARR of the view at the month-end rates of M-12, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD

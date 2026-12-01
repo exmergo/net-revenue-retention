@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: stg_stripe__credit_notes
+    description: 'One row per credit note. Staged and reported, read by no ARR model: credit notes do not adjust ARR (decision recorded on #1 while planning #4).'
+    config:
+      meta:
+        dex:
+          grain:
+            - credit_note_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+          assumptions:
+            - decision: Credit notes and ARR
+              chosen: not netted
+              evidence: request
+              detail: 'Locked on #1: usage is rated from metering, committed from subscription state; credit notes are a billing concession.'
+    columns:
+      - name: credit_note_id
+        description: Stripe credit note id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: e572e68ec3d0757f
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 626f07778ab6f5f5
+      - name: amount
+        description: Credited amount, minor units.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: invoice_id
+        description: Stripe invoice id.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__invoices.invoice_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__invoices')
+                field: invoice_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 03daf775c55f1d08
+      - name: stripe_customer_id
+        description: Stripe customer id.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: stg_stripe__customers.stripe_customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__customers')
+                field: stripe_customer_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 26b4cba481c8dcb9
+      - name: currency
+        description: Currency code (usd, eur, gbp).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: reason
+        description: Reason code.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: status
+        description: Status.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: created_at
+        description: Creation instant, UTC.
+        config:
+          meta:
+            dex:
+              role: time

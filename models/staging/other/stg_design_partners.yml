@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: stg_design_partners
+    description: One row per design-partner agreement (blank and note rows of the Sheets export dropped). Start dates parsed by shape; free period in days (a month counts 30). Champion and notes are not carried.
+    config:
+      meta:
+        dex:
+          grain:
+            - company_name
+          population:
+            rule: 'Agreement rows only: rows with a blank Company (blank rows and RevOps note rows of the Sheets export) are dropped.'
+          assumptions:
+            - decision: Ambiguous slash dates
+              chosen: dd/mm/yyyy day first; mm/dd/yy month first
+              evidence: data
+              detail: 'A four-digit-year slash date with a first part above 12 occurs (Scope Report #3).'
+              column: start_date
+    columns:
+      - name: company_name
+        description: Company as written in the sheet.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: dff6492a23eb854e
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 040dba7e45419d05
+      - name: company_name_normalized
+        description: Normalized name; matched to a parent account by name.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: start_date
+        description: 'Kickoff date, parsed by shape: ISO; dd/mm/yyyy and dd.mm.yyyy; mm/dd/yy; Month dd yyyy.'
+        config:
+          meta:
+            dex:
+              role: time
+      - name: free_period_days
+        description: Free period in days.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: non_additive
+              unit: days
+      - name: converted
+        description: Converted flag, NULL where the sheet is blank.
+        config:
+          meta:
+            dex:
+              role: dimension

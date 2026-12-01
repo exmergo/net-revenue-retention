@@ -1,0 +1,113 @@
+version: 2
+
+models:
+  - name: fct_nrr_bridge
+    description: 'One row per bridge step x month-end (from the 13th calendar month): the trailing-12-month NRR of each view of the naive -> governed bridge and the points each step adds. Views 0-7 read both sides at their own month-end rates; view 8 (governed) reads M at M-12 rates. naive nrr + sum(delta_pts) / 100 = governed nrr.'
+    config:
+      meta:
+        dex:
+          grain:
+            - bridge_row_id
+          population:
+            rule: Nine steps x every month with an M-12.
+          assumptions:
+            - decision: Step order
+              chosen: test removal, duplicate merge, parent rollup, dunning, manual invoices, usage, resellers, constant currency
+              evidence: contract
+              detail: '#1 Naive -> governed bridge.'
+              column: bridge_step
+    columns:
+      - name: bridge_row_id
+        description: md5 of month index | bridge step.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: be4723165d9502eb
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 7302aa23474cf639
+      - name: bridge_step
+        description: 0 naive .. 8 governed.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: month_end
+        description: Month-end.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: month_index
+        description: Months since var('calendar_start'), 0-based.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: bridge_view
+        description: naive, excl_test, company, parent, dunning, manual, usage, reseller, governed.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: step_label
+        description: 'The bridge step, as labelled in #1.'
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: eligible_keys
+        description: Keys of the view with ARR > 0 at M-12.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: non_additive
+              unit: count
+      - name: base_arr
+        description: ARR(M-12) at the month-end rates of M-12, USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: current_arr
+        description: ARR(M) at the month-end rates of M-12 (constant currency), USD.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: currency:USD
+      - name: nrr
+        description: current_arr / base_arr of the view (1.0 = 100%).
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: max
+              additivity: non_additive
+              unit: ratio
+      - name: delta_pts
+        description: NRR points this step adds to the previous one ((nrr - previous nrr) x 100); NULL for step 0.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: non_additive
+              unit: percent

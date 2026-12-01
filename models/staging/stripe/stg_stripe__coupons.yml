@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: stg_stripe__coupons
+    description: One row per coupon. The coupon name is not carried (Dex flags it; no policy reads it).
+    config:
+      meta:
+        dex:
+          grain:
+            - coupon_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+    columns:
+      - name: coupon_id
+        description: Stripe coupon id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 899cf27b769e5bd9
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 7f0bac44f5a531de
+      - name: percent_off
+        description: Percent off.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: duration
+        description: Coupon duration.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: duration_in_months
+        description: Coupon duration in months.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: is_valid
+        description: Coupon validity.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: created_at
+        description: Creation instant, UTC.
+        config:
+          meta:
+            dex:
+              role: time

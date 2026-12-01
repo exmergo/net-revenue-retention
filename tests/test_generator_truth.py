@@ -112,7 +112,8 @@ def _digest(root: Path) -> dict[str, str]:
     out = {}
     for base in ("raw", "seeds", "tests/fixtures"):
         for f in sorted((root / base).rglob("*")):
-            if f.is_file() and f.name != ".gitkeep":
+            # seeds/_seeds.yml is the dbt seed config (Phase 3), not generator output
+            if f.is_file() and f.name != ".gitkeep" and f.suffix != ".yml":
                 out[str(f.relative_to(root))] = hashlib.sha256(f.read_bytes()).hexdigest()
     return out
 

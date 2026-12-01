@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: int_subscription_arr_monthly
+    description: 'One row per Stripe subscription x month-end with non-zero committed ARR, micro units (minor x 100) of the customer currency. Per active item at the instant: unit_amount x quantity x (12 if monthly else 1) x (100 - percent_off while the discount is active); a subscription in trial contributes 0. Billing level: test customers included and flagged (the naive calculation keeps them).'
+    config:
+      meta:
+        dex:
+          grain:
+            - subscription_id
+            - month_index
+          population:
+            rule: Subscription month-ends where the subscription is active, out of trial, and its committed ARR is not 0.
+          assumptions:
+            - decision: Committed ARR rule
+              chosen: item x 12 (monthly) or x 1 (annual), coupons applied, trials 0
+              evidence: contract
+              detail: '#1 ARR and 001-raw-sources.md (Committed ARR).'
+              column: committed_arr_micro
+    columns:
+      - name: subscription_id
+        description: Stripe subscription id.
+        config:
+          meta:
+            dex:
+              role: key
+              references: stg_stripe__subscriptions.subscription_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_stripe__subscriptions')
+                field: subscription_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 3bb920cd1ade45a9
+      - name: month_index
+        description: Calendar month index.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: stripe_customer_id
+        description: Stripe customer id.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+      - name: is_test
+        description: Test or internal Stripe customer (@choam.ai or test+ email).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: currency
+        description: Currency code (usd, eur, gbp).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: month_end
+        description: Last day of the month; balances are measured at its last second (UTC).
+        config:
+          meta:
+            dex:
+              role: time
+      - name: committed_arr_micro
+        description: Committed ARR at the month-end, micro units (minor x 100) of `currency`.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: micro units of currency

@@ -14,6 +14,8 @@ bash scripts/bootstrap.sh
 uv run --frozen choam-nrr generate   # deterministic raw sources + tests/fixtures/truth.json
 uv run --frozen choam-nrr load       # raw/ -> warehouse/analytics.duckdb, schemas raw and seeds
 uv run --frozen choam-nrr scope      # replay the Dex exploration -> .dex/review/, docs/data-quality.md
+uv run --frozen choam-nrr build      # dbt build: staging -> spine -> ARR -> NRR, data tests, headline
+uv run --frozen dex explore semantic query nrr,grr,arr,nrr_naive --group-by metric_time__month
 uv run --frozen pytest
 ```
 
@@ -23,6 +25,13 @@ contain, and every policy the governed models must implement, is in
 found, measured and with the policy that answers each problem, is in
 [docs/data-quality.md](docs/data-quality.md) and the Scope Report
 [docs/requests/000-scope-nrr.md](docs/requests/000-scope-nrr.md).
+
+The governed dbt project (staging, account spine, revenue lines, ARR, NRR, the naive → governed
+bridge, data tests) and the MetricFlow layer in `models/semantic.yml` were built one Build Request
+at a time through `dex transform plan` / `apply`: see
+[docs/requests/002-staging.md](docs/requests/002-staging.md) through
+[008-semantic-arr-nrr.md](docs/requests/008-semantic-arr-nrr.md). They reproduce
+`tests/fixtures/truth.json` to the cent.
 
 ## License
 

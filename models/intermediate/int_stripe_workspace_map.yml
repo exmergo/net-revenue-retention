@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: int_stripe_workspace_map
+    description: 'One row per usage workspace that belongs to a spine (non-test) Stripe customer, from metadata.workspace_id. Reseller workspaces have no Stripe customer: their usage arrives in the reseller statements.'
+    config:
+      meta:
+        dex:
+          grain:
+            - workspace_id
+          population:
+            rule: Workspaces listed on non-test Stripe customers.
+          assumptions:
+            - decision: Workspaces without a Stripe customer
+              chosen: not mapped (reseller workspaces)
+              evidence: contract
+              detail: '001-raw-sources.md: reseller workspaces are excluded from rating; their usage arrives in the statements.'
+              column: workspace_id
+    columns:
+      - name: workspace_id
+        description: Workspace id, normalized.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: a62c80c936f5c7ae
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f8156a3a8a8d2b8c
+      - name: stripe_customer_id
+        description: Owning spine customer.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              null_rule: never
+              references: int_stripe_customer_spine.stripe_customer_id
+        data_tests:
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: e4b7563ca85ae00c
+          - relationships:
+              arguments:
+                to: ref('int_stripe_customer_spine')
+                field: stripe_customer_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f2df4fa806550775
+      - name: parent_account_id
+        description: 'Parent account: the top HubSpot company Record ID, or UNMAPPED-<RESELLER>.'
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: dim_parent_account.parent_account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_parent_account')
+                field: parent_account_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 1475f6ef0a6a5084

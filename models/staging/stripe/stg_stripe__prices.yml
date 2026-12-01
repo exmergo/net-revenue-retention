@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: stg_stripe__prices
+    description: One row per Stripe price; amounts in minor units of the price currency.
+    config:
+      meta:
+        dex:
+          grain:
+            - price_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+    columns:
+      - name: price_id
+        description: Stripe price id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 6a47466243439ee3
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: ac41cee464ad4b62
+      - name: unit_amount
+        description: Unit amount, minor units.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: billing_interval
+        description: month or year; NULL for one-time (overage) prices.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: price_type
+        description: recurring or one_time.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: currency
+        description: Price currency.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: product_id
+        description: Stripe product id.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: price_nickname
+        description: Price nickname.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: usage_type
+        description: Stripe recurring usage type.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: is_active
+        description: Active flag.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: created_at
+        description: Creation instant, UTC.
+        config:
+          meta:
+            dex:
+              role: time

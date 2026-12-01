@@ -1,0 +1,101 @@
+version: 2
+
+models:
+  - name: stg_hubspot__deals
+    description: 'One row per HubSpot deal. A cross-check only: no ARR policy reads deal amounts. The deal owner is not carried.'
+    config:
+      meta:
+        dex:
+          grain:
+            - deal_id
+          population:
+            rule: Every row of its source, as the description says; nothing is filtered.
+    columns:
+      - name: deal_id
+        description: HubSpot deal Record ID.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: ce1cc71afb94814b
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: b48b126040d12dce
+      - name: amount
+        description: Deal amount.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: is_design_partner
+        description: Is design partner flag, normalized from its inconsistent spellings.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: reseller
+        description: fremen, guild or spacing when the Reseller field names one.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: deal_name
+        description: Deal name.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: hubspot_company_id
+        description: HubSpot Record ID of the (canonical) company.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+      - name: close_date
+        description: Deal close date.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: deal_stage
+        description: closed won or closed lost.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: pipeline
+        description: Deal pipeline.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: is_pilot
+        description: Pilot flag on the deal.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: contract_start_date
+        description: Contract start date on the deal.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: contract_end_date
+        description: Contract end date on the deal.
+        config:
+          meta:
+            dex:
+              role: attribute

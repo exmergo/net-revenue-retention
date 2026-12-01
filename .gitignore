@@ -30,6 +30,8 @@ dbt_packages/
 # to Git. Query and spend ledgers, locks and atomic-write temp files are local.
 .dex/*.jsonl
 .dex/*.lock
+# The exploration cache holds profiled values (the reviewers' mailboxes among them): local only.
+.dex/cache.json
 .dex/**/.*.tmp
 
 # Local credentials (allow a checked-in example)

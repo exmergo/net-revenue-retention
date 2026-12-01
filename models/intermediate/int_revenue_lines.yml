@@ -1,0 +1,154 @@
+version: 2
+
+models:
+  - name: int_revenue_lines
+    description: 'One row per revenue source line x month-end, resolved to its parent account, in the line''s currency: subscription, dunning_carry, manual_invoice, usage_metering, reseller. committed_arr_micro is an ARR balance; usage_amount_minor is the service month''s usage (ARR applies T3M x 4 later). Governed: test customers never appear. Materialized as a table.'
+    config:
+      meta:
+        dex:
+          grain:
+            - revenue_line_id
+          population:
+            rule: Every non-zero revenue contribution of spine customers and reseller statements inside the calendar; void and uncollectible manual invoices excluded.
+          assumptions:
+            - decision: Materialization
+              chosen: table instead of view; rows unchanged
+              evidence: default
+              detail: 'Profiling the view ran out of memory: every read recomputes the recursive spine.'
+              column: revenue_line_id
+            - decision: Manual invoices
+              chosen: (amount - discount) x 12 / calendar months of the line period, paid and open invoices only
+              evidence: contract
+              detail: 'Clarification on #1 (Manual invoices).'
+              column: committed_arr_micro
+            - decision: Credit notes
+              chosen: not read
+              evidence: request
+              detail: 'Locked on #1 while planning #4.'
+    columns:
+      - name: revenue_line_id
+        description: md5 of source | source id | month index.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f72e39480537abef
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: d621a5693c61053b
+      - name: parent_account_id
+        description: Parent account.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              null_rule: never
+              references: dim_parent_account.parent_account_id
+        data_tests:
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 31c7c614aa7a0f0a
+          - relationships:
+              arguments:
+                to: ref('dim_parent_account')
+                field: parent_account_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f0557b1955f245a0
+      - name: stripe_customer_id
+        description: Spine Stripe customer; NULL for reseller lines.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: int_stripe_customer_spine.stripe_customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_stripe_customer_spine')
+                field: stripe_customer_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 44abd786c1764b7c
+      - name: revenue_source
+        description: subscription, dunning_carry, manual_invoice, usage_metering or reseller.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: source_id
+        description: 'Id of the source object: subscription, invoice line, Stripe customer (usage) or reseller line.'
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: component
+        description: committed or usage.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: hubspot_company_id
+        description: HubSpot Record ID of the (canonical) company.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+      - name: reseller
+        description: fremen, guild or spacing.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: currency
+        description: Currency code (usd, eur, gbp).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: month_index
+        description: Months since var('calendar_start'), 0-based.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: month_end
+        description: Last day of the month; balances are measured at its last second (UTC).
+        config:
+          meta:
+            dex:
+              role: time
+      - name: committed_arr_micro
+        description: Committed ARR at the month-end, micro units (minor x 100) of `currency`.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: micro units of currency
+      - name: usage_amount_minor
+        description: Rated usage of the service month, minor units of `currency` (ARR applies T3M x 4).
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency

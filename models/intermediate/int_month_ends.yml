@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: int_month_ends
+    description: One row per calendar month from var('calendar_start') to var('calendar_end'); balances are measured at month_end_at, the last second of the month (UTC).
+    config:
+      meta:
+        dex:
+          grain:
+            - month_index
+          population:
+            rule: Every month of the governed calendar.
+          assumptions:
+            - decision: Calendar bounds
+              chosen: vars calendar_start = 2024-06-01 (first revenue) and calendar_end = 2026-10-31 (last complete month at export)
+              evidence: contract
+              detail: '#1 History: first revenue Jun 2024, complete months to Oct 2026.'
+              column: month_index
+    columns:
+      - name: month_index
+        description: Months since var('calendar_start'), 0-based.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f60cec7b17147c16
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: dd5ef69d8545ce41
+      - name: month_end
+        description: Last day of the month.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: month_start
+        description: First day of the month.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: month_start_at
+        description: First instant of the month, UTC.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: month_end_at
+        description: The last second of the month, UTC.
+        config:
+          meta:
+            dex:
+              role: attribute

@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: int_parent_arr_local_monthly
+    description: 'One row per parent account x currency x month-end with a non-zero balance, local currency: committed ARR (micro units) and usage ARR = 4 x usage of M-2..M (minor units), with the reseller-sourced parts carried separately.'
+    config:
+      meta:
+        dex:
+          grain:
+            - parent_account_id
+            - currency
+            - month_index
+          population:
+            rule: Parent x currency x month-ends where committed or usage ARR is not 0.
+          assumptions:
+            - decision: Usage window
+              chosen: 4 x usage of M-2, M-1, M
+              evidence: contract
+              detail: 'Clarification on #1 (T3M window).'
+              column: usage_arr_minor
+    columns:
+      - name: parent_account_id
+        description: Parent account.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: currency
+        description: Local currency.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: month_index
+        description: Calendar month index.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: month_end
+        description: Last day of the month; balances are measured at its last second (UTC).
+        config:
+          meta:
+            dex:
+              role: time
+      - name: committed_arr_micro
+        description: Committed ARR at the month-end, micro units (minor x 100) of `currency`.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: micro units of currency
+      - name: usage_arr_minor
+        description: 4 x usage of months M-2..M, minor units of `currency`.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: minor units of currency
+      - name: reseller_committed_arr_micro
+        description: Reseller-sourced committed ARR, micro units of `currency`.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: micro units of currency
+      - name: reseller_usage_arr_minor
+        description: Reseller-sourced usage ARR (T3M x 4), minor units of `currency`.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: semi_additive
+              unit: minor units of currency

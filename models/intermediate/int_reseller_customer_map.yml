@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: int_reseller_customer_map
+    description: 'One row per reseller x raw end-customer name, resolved to a parent: by normalized name (companies other than partners of exactly one parent), else a reviewed reseller_customer override, else the placeholder parent UNMAPPED-<RESELLER>.'
+    config:
+      meta:
+        dex:
+          grain:
+            - reseller
+            - end_customer_name
+          population:
+            rule: Every distinct reseller x end-customer name on the statements.
+          assumptions:
+            - decision: Unmatched reseller names
+              chosen: per-reseller placeholder parent, counted and reported
+              evidence: contract
+              detail: 'Locked in #1 (Resellers).'
+              column: parent_account_id
+    columns:
+      - name: reseller
+        description: fremen, guild or spacing.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: end_customer_name
+        description: End customer name as written.
+        config:
+          meta:
+            dex:
+              role: key
+      - name: resolved_by
+        description: name, override or placeholder.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: parent_account_id
+        description: Parent account, or UNMAPPED-<RESELLER>.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              null_rule: never
+              references: dim_parent_account.parent_account_id
+        data_tests:
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 9b94ebef37ce9b30
+          - relationships:
+              arguments:
+                to: ref('dim_parent_account')
+                field: parent_account_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 9c5174a227b27254
+      - name: reseller_name
+        description: The reseller's legal name.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: end_customer_name_normalized
+        description: End customer name under the documented normalization rule.
+        config:
+          meta:
+            dex:
+              role: attribute

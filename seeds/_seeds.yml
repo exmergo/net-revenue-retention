@@ -1,0 +1,31 @@
+version: 2
+
+seeds:
+  - name: account_overrides
+    description: >
+      The RevOps-reviewed mapping sheet, emitted by the generator: spine step 3 for Stripe customers
+      (`stripe_customer`), duplicate HubSpot records folded into their canonical company
+      (`hubspot_company`), and reseller end-customer names (`reseller_customer`, keyed
+      `<reseller>|<raw name>`).
+    config:
+      column_types:
+        source: varchar
+        source_key: varchar
+        hubspot_company_id: varchar
+        reason: varchar
+        reviewed_by: varchar
+        reviewed_at: date
+  - name: plan_catalog
+    description: >
+      Price catalogue: tier, component, included agent-compute credits per month for platform
+      prices, and the overage price per 1,000 credits per tier and currency (minor units).
+    config:
+      column_types:
+        price_id: varchar
+        tier: varchar
+        component: varchar
+        billing_interval: varchar
+        currency: varchar
+        unit_amount: bigint
+        included_credits_per_month: bigint
+        overage_per_1k_credits: bigint

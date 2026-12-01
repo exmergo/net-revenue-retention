@@ -1,0 +1,140 @@
+version: 2
+
+models:
+  - name: int_reseller_lines
+    description: 'One row per reseller x period x end customer x product: the three statement layouts unioned, latest version only, net of margin in the reseller''s currency.'
+    config:
+      meta:
+        dex:
+          grain:
+            - reseller_line_id
+          population:
+            rule: Every statement line of the three resellers, latest statement_version per reseller and period.
+          assumptions:
+            - decision: Committed vs usage reseller lines
+              chosen: platform and seats committed (net x 12), credits usage (T3M x 4)
+              evidence: contract
+              detail: docs/requests/001-raw-sources.md, Resellers.
+              column: is_committed
+    columns:
+      - name: reseller
+        description: 'Reseller key: fremen, guild or spacing.'
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: reseller_name
+        description: The reseller's legal name.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: period_month
+        description: First day of the statement period (service month).
+        config:
+          meta:
+            dex:
+              role: time
+      - name: end_customer_name
+        description: End customer name as the reseller wrote it (matched to a parent in int_reseller_customer_map).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: product_raw
+        description: Product label as the statement wrote it.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: product
+        description: platform, seats (committed) or credits (usage).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: tier
+        description: Platform tier (sietch, landsraad, imperium) where the label carries it.
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: quantity
+        description: Units on the line.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: count
+      - name: currency
+        description: Statement currency (eur/gbp/usd).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: gross_minor
+        description: Gross amount, minor units; NULL for Spacing (net only).
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: margin_minor
+        description: Reseller margin, minor units; NULL for Spacing.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: net_minor
+        description: Revenue to CHOAM AI net of margin, minor units of `currency`.
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: minor units of currency
+      - name: statement_version
+        description: Statement version kept (the latest per period).
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: source_file
+        description: Raw file the line came from.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: reseller_line_id
+        description: md5 of reseller | period | end customer | product label.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 3b5f300e1c0cceed
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 671d5e02a7038be8
+      - name: is_committed
+        description: Platform and seat lines are committed (net x 12); credit lines are usage (T3M x 4).
+        config:
+          meta:
+            dex:
+              role: dimension

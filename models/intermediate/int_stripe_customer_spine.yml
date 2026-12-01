@@ -1,0 +1,110 @@
+version: 2
+
+models:
+  - name: int_stripe_customer_spine
+    description: One row per non-test Stripe customer, resolved to its canonical HubSpot company and parent account by the locked spine order, with the rule that resolved it (metadata, email_domain, override). Test and internal customers are not in the spine, so no governed model can reach them.
+    config:
+      meta:
+        dex:
+          grain:
+            - stripe_customer_id
+          population:
+            rule: Every non-test Stripe customer, paying or not.
+            filters:
+              - column: is_test
+                excludes:
+                  - 'true'
+            parent:
+              model: stg_stripe__customers
+              key:
+                stripe_customer_id: stripe_customer_id
+          assumptions:
+            - decision: Account spine order
+              chosen: metadata key -> email domain -> reviewed override, then duplicate folds and the top of the parent chain
+              evidence: contract
+              detail: 'Locked in #1 (Account spine); rules in docs/requests/001-raw-sources.md.'
+              column: parent_account_id
+            - decision: Test and internal accounts
+              chosen: excluded from the spine
+              evidence: contract
+              detail: '#1: test accounts are excluded from every governed model.'
+              column: stripe_customer_id
+    columns:
+      - name: stripe_customer_id
+        description: Stripe customer id.
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f32c65bc15e00d72
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: dc6042936b6d9c69
+      - name: resolved_by
+        description: metadata (step 1), email_domain (step 2) or override (step 3).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: hubspot_company_id
+        description: Canonical HubSpot company (after duplicate folds).
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              references: int_hubspot_canonical_company.hubspot_company_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_hubspot_canonical_company')
+                field: hubspot_company_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 19ff811a35c3925b
+      - name: parent_account_id
+        description: 'Parent account: top of the canonical parent chain.'
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              null_rule: never
+              references: dim_parent_account.parent_account_id
+        data_tests:
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: 4bb5f02d60c1041e
+          - relationships:
+              arguments:
+                to: ref('dim_parent_account')
+                field: parent_account_id
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f0559ba404361335
+      - name: currency
+        description: Currency code (usd, eur, gbp).
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: matched_company_id
+        description: The HubSpot record the resolving rule matched, before folding.
+        config:
+          meta:
+            dex:
+              role: attribute

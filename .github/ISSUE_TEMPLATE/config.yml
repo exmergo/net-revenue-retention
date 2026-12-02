@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: What the numbers mean
+    url: https://github.com/exmergo/net-revenue-retention/blob/main/docs/definition.md
+    about: Every NRR policy in this repository and why it was chosen. Read it before reporting a wrong number.
+  - name: Locked decisions (master plan)
+    url: https://github.com/exmergo/net-revenue-retention/issues?q=label%3Aplan
+    about: Changing a definition starts as a comment on the master plan, not as a Build Request.
+  - name: Dex Enterprise
+    url: https://github.com/exmergo/net-revenue-retention/blob/main/docs/dex-enterprise.md
+    about: How each request here maps to the workflow Dex Enterprise would run in your own CI.
+  - name: Report a security issue privately
+    url: https://github.com/exmergo/net-revenue-retention/security/advisories/new
+    about: Never post credentials or real customer data in a public issue.

@@ -1,0 +1,64 @@
+{
+  "status": "ok",
+  "data": {
+    "columns": [
+      "metric_time__month",
+      "eligible_parents",
+      "nrr",
+      "grr",
+      "nrr_committed",
+      "nrr_naive"
+    ],
+    "types": [
+      "TIMESTAMP",
+      "HUGEINT",
+      "DOUBLE",
+      "DOUBLE",
+      "DOUBLE",
+      "DOUBLE"
+    ],
+    "cells": [
+      [
+        "2026-09-01T00:00:00",
+        191,
+        1.1473971943499477,
+        0.8772803905032213,
+        1.0318004729365975,
+        0.9328875832761843
+      ],
+      [
+        "2026-10-01T00:00:00",
+        208,
+        1.169999595855084,
+        0.8787753205425208,
+        1.0399988209980409,
+        0.9399790280061127
+      ]
+    ],
+    "row_count": 2,
+    "truncated": false,
+    "backend": "local",
+    "vendor": "dbt",
+    "deployment": "local",
+    "execution": "dex"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": "flag"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

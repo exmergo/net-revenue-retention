@@ -4,8 +4,11 @@
 |---|---|
 | Request Kind | `semantic_metric` (draft, not built) |
 | Issue | #5 (Phase 4 of #1) |
+| PR | #12 |
+| Evidence | none: a draft, not built |
 | Depends on | 005, 006, 008, 009 |
 | Status | Served today by documented `dex explore query` reads (`src/choam_nrr/recipe_sql.py`) |
+| Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 
 Four recipes need numbers the semantic layer does not publish. Each is answered today by ad-hoc
 SQL through Dex's firewall, tested against `tests/fixtures/truth.json`. This doc records them as

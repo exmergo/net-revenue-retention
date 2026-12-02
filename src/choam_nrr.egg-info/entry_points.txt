@@ -1,2 +1,0 @@
-[console_scripts]
-choam-nrr = choam_nrr.cli:main

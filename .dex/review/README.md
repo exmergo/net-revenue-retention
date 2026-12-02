@@ -130,3 +130,16 @@ Dex Enterprise's Drift Check, run by hand. The narrative is `docs/drift-story.md
 | `109` | `choam-nrr drift` | against the committed baseline: four planted findings, no consequence, `held: true` |
 
 `tests/test_drift.py` replays all of it on a fresh generator run in an isolated workspace.
+
+## Phases 6 and 7 (#7): the trail, docs and CI
+
+No model, test or metric changed, so no plan. These envelopes record the project as released,
+written by `choam_nrr.drift.save` on a fresh `choam-nrr build` and `check`. The record is
+`docs/requests/013-trail-docs-ci.md`; `choam-nrr trail` checks that every file in this folder
+is cited by a request doc and every governed file is byte-equal to the plan that wrote it.
+
+| File | Command | What it shows |
+|---|---|---|
+| `110` | `dex maintain verify` | low 4, medium 1, nothing blocking: unchanged since Phase 4 |
+| `111` | `dex maintain check` | against the committed October baseline: only the three Standing Findings |
+| `112` | `dex explore semantic query eligible_parents,nrr,grr,nrr_committed,nrr_naive` | Sep and Oct 2026: the Build Request form's `expect` (191, 208 parents in the base) and the headline (NRR 1.17, GRR 0.8788, committed 1.04, naive 0.94) |

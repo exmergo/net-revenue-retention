@@ -4,9 +4,11 @@
 |---|---|
 | Request Kind | `model` |
 | Issue | #4, Build Request 2 |
+| PR | #11 |
 | Depends on | 002 |
 | Plan | `p443e8b622b` |
-| Evidence | `.dex/review/30-*` … `32-*` |
+| Evidence | `.dex/review/` 30–32 |
+| Built with | open-source Dex (`exmergo-dex-core` 1.19.2) in an agent session; no Dex Enterprise run is implied |
 
 ## Request
 

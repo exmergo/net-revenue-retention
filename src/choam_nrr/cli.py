@@ -118,6 +118,31 @@ def _scope(args) -> int:
     return 1 if failed or summary["refused_statements"] else 0
 
 
+def _trail(args) -> int:
+    from choam_nrr.trail import INDEX, render, trace
+
+    record = trace(args.root)
+    index = Path(args.root).resolve() / INDEX
+    rendered = render(record)
+    if args.write:
+        index.write_text(rendered)
+    stale = not index.exists() or index.read_text() != rendered
+    summary = {
+        "complete": record["complete"],
+        "problems": record["problems"],
+        "requests": len(record["requests"]),
+        "plans_applied": sum(p["applied"] for p in record["plans"].values()),
+        "files": len(record["files"]),
+        "metrics": len(record["metrics"]),
+        "index": str(INDEX),
+        "index_current": not stale,
+    }
+    if args.format == "json":
+        summary["trail"] = record
+    print(json.dumps(summary, indent=2))
+    return 0 if record["complete"] and not stale else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="choam-nrr", description=__doc__)
     parser.add_argument("--version", action="version", version=f"choam-nrr {__version__}")
@@ -194,6 +219,17 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--out", default=None, help="evidence directory (default: .dex/review)")
     sc.add_argument("--docs", default=None, help="doc to splice (default: docs/data-quality.md)")
     sc.set_defaults(func=_scope)
+    tr = sub.add_parser(
+        "trail",
+        help="check that every model, test and metric traces to an applied Dex plan, a request, "
+        "an issue, a PR and evidence; --write regenerates docs/requests/README.md",
+    )
+    tr.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
+    tr.add_argument("--write", action="store_true", help="rewrite docs/requests/README.md")
+    tr.add_argument(
+        "--format", choices=("summary", "json"), default="summary", help="summary or full trail"
+    )
+    tr.set_defaults(func=_trail)
     args = parser.parse_args(argv)
     if not getattr(args, "func", None):
         parser.print_help()

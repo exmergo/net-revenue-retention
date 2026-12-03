@@ -52,6 +52,20 @@ Every rule behind every step is written down, with its reason, in
 [master plan](https://github.com/exmergo/net-revenue-retention/issues/1) before anyone wrote
 SQL.
 
+## Where the number comes from
+
+Six source systems and the reviewed seeds go in. Every dollar of revenue passes through one
+model, `int_revenue_lines`, then fans out into the tables and the 34 metrics you can query. The
+dashed path is the billing-only calculation, the 94%. It skips almost all of it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/nrr-lineage-dark.png">
+  <img alt="Lineage from seven sources through the account spine and int_revenue_lines to the marts and the governed metrics: NRR 117.0% on the governed path, 94.0% on the dashed billing-only path." src="docs/assets/nrr-lineage-light.png">
+</picture>
+
+Every box and arrow comes from dbt's own manifest. The two calendar helpers that feed almost
+every model are left out.
+
 ## Who grows, and who leaves
 
 Of the 208 customers that were around a year ago, 149 spend more now. 28 left. One of them,

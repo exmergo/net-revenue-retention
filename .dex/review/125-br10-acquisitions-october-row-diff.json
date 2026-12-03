@@ -1,0 +1,79 @@
+{
+  "note": "Not a Dex envelope: the row-for-row check that stood in for the refused comparisons. Each model read from a copy of the October warehouse taken before plan p5e441c872f was applied, and from the warehouse after its build; EXCEPT ALL both ways over the common columns.",
+  "before": "warehouse before the plan",
+  "after": "warehouse after the plan build",
+  "models": {
+    "int_hubspot_canonical_company": {
+      "rows_before": 524,
+      "rows_after": 524,
+      "only_before": 0,
+      "only_after": 0,
+      "columns_added": [],
+      "columns_removed": [],
+      "equivalent": true
+    },
+    "int_stripe_customer_spine": {
+      "rows_before": 368,
+      "rows_after": 368,
+      "only_before": 0,
+      "only_after": 0,
+      "columns_added": [],
+      "columns_removed": [],
+      "equivalent": true
+    },
+    "fct_arr_monthly": {
+      "rows_before": 8062,
+      "rows_after": 8062,
+      "only_before": 0,
+      "only_after": 0,
+      "columns_added": [],
+      "columns_removed": [],
+      "equivalent": true
+    },
+    "fct_nrr_account_month": {
+      "rows_before": 4103,
+      "rows_after": 4103,
+      "only_before": 0,
+      "only_after": 0,
+      "columns_added": [],
+      "columns_removed": [],
+      "equivalent": true
+    },
+    "fct_arr_movements": {
+      "rows_before": 3952,
+      "rows_after": 3952,
+      "only_before": 0,
+      "only_after": 0,
+      "columns_added": [],
+      "columns_removed": [],
+      "equivalent": true
+    },
+    "int_bridge_arr_monthly": {
+      "rows_before": 37720,
+      "rows_after": 37720,
+      "only_before": 0,
+      "only_after": 0,
+      "columns_added": [],
+      "columns_removed": [],
+      "equivalent": true
+    },
+    "fct_nrr_bridge": {
+      "rows_before": 153,
+      "rows_after": 153,
+      "only_before": 0,
+      "only_after": 0,
+      "columns_added": [],
+      "columns_removed": [],
+      "equivalent": true
+    },
+    "dim_parent_account": {
+      "rows_before": 388,
+      "rows_after": 388,
+      "only_before": 0,
+      "only_after": 0,
+      "columns_added": [],
+      "columns_removed": [],
+      "equivalent": true
+    }
+  }
+}

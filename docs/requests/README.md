@@ -26,15 +26,17 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | [011](011-drift-baseline.md) | Drift baseline: coverage contracts, snapshot, mutation score | `model` + `data_quality` + the Fix baseline | #6 | #14 | `p729f779b14`, `pd4bc0d1c20`, `p6be2a07ee6` | 20 |
 | [012](012-november-reconcile.md) | November 2026: drift check, reconcile, new baseline | Fix + `model` | #6 | #14 | `pdcd8e92315`, `p79e81bf2f2` | 18 |
 | [013](013-trail-docs-ci.md) | Request trail, docs, CI and launch | none | #7 | #15 | none | 3 |
+| [014](014-november-decisions.md) | November 2026: the escalated decisions, decided and applied | `model` | #19 | #20 | `p8eb386fab7`, `p423e10ac4b`, `p5e441c872f`, `p3b24d68ce2` | 31 |
 
 ## Models
 
 | File | Plans, in order | Requests |
 |---|---|---|
-| `models/intermediate/int_bridge_arr_monthly.sql` | `p188c041c06` | [006](006-nrr.md) |
+| `models/intermediate/int_bridge_arr_monthly.sql` | `p188c041c06` → `p5e441c872f` | [006](006-nrr.md), [014](014-november-decisions.md) |
 | `models/intermediate/int_dunning_carries.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
-| `models/intermediate/int_hubspot_canonical_company.sql` | `p443e8b622b` | [003](003-account-spine.md) |
+| `models/intermediate/int_hubspot_canonical_company.sql` | `p443e8b622b` → `p5e441c872f` | [003](003-account-spine.md), [014](014-november-decisions.md) |
 | `models/intermediate/int_month_ends.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
+| `models/intermediate/int_parent_acquisitions.sql` | `p5e441c872f` | [014](014-november-decisions.md) |
 | `models/intermediate/int_parent_arr_local_monthly.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
 | `models/intermediate/int_reseller_customer_map.sql` | `p443e8b622b` | [003](003-account-spine.md) |
 | `models/intermediate/int_reseller_lines.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
@@ -42,20 +44,20 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/intermediate/int_stripe_customer_spine.sql` | `p443e8b622b` | [003](003-account-spine.md) |
 | `models/intermediate/int_stripe_workspace_map.sql` | `p443e8b622b` | [003](003-account-spine.md) |
 | `models/intermediate/int_subscription_arr_monthly.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
-| `models/intermediate/int_usage_rated_monthly.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
+| `models/intermediate/int_usage_rated_monthly.sql` | `pb0e58c6fe4` → `p8eb386fab7` | [005](005-revenue-and-arr.md), [014](014-november-decisions.md) |
 | `models/marts/dim_parent_account.sql` | `p443e8b622b` → `pb0e58c6fe4` | [003](003-account-spine.md), [005](005-revenue-and-arr.md) |
-| `models/marts/fct_arr_monthly.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
+| `models/marts/fct_arr_monthly.sql` | `pb0e58c6fe4` → `p5e441c872f` | [005](005-revenue-and-arr.md), [014](014-november-decisions.md) |
 | `models/marts/fct_arr_movements.sql` | `p188c041c06` | [006](006-nrr.md) |
 | `models/marts/fct_arr_naive_monthly.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
-| `models/marts/fct_nrr_account_month.sql` | `p188c041c06` | [006](006-nrr.md) |
-| `models/marts/fct_nrr_bridge.sql` | `p188c041c06` | [006](006-nrr.md) |
+| `models/marts/fct_nrr_account_month.sql` | `p188c041c06` → `p5e441c872f` | [006](006-nrr.md), [014](014-november-decisions.md) |
+| `models/marts/fct_nrr_bridge.sql` | `p188c041c06` → `p5e441c872f` | [006](006-nrr.md), [014](014-november-decisions.md) |
 | `models/marts/metricflow_time_spine.sql` | `pf9ceccd861` | [008](008-semantic-arr-nrr.md) |
 | `models/staging/hubspot/stg_hubspot__companies.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/hubspot/stg_hubspot__deals.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/other/stg_design_partners.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/other/stg_fx_daily.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/other/stg_plan_catalog.sql` | `p6be2a07ee6` | [011](011-drift-baseline.md) |
-| `models/staging/other/stg_usage_daily.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` → `pdcd8e92315` | [002](002-staging.md), [012](012-november-reconcile.md) |
+| `models/staging/other/stg_usage_daily.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` → `pdcd8e92315` → `p8eb386fab7` | [002](002-staging.md), [012](012-november-reconcile.md), [014](014-november-decisions.md) |
 | `models/staging/resellers/stg_reseller__fremen.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` → `pdcd8e92315` | [002](002-staging.md), [012](012-november-reconcile.md) |
 | `models/staging/resellers/stg_reseller__guild.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/resellers/stg_reseller__spacing.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
@@ -72,10 +74,11 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 
 | File | Plans, in order | Requests |
 |---|---|---|
-| `models/intermediate/int_bridge_arr_monthly.yml` | `p188c041c06` | [006](006-nrr.md) |
+| `models/intermediate/int_bridge_arr_monthly.yml` | `p188c041c06` → `p5e441c872f` | [006](006-nrr.md), [014](014-november-decisions.md) |
 | `models/intermediate/int_dunning_carries.yml` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
-| `models/intermediate/int_hubspot_canonical_company.yml` | `p443e8b622b` | [003](003-account-spine.md) |
+| `models/intermediate/int_hubspot_canonical_company.yml` | `p443e8b622b` → `p5e441c872f` | [003](003-account-spine.md), [014](014-november-decisions.md) |
 | `models/intermediate/int_month_ends.yml` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
+| `models/intermediate/int_parent_acquisitions.yml` | `p5e441c872f` | [014](014-november-decisions.md) |
 | `models/intermediate/int_parent_arr_local_monthly.yml` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
 | `models/intermediate/int_reseller_customer_map.yml` | `p443e8b622b` → `pe8093ed11b` | [003](003-account-spine.md), [004](004-spine-data-quality.md) |
 | `models/intermediate/int_reseller_lines.yml` | `p0c234b0898` | [002](002-staging.md) |
@@ -83,13 +86,13 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/intermediate/int_stripe_customer_spine.yml` | `p443e8b622b` → `pe8093ed11b` | [003](003-account-spine.md), [004](004-spine-data-quality.md) |
 | `models/intermediate/int_stripe_workspace_map.yml` | `p443e8b622b` → `pe8093ed11b` | [003](003-account-spine.md), [004](004-spine-data-quality.md) |
 | `models/intermediate/int_subscription_arr_monthly.yml` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
-| `models/intermediate/int_usage_rated_monthly.yml` | `pb0e58c6fe4` → `pe089ee53b6` | [005](005-revenue-and-arr.md), [009](009-cli-recipes.md) |
+| `models/intermediate/int_usage_rated_monthly.yml` | `pb0e58c6fe4` → `pe089ee53b6` → `p8eb386fab7` | [005](005-revenue-and-arr.md), [009](009-cli-recipes.md), [014](014-november-decisions.md) |
 | `models/marts/dim_parent_account.yml` | `p443e8b622b` → `pb0e58c6fe4` | [003](003-account-spine.md), [005](005-revenue-and-arr.md) |
-| `models/marts/fct_arr_monthly.yml` | `pb0e58c6fe4` → `pe089ee53b6` | [005](005-revenue-and-arr.md), [009](009-cli-recipes.md) |
+| `models/marts/fct_arr_monthly.yml` | `pb0e58c6fe4` → `pe089ee53b6` → `p5e441c872f` | [005](005-revenue-and-arr.md), [009](009-cli-recipes.md), [014](014-november-decisions.md) |
 | `models/marts/fct_arr_movements.yml` | `p188c041c06` | [006](006-nrr.md) |
 | `models/marts/fct_arr_naive_monthly.yml` | `pb0e58c6fe4` → `pe089ee53b6` | [005](005-revenue-and-arr.md), [009](009-cli-recipes.md) |
-| `models/marts/fct_nrr_account_month.yml` | `p188c041c06` → `p15ca517722` | [006](006-nrr.md), [007](007-mart-data-quality.md) |
-| `models/marts/fct_nrr_bridge.yml` | `p188c041c06` → `p15ca517722` | [006](006-nrr.md), [007](007-mart-data-quality.md) |
+| `models/marts/fct_nrr_account_month.yml` | `p188c041c06` → `p15ca517722` → `p5e441c872f` | [006](006-nrr.md), [007](007-mart-data-quality.md), [014](014-november-decisions.md) |
+| `models/marts/fct_nrr_bridge.yml` | `p188c041c06` → `p15ca517722` → `p5e441c872f` | [006](006-nrr.md), [007](007-mart-data-quality.md), [014](014-november-decisions.md) |
 | `models/marts/metricflow_time_spine.yml` | `pf9ceccd861` | [008](008-semantic-arr-nrr.md) |
 | `models/semantic.yml` | `p8efa35646d` | [008](008-semantic-arr-nrr.md) |
 | `models/staging/_sources.yml` | `p0c234b0898` | [002](002-staging.md) |
@@ -98,7 +101,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/staging/other/stg_design_partners.yml` | `p0c234b0898` | [002](002-staging.md) |
 | `models/staging/other/stg_fx_daily.yml` | `p0c234b0898` | [002](002-staging.md) |
 | `models/staging/other/stg_plan_catalog.yml` | `p6be2a07ee6` | [011](011-drift-baseline.md) |
-| `models/staging/other/stg_usage_daily.yml` | `p0c234b0898` → `pdcd8e92315` | [002](002-staging.md), [012](012-november-reconcile.md) |
+| `models/staging/other/stg_usage_daily.yml` | `p0c234b0898` → `pdcd8e92315` → `p8eb386fab7` | [002](002-staging.md), [012](012-november-reconcile.md), [014](014-november-decisions.md) |
 | `models/staging/resellers/stg_reseller__fremen.yml` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` → `pdcd8e92315` → `p79e81bf2f2` | [002](002-staging.md), [012](012-november-reconcile.md) |
 | `models/staging/resellers/stg_reseller__guild.yml` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/resellers/stg_reseller__spacing.yml` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
@@ -126,11 +129,13 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `data_tests/assert_no_test_accounts_in_governed_models.sql` | `pe8093ed11b` → `p15ca517722` | [004](004-spine-data-quality.md), [007](007-mart-data-quality.md) |
 | `data_tests/assert_reseller_lines_grain_unique.sql` | `p0c234b0898` | [002](002-staging.md) |
 | `data_tests/assert_unmapped_reseller_names.sql` | `pe8093ed11b` | [004](004-spine-data-quality.md) |
-| `data_tests/assert_usage_daily_grain_unique.sql` | `p0c234b0898` | [002](002-staging.md) |
+| `data_tests/assert_usage_daily_booked_by_close.sql` | `p3b24d68ce2` | [014](014-november-decisions.md) |
+| `data_tests/assert_usage_daily_grain_unique.sql` | `p0c234b0898` → `p8eb386fab7` | [002](002-staging.md), [014](014-november-decisions.md) |
+| `data_tests/assert_usage_daily_keeps_every_delivered_day.sql` | `p3b24d68ce2` | [014](014-november-decisions.md) |
 | `dbt_project.yml` | `p0c234b0898` | [002](002-staging.md) |
 | `macros/normalize_company_name.sql` | `p0c234b0898` | [002](002-staging.md) |
 | `macros/normalize_domain.sql` | `p0c234b0898` | [002](002-staging.md) |
-| `seeds/_seeds.yml` | `p0c234b0898` → `p729f779b14` | [002](002-staging.md), [011](011-drift-baseline.md) |
+| `seeds/_seeds.yml` | `p0c234b0898` → `p729f779b14` → `p423e10ac4b` | [002](002-staging.md), [011](011-drift-baseline.md), [014](014-november-decisions.md) |
 
 ## Metrics
 
@@ -185,3 +190,9 @@ Dex stores every plan it makes; only applied ones change files.
 | `p72b294eb2d` | BR-5 (#4): NRR - fct_nrr_account_month, fct_arr_movements, fct_nrr_bridge | `p188c041c06` | [006](006-nrr.md) |
 | `p728e016445` | BR-7 (#4): MetricFlow time spine over the governed calendar | `pf9ceccd861` | [008](008-semantic-arr-nrr.md) |
 | `p2163081342` | maintain reconcile | - (advisory, kept) | [012](012-november-reconcile.md) |
+| `p49851f8b5b` | BR-10 (#19): closed usage months are frozen. Usage month M closes at the end of day 7 of M+1; credits that arrive later are booked and rated in the month they a | `p8eb386fab7` | [014](014-november-decisions.md) |
+| `p3426ce934b` | BR-10 (#19): closed usage months are frozen. Usage month M closes at the end of day 7 of M+1; credits that arrive later are booked and rated in the month they a | `p8eb386fab7` | [014](014-november-decisions.md) |
+| `pff2dcc16b9` | BR-10 (#19): closed usage months are frozen. Usage month M closes at the end of day 7 of M+1; credits that arrive later are booked and rated in the month they a | `p8eb386fab7` | [014](014-november-decisions.md) |
+| `p8f60cb3b82` | BR-10 (#19): acquisitions are effective-dated. The spine stops at a reviewed acquired company; its ARR rolls into the acquirer 12 months after the acquisition,  | `p423e10ac4b` | [014](014-november-decisions.md) |
+| `pf5ad9a32e5` | BR-10 (#19): acquisitions are effective-dated. The spine stops at a reviewed acquired company; its ARR rolls into the acquirer 12 months after the acquisition,  | `p423e10ac4b` | [014](014-november-decisions.md) |
+| `p2b7cc89eac` | BR-10 (#19): acquisitions are effective-dated. The spine stops at a reviewed acquired company; its ARR rolls into the acquirer 12 months after the acquisition,  | `p423e10ac4b` | [014](014-november-decisions.md) |

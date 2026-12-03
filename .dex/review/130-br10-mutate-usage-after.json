@@ -1,0 +1,369 @@
+{
+  "status": "ok",
+  "data": {
+    "model": "stg_usage_daily",
+    "target": "dev",
+    "baseline": {
+      "tests": [
+        {
+          "name": "assert_arr_non_negative",
+          "status": "pass"
+        },
+        {
+          "name": "assert_bridge_sums_naive_to_governed",
+          "status": "pass"
+        },
+        {
+          "name": "assert_capped_le_base",
+          "status": "pass"
+        },
+        {
+          "name": "assert_every_parent_has_a_source",
+          "status": "pass"
+        },
+        {
+          "name": "assert_grr_le_nrr",
+          "status": "pass"
+        },
+        {
+          "name": "assert_movements_tie_to_nrr",
+          "status": "pass"
+        },
+        {
+          "name": "assert_no_test_accounts_in_governed_models",
+          "status": "pass"
+        },
+        {
+          "name": "assert_usage_daily_booked_by_close",
+          "status": "pass"
+        },
+        {
+          "name": "assert_usage_daily_grain_unique",
+          "status": "pass"
+        },
+        {
+          "name": "assert_usage_daily_keeps_every_delivered_day",
+          "status": "pass"
+        },
+        {
+          "name": "not_null_dim_parent_account_parent_account_id",
+          "status": "pass"
+        },
+        {
+          "name": "not_null_fct_nrr_bridge_bridge_row_id",
+          "status": "pass"
+        },
+        {
+          "name": "not_null_int_revenue_lines_parent_account_id",
+          "status": "pass"
+        },
+        {
+          "name": "not_null_int_revenue_lines_revenue_line_id",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_fct_arr_monthly_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_fct_arr_movements_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_fct_nrr_account_month_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_int_reseller_customer_map_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_int_revenue_lines_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_int_revenue_lines_stripe_customer_id__stripe_customer_id__ref_int_stripe_customer_spine_",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_int_stripe_customer_spine_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_int_stripe_workspace_map_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "status": "pass"
+        },
+        {
+          "name": "relationships_int_usage_rated_monthly_stripe_customer_id__stripe_customer_id__ref_int_stripe_customer_spine_",
+          "status": "pass"
+        },
+        {
+          "name": "unique_dim_parent_account_parent_account_id",
+          "status": "pass"
+        },
+        {
+          "name": "unique_fct_nrr_bridge_bridge_row_id",
+          "status": "pass"
+        },
+        {
+          "name": "unique_int_revenue_lines_revenue_line_id",
+          "status": "pass"
+        }
+      ],
+      "excluded": []
+    },
+    "mutants": [
+      {
+        "id": "m01",
+        "operator": "comparison",
+        "scope": "deliveries",
+        "defect": "the boundary 'ingested_at < DATE_TRUNC('MONTH', event_date) + INTERVAL '1' MONTH + INTERVAL '7' DAY' now includes the edge value ('ingested_at <= DATE_TRUNC('MONTH', event_date) + INTERVAL '1' MONTH + INTERVAL '7' DAY'), so a row sitting exactly on it enters the model",
+        "before": "ingested_at < DATE_TRUNC('MONTH', event_date) + INTERVAL '1' MONTH + INTERVAL '7' DAY",
+        "after": "ingested_at <= DATE_TRUNC('MONTH', event_date) + INTERVAL '1' MONTH + INTERVAL '7' DAY",
+        "suggested_test": "a unit test with a row exactly on the boundary",
+        "status": "survived",
+        "caught_by": [],
+        "caught_downstream_by": [],
+        "warn_only": false,
+        "equivalence": {
+          "status": "equivalent",
+          "only_in_mutant": 0,
+          "only_in_baseline": 0,
+          "mutant_rows": 121170,
+          "baseline_rows": 121170,
+          "reason": null
+        }
+      },
+      {
+        "id": "m02",
+        "operator": "predicate_drop",
+        "scope": "(final select)",
+        "defect": "the filter 'booked_month = CAST(DATE_TRUNC('MONTH', event_date) AS DATE) OR SUM(credits_change) <> 0' stops filtering, so every row it was excluding now flows into the model",
+        "before": "booked_month = CAST(DATE_TRUNC('MONTH', event_date) AS DATE) OR SUM(credits_change) <> 0",
+        "after": "",
+        "suggested_test": "a unit test with a row the filter has to exclude",
+        "status": "survived",
+        "caught_by": [],
+        "caught_downstream_by": [],
+        "warn_only": false,
+        "equivalence": {
+          "status": "equivalent",
+          "only_in_mutant": 0,
+          "only_in_baseline": 0,
+          "mutant_rows": 121170,
+          "baseline_rows": 121170,
+          "reason": null
+        }
+      },
+      {
+        "id": "m06",
+        "operator": "aggregate",
+        "scope": "(final select)",
+        "defect": "'SUM(credits_change)' now reports the largest single value rather than the total, which agrees with it whenever a group holds exactly one row",
+        "before": "SUM(credits_change)",
+        "after": "MAX(credits_change)",
+        "suggested_test": "a unit test with more than one row per group",
+        "status": "survived",
+        "caught_by": [],
+        "caught_downstream_by": [],
+        "warn_only": false,
+        "equivalence": {
+          "status": "equivalent",
+          "only_in_mutant": 0,
+          "only_in_baseline": 0,
+          "mutant_rows": 121170,
+          "baseline_rows": 121170,
+          "reason": null
+        }
+      },
+      {
+        "id": "m07",
+        "operator": "aggregate",
+        "scope": "(final select)",
+        "defect": "'SUM(credits_change)' now reports the largest single value rather than the total, which agrees with it whenever a group holds exactly one row",
+        "before": "SUM(credits_change)",
+        "after": "MAX(credits_change)",
+        "suggested_test": "a unit test with more than one row per group",
+        "status": "survived",
+        "caught_by": [],
+        "caught_downstream_by": [],
+        "warn_only": false,
+        "equivalence": {
+          "status": "equivalent",
+          "only_in_mutant": 0,
+          "only_in_baseline": 0,
+          "mutant_rows": 121170,
+          "baseline_rows": 121170,
+          "reason": null
+        }
+      },
+      {
+        "id": "m04",
+        "operator": "aggregate",
+        "scope": "(final select)",
+        "defect": "'MAX(ingested_at)' now reports the total rather than the largest single value, which agrees with it whenever a group holds exactly one row",
+        "before": "MAX(ingested_at)",
+        "after": "SUM(ingested_at)",
+        "suggested_test": "a unit test with more than one row per group",
+        "status": "rejected",
+        "caught_by": [
+          "assert_arr_non_negative",
+          "assert_bridge_sums_naive_to_governed",
+          "assert_capped_le_base",
+          "assert_every_parent_has_a_source",
+          "assert_grr_le_nrr",
+          "assert_movements_tie_to_nrr",
+          "assert_no_test_accounts_in_governed_models",
+          "assert_usage_daily_booked_by_close",
+          "assert_usage_daily_grain_unique",
+          "assert_usage_daily_keeps_every_delivered_day",
+          "not_null_dim_parent_account_parent_account_id",
+          "not_null_fct_nrr_bridge_bridge_row_id",
+          "not_null_int_revenue_lines_parent_account_id",
+          "not_null_int_revenue_lines_revenue_line_id",
+          "relationships_fct_arr_monthly_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "relationships_fct_arr_movements_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "relationships_fct_nrr_account_month_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "relationships_int_reseller_customer_map_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "relationships_int_revenue_lines_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "relationships_int_revenue_lines_stripe_customer_id__stripe_customer_id__ref_int_stripe_customer_spine_",
+          "relationships_int_stripe_customer_spine_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "relationships_int_stripe_workspace_map_parent_account_id__parent_account_id__ref_dim_parent_account_",
+          "relationships_int_usage_rated_monthly_stripe_customer_id__stripe_customer_id__ref_int_stripe_customer_spine_",
+          "unique_dim_parent_account_parent_account_id",
+          "unique_fct_nrr_bridge_bridge_row_id",
+          "unique_int_revenue_lines_revenue_line_id"
+        ],
+        "caught_downstream_by": [],
+        "warn_only": false,
+        "equivalence": null
+      },
+      {
+        "id": "m03",
+        "operator": "case_branch",
+        "scope": "deliveries",
+        "defect": "the branch 'when ingested_at < DATE_TRUNC('MONTH', event_date) + INTERVAL '1' MONTH + INTERVAL '7' DAY then CAST(DATE_TRUNC('MONTH', event_date) AS DATE)' is gone, so the category it handled falls through to the default and is reported as something it is not",
+        "before": "when ingested_at < DATE_TRUNC('MONTH', event_date) + INTERVAL '1' MONTH + INTERVAL '7' DAY then CAST(DATE_TRUNC('MONTH', event_date) AS DATE)",
+        "after": "CAST(DATE_TRUNC('MONTH', ingested_at) AS DATE)",
+        "suggested_test": "a unit test with a row in each branch's category",
+        "status": "killed",
+        "caught_by": [
+          "assert_usage_daily_booked_by_close"
+        ],
+        "caught_downstream_by": [],
+        "warn_only": false,
+        "equivalence": null
+      },
+      {
+        "id": "m05",
+        "operator": "predicate_negate",
+        "scope": "(final select)",
+        "defect": "the filter 'booked_month = CAST(DATE_TRUNC('MONTH', event_date) AS DATE) OR SUM(credits_change) <> 0' is inverted, so the model keeps exactly the rows it was written to exclude",
+        "before": "booked_month = CAST(DATE_TRUNC('MONTH', event_date) AS DATE) OR SUM(credits_change) <> 0",
+        "after": "NOT (booked_month = CAST(DATE_TRUNC('MONTH', event_date) AS DATE) OR SUM(credits_change) <> 0)",
+        "suggested_test": "an `expression_is_true` test asserting the filter holds",
+        "status": "killed",
+        "caught_by": [
+          "assert_usage_daily_keeps_every_delivered_day"
+        ],
+        "caught_downstream_by": [],
+        "warn_only": false,
+        "equivalence": null
+      }
+    ],
+    "counts": {
+      "generated": 7,
+      "killed": 2,
+      "caught_downstream": 0,
+      "survived": 4,
+      "rejected": 1,
+      "not_run": 0
+    },
+    "score": 0.3333333333333333,
+    "score_with_downstream": 0.3333333333333333,
+    "cap": {
+      "limit": 20,
+      "generated": 7,
+      "considered": 7,
+      "elided": {}
+    },
+    "unsupported_sites": [],
+    "runs": 13,
+    "equivalence": {
+      "checked": true,
+      "self_check": "reproducible",
+      "distinguishable": 0,
+      "equivalent": 4,
+      "not_checked": 0,
+      "reason": null
+    },
+    "downstream": {
+      "enabled": true,
+      "requested": null,
+      "reason": null,
+      "models": [
+        "int_usage_rated_monthly",
+        "int_revenue_lines",
+        "dim_parent_account",
+        "int_bridge_arr_monthly",
+        "int_parent_arr_local_monthly",
+        "fct_arr_monthly",
+        "fct_nrr_account_month",
+        "fct_nrr_bridge",
+        "fct_arr_movements"
+      ],
+      "tests": [
+        "assert_arr_non_negative",
+        "assert_bridge_sums_naive_to_governed",
+        "assert_capped_le_base",
+        "assert_every_parent_has_a_source",
+        "assert_grr_le_nrr",
+        "assert_movements_tie_to_nrr",
+        "assert_no_test_accounts_in_governed_models",
+        "not_null_dim_parent_account_parent_account_id",
+        "not_null_fct_nrr_bridge_bridge_row_id",
+        "not_null_int_revenue_lines_parent_account_id",
+        "not_null_int_revenue_lines_revenue_line_id",
+        "relationships_fct_arr_monthly_parent_account_id__parent_account_id__ref_dim_parent_account_",
+        "relationships_fct_arr_movements_parent_account_id__parent_account_id__ref_dim_parent_account_",
+        "relationships_fct_nrr_account_month_parent_account_id__parent_account_id__ref_dim_parent_account_",
+        "relationships_int_reseller_customer_map_parent_account_id__parent_account_id__ref_dim_parent_account_",
+        "relationships_int_revenue_lines_parent_account_id__parent_account_id__ref_dim_parent_account_",
+        "relationships_int_revenue_lines_stripe_customer_id__stripe_customer_id__ref_int_stripe_customer_spine_",
+        "relationships_int_stripe_customer_spine_parent_account_id__parent_account_id__ref_dim_parent_account_",
+        "relationships_int_stripe_workspace_map_parent_account_id__parent_account_id__ref_dim_parent_account_",
+        "relationships_int_usage_rated_monthly_stripe_customer_id__stripe_customer_id__ref_int_stripe_customer_spine_",
+        "unique_dim_parent_account_parent_account_id",
+        "unique_fct_nrr_bridge_bridge_row_id",
+        "unique_int_revenue_lines_revenue_line_id"
+      ],
+      "excluded": [],
+      "cut": [],
+      "elided": 0
+    },
+    "incremental": null,
+    "record": ".dex/mutations/9013f0a5d52facb918d2856f.json"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "no confirm handshake: this connector cannot bill, so there was nothing to confirm and the command ran without asking",
+    "4 planted defect(s) survived this model's tests. 0 change the model's output on the dev data, so a test asserting over that data would catch them today; 4 produce exactly the unmutated model's rows there, so only a unit test fixture that reaches the case can catch them. They are in data.mutants, the ones the data tells apart first, each with the test that would catch it"
+  ],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

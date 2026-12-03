@@ -1,0 +1,3373 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p5e441c872f",
+    "intent": "BR-10 (#19): acquisitions are effective-dated. The spine stops at a reviewed acquired company; its ARR rolls into the acquirer 12 months after the acquisition, and the NRR base of month M is grouped as the parents stand at M",
+    "edit_count": 12,
+    "paths": [
+      "models/intermediate/int_hubspot_canonical_company.sql",
+      "models/intermediate/int_parent_acquisitions.sql",
+      "models/marts/fct_arr_monthly.sql",
+      "models/marts/fct_nrr_account_month.sql",
+      "models/intermediate/int_bridge_arr_monthly.sql",
+      "models/marts/fct_nrr_bridge.sql",
+      "models/intermediate/int_hubspot_canonical_company.yml",
+      "models/intermediate/int_parent_acquisitions.yml",
+      "models/marts/fct_arr_monthly.yml",
+      "models/marts/fct_nrr_account_month.yml",
+      "models/intermediate/int_bridge_arr_monthly.yml",
+      "models/marts/fct_nrr_bridge.yml"
+    ],
+    "plan_path": ".dex/plans/p5e441c872f.json",
+    "refactor_comparison_offer": {
+      "plan_id": "p5e441c872f",
+      "recommended_before_apply": true,
+      "baseline_ready": true,
+      "why": "static row attribution did not establish that these rewrites keep the model's results; if the change is meant to keep them, compare before `transform apply`",
+      "per_model": [
+        {
+          "model": "fct_arr_monthly",
+          "static_attribution": "unmeasured",
+          "command": "transform compare p5e441c872f --model fct_arr_monthly"
+        },
+        {
+          "model": "fct_nrr_account_month",
+          "static_attribution": "unattributed",
+          "command": "transform compare p5e441c872f --model fct_nrr_account_month"
+        },
+        {
+          "model": "fct_nrr_bridge",
+          "static_attribution": "unmeasured",
+          "command": "transform compare p5e441c872f --model fct_nrr_bridge"
+        },
+        {
+          "model": "int_bridge_arr_monthly",
+          "static_attribution": "unattributed",
+          "command": "transform compare p5e441c872f --model int_bridge_arr_monthly"
+        },
+        {
+          "model": "int_hubspot_canonical_company",
+          "static_attribution": "unattributed",
+          "command": "transform compare p5e441c872f --model int_hubspot_canonical_company"
+        }
+      ],
+      "models": [
+        "fct_arr_monthly",
+        "fct_nrr_account_month",
+        "fct_nrr_bridge",
+        "int_bridge_arr_monthly",
+        "int_hubspot_canonical_company"
+      ],
+      "command": "transform compare p5e441c872f --model fct_arr_monthly [--map old=new] [--key column] [--expect-file <expected-change.json>]",
+      "intended_change": "if the plan is meant to change rows, compare with --expect, stating which rows may be added and removed, which columns may change, and \"key\": \"unchanged\" (or \"any\" when the key may stop being unique): {\"added\": \"none\" | \"any\" | {\"where\": \"<predicate>\"}, \"removed\": \"none\" | \"any\" | {\"where\": \"<predicate>\"}, \"changed_columns\": [\"<column>\", ...], \"key\": \"unchanged\" | \"any\"}"
+    },
+    "identifier_conversions": [
+      {
+        "model": "fct_nrr_account_month",
+        "scope": "base",
+        "site": "projection",
+        "column": "acquirer_parent_account_id",
+        "output_column": "parent_account_id",
+        "steps": [],
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, prior.parent_account_id)",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "scope": "base",
+        "site": "projection",
+        "column": "parent_account_id",
+        "output_column": "parent_account_id",
+        "steps": [],
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, prior.parent_account_id)",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "scope": "base",
+        "site": "projection",
+        "column": "acquirer_parent_account_id",
+        "output_column": "bridge_key",
+        "steps": [],
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, bridge.bridge_key)",
+        "key_basis": "name",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "scope": "base",
+        "site": "projection",
+        "column": "bridge_key",
+        "output_column": "bridge_key",
+        "steps": [],
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, bridge.bridge_key)",
+        "key_basis": "name",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      }
+    ],
+    "change_scope": {
+      "models": [
+        {
+          "model": "fct_arr_monthly",
+          "path": "models/marts/fct_arr_monthly.sql",
+          "population": "changed",
+          "outputs": "unchecked",
+          "changes": [
+            {
+              "axis": "population",
+              "kind": "join_added",
+              "scope": "local_amounts",
+              "detail": "a left join to `int_parent_acquisitions AS acquisitions` was added",
+              "columns": [
+                "month_start",
+                "parent_account_id",
+                "rollup_month_start"
+              ],
+              "authored": "left join int_parent_acquisitions AS acquisitions on acquisitions.parent_account_id = amounts.parent_account_id AND months.month_start >= acquisitions.rollup_month_start",
+              "status": "declared",
+              "assumption": {
+                "decision": "Population",
+                "chosen": "paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)",
+                "evidence": "contract",
+                "column": "parent_account_id"
+              }
+            }
+          ],
+          "undeclared": 0,
+          "reason": "the final select projects a star or a set operation, so which output columns were removed or added could not be read",
+          "outputs_unread": true,
+          "elided": 0,
+          "against": "applied"
+        },
+        {
+          "model": "fct_nrr_account_month",
+          "path": "models/marts/fct_nrr_account_month.sql",
+          "population": "unchecked",
+          "outputs": "kept",
+          "changes": [],
+          "undeclared": 0,
+          "reason": "the CTE `base` is new in this edit",
+          "elided": 0,
+          "against": "applied"
+        },
+        {
+          "model": "fct_nrr_bridge",
+          "path": "models/marts/fct_nrr_bridge.sql",
+          "population": "changed",
+          "outputs": "changed",
+          "changes": [
+            {
+              "axis": "output",
+              "kind": "aggregate_changed",
+              "scope": "base",
+              "detail": "`base_arr` in `base` aggregates sum(arr_reported) where it aggregated nothing",
+              "column": "base_arr",
+              "prior": "arr_reported",
+              "authored": "SUM(bridge.arr_reported)",
+              "status": "declared",
+              "assumption": {
+                "decision": "Acquisitions: the base amount",
+                "chosen": "the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group",
+                "evidence": "request",
+                "column": "base_arr"
+              }
+            },
+            {
+              "axis": "output",
+              "kind": "null_handling_changed",
+              "scope": "base",
+              "detail": "`bridge_key` in `base` changes its NULL treatment (none before, coalesce now)",
+              "column": "bridge_key",
+              "prior": "bridge_key",
+              "authored": "COALESCE(acquisitions.acquirer_parent_account_id, bridge.bridge_key)",
+              "status": "declared",
+              "assumption": {
+                "decision": "Acquisitions: the base key",
+                "chosen": "a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)",
+                "evidence": "request",
+                "column": "bridge_key"
+              }
+            },
+            {
+              "axis": "population",
+              "kind": "join_added",
+              "scope": "base",
+              "detail": "a inner join to `int_month_ends AS months` was added",
+              "columns": [
+                "month_index"
+              ],
+              "authored": "inner join int_month_ends AS months on months.month_index = bridge.month_index + 12",
+              "status": "declared",
+              "assumption": {
+                "decision": "Base months",
+                "chosen": "the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream",
+                "evidence": "precedent",
+                "column": "month_index"
+              }
+            },
+            {
+              "axis": "population",
+              "kind": "join_added",
+              "scope": "base",
+              "detail": "a left join to `int_parent_acquisitions AS acquisitions` was added",
+              "columns": [
+                "bridge_key",
+                "bridge_step",
+                "month_start",
+                "parent_account_id",
+                "rollup_month_start"
+              ],
+              "authored": "left join int_parent_acquisitions AS acquisitions on bridge.bridge_step >= 3 AND acquisitions.parent_account_id = bridge.bridge_key AND months.month_start >= acquisitions.rollup_month_start",
+              "status": "declared",
+              "assumption": {
+                "decision": "Step order",
+                "chosen": "test removal, duplicate merge, parent rollup, dunning, manual invoices, usage, resellers, constant currency",
+                "evidence": "contract",
+                "column": "bridge_step"
+              }
+            },
+            {
+              "axis": "output",
+              "kind": "expression_changed",
+              "scope": "base",
+              "detail": "`month_index` in `base` is computed differently",
+              "column": "month_index",
+              "prior": "month_index + 12",
+              "authored": "months.month_index"
+            }
+          ],
+          "undeclared": 0,
+          "elided": 0,
+          "against": "applied"
+        },
+        {
+          "model": "int_bridge_arr_monthly",
+          "path": "models/intermediate/int_bridge_arr_monthly.sql",
+          "population": "unchecked",
+          "outputs": "unchecked",
+          "changes": [],
+          "undeclared": 0,
+          "reason": "the CTE `rolled_up` is new in this edit; the final select projects a star or a set operation, so which output columns were removed or added could not be read",
+          "outputs_unread": true,
+          "elided": 0,
+          "against": "applied"
+        },
+        {
+          "model": "int_hubspot_canonical_company",
+          "path": "models/intermediate/int_hubspot_canonical_company.sql",
+          "population": "unchecked",
+          "outputs": "kept",
+          "changes": [],
+          "undeclared": 0,
+          "reason": "the CTE `acquired` is new in this edit; the set operation in `parent_walk` changed and its branches were not compared",
+          "elided": 0,
+          "against": "applied"
+        }
+      ],
+      "population": {
+        "changed": [
+          "fct_arr_monthly",
+          "fct_nrr_bridge"
+        ],
+        "kept": [],
+        "unchecked": [
+          "fct_nrr_account_month",
+          "int_bridge_arr_monthly",
+          "int_hubspot_canonical_company"
+        ]
+      },
+      "undeclared": 0,
+      "elided": {
+        "models": 0
+      },
+      "downstream": {
+        "models": {
+          "fct_arr_monthly": {
+            "count": 8,
+            "models": [
+              "assert_arr_non_negative",
+              "assert_bridge_sums_naive_to_governed",
+              "assert_capped_le_base",
+              "assert_every_parent_has_a_source",
+              "assert_grr_le_nrr",
+              "assert_movements_tie_to_nrr",
+              "dim_parent_account",
+              "fct_arr_movements"
+            ]
+          },
+          "fct_nrr_account_month": {
+            "count": 6,
+            "models": [
+              "assert_arr_non_negative",
+              "assert_bridge_sums_naive_to_governed",
+              "assert_capped_le_base",
+              "assert_grr_le_nrr",
+              "assert_movements_tie_to_nrr",
+              "fct_arr_movements"
+            ]
+          },
+          "fct_nrr_bridge": {
+            "count": 1,
+            "models": [
+              "assert_bridge_sums_naive_to_governed"
+            ]
+          },
+          "int_bridge_arr_monthly": {
+            "count": 1,
+            "models": [
+              "assert_bridge_sums_naive_to_governed"
+            ]
+          },
+          "int_hubspot_canonical_company": {
+            "count": 18,
+            "models": [
+              "assert_arr_non_negative",
+              "assert_bridge_sums_naive_to_governed",
+              "assert_capped_le_base",
+              "assert_every_non_test_customer_maps_to_one_parent",
+              "assert_every_parent_has_a_source",
+              "assert_grr_le_nrr",
+              "assert_movements_tie_to_nrr",
+              "assert_no_test_accounts_in_governed_models",
+              "assert_unmapped_reseller_names",
+              "dim_parent_account"
+            ]
+          }
+        },
+        "count": 18,
+        "measured_by": "transform build --target dev --verify --for-plan <plan-id>"
+      }
+    },
+    "decisions": [
+      {
+        "model": "int_bridge_arr_monthly",
+        "decision": "Bridge views",
+        "chosen": "nine cumulative views, each changing one thing, in the order of #1",
+        "evidence": "contract",
+        "column": "bridge_step",
+        "detail": "#1 Naive -> governed bridge; reference implementation in choam_nrr.generator.metrics."
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "decision": "Acquisitions",
+        "chosen": "views 3-8 key a parent account by its parent as it stands at the month, as fct_arr_monthly",
+        "evidence": "request",
+        "column": "bridge_key",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "decision": "Account spine order",
+        "chosen": "metadata key -> email domain -> reviewed override, then duplicate folds and the top of the parent chain",
+        "evidence": "contract",
+        "column": "parent_account_id",
+        "detail": "Locked in #1 (Account spine); rules in docs/requests/001-raw-sources.md."
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "decision": "Acquisitions",
+        "chosen": "the parent chain stops at a company in reviewed_acquisitions: it is its own parent account; an unreviewed re-parent is still followed (the locked spine rule)",
+        "evidence": "request",
+        "column": "parent_account_id",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "int_parent_acquisitions",
+        "decision": "Acquisitions",
+        "chosen": "the acquired ARR rolls into the acquirer from the month 12 months after the month of the acquisition",
+        "evidence": "request",
+        "column": "rollup_month_start",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "int_parent_acquisitions",
+        "decision": "One acquisition per parent account",
+        "chosen": "a parent account is acquired at most once (the grain); an acquirer that is itself acquired later is not chained",
+        "evidence": "default",
+        "column": "parent_account_id",
+        "detail": "No reviewed acquisition is chained; the grain test fails if one ever is."
+      },
+      {
+        "model": "fct_arr_monthly",
+        "decision": "Population",
+        "chosen": "paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)",
+        "evidence": "contract",
+        "column": "parent_account_id",
+        "detail": "#1 locked: NRR is a monthly series at the parent account, ARR(M) vs ARR(M-12); docs/requests/005-revenue-and-arr.md. A month without ARR is a 0 balance, not a missing row."
+      },
+      {
+        "model": "fct_arr_monthly",
+        "decision": "FX conversion",
+        "chosen": "sum local amounts per currency, convert at the month-end rate (last published on or before the last day), round half up to cents per parent x month x component",
+        "evidence": "contract",
+        "detail": "Clarifications on #1 (Conventions) and 001-raw-sources.md (FX)."
+      },
+      {
+        "model": "fct_arr_monthly",
+        "decision": "Rows for months without ARR",
+        "chosen": "dense: every calendar month, 0 before the first and after the last paid month",
+        "evidence": "default",
+        "column": "parent_account_id",
+        "detail": "Counts and movements read zeros, not missing rows."
+      },
+      {
+        "model": "fct_arr_monthly",
+        "decision": "Acquisitions",
+        "chosen": "an acquired parent account's balance counts in its acquirer's row from 12 months after the month of the acquisition; before that it is its own row",
+        "evidence": "request",
+        "column": "parent_account_id",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Headline NRR",
+        "chosen": "T12M at the parent, base = ARR(M-12) > 0, constant currency at M-12 rates",
+        "evidence": "contract",
+        "column": "retained_arr",
+        "detail": "#1 Headline NRR and FX."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Account class",
+        "chosen": "churned (0), expanding (> 110%), contracting (< 90%), else stable",
+        "evidence": "contract",
+        "column": "account_class",
+        "detail": "#1 Account-level NRR."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Population",
+        "chosen": "the fct_arr_monthly rows from the later of the first paid month and the 13th calendar month, kept after churn",
+        "evidence": "request",
+        "column": "parent_account_id",
+        "detail": "#4 BR-5: grain parent_account_id, month_end with base at M-12; a parent leaves the base 12 months after it churns."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Acquisitions",
+        "chosen": "the base of month M is ARR(M-12) grouped as the parents stand at M, so a company counts under its M-12 parent on both sides",
+        "evidence": "request",
+        "column": "base_arr",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Summing month-end balances in the base",
+        "chosen": "SUM(arr_reported) and SUM(arr_committed_reported) add balances of different parent accounts at one month-end (grouped by parent and month), never one parent across months",
+        "evidence": "contract",
+        "column": "arr_committed_reported",
+        "detail": "fct_arr_monthly declares both semi_additive: they add across entities, not across time. With no reviewed acquisition each group holds one row."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Step order",
+        "chosen": "test removal, duplicate merge, parent rollup, dunning, manual invoices, usage, resellers, constant currency",
+        "evidence": "contract",
+        "column": "bridge_step",
+        "detail": "#1 Naive -> governed bridge."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Acquisitions",
+        "chosen": "views 3-8 group the M-12 base as the parent accounts stand at M, as fct_nrr_account_month",
+        "evidence": "request",
+        "column": "eligible_keys",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Acquisitions: the base key",
+        "chosen": "a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)",
+        "evidence": "request",
+        "column": "bridge_key",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Acquisitions: the base amount",
+        "chosen": "the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group",
+        "evidence": "request",
+        "column": "base_arr",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Base months",
+        "chosen": "the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream",
+        "evidence": "precedent",
+        "column": "month_index",
+        "detail": "retention joined int_month_ends on the same month_index before; the result is unchanged."
+      }
+    ],
+    "declarations": {
+      "fct_arr_monthly": {
+        "drafted": {
+          "grain": {
+            "value": null,
+            "withheld": "the cross join to months is not an equality on a key proven unique on its joined side, so it can fan rows out"
+          },
+          "columns": {
+            "month_end": {
+              "from": "int_month_ends.month_end",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_end held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "month_index": {
+              "from": "int_month_ends.month_index",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_index held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "int_month_ends.month_index",
+              "used_in": [
+                "case"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "int_month_ends",
+              "profiled": true,
+              "identifier": "analytics.main.int_month_ends"
+            },
+            {
+              "relation": "stg_fx_daily",
+              "profiled": true,
+              "identifier": "analytics.main.stg_fx_daily"
+            },
+            {
+              "relation": "int_parent_arr_local_monthly",
+              "profiled": true,
+              "identifier": "analytics.main.int_parent_arr_local_monthly"
+            },
+            {
+              "relation": "int_parent_acquisitions",
+              "profiled": false,
+              "reason": "it is built by this plan; run `transform build`, then `explore profile int_parent_acquisitions`"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "int_month_ends.month_index",
+              "this_model": [
+                {
+                  "usage": "case",
+                  "expression": "month_index >= 12"
+                }
+              ],
+              "readers": 8,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 8,
+                  "models": [
+                    "fct_arr_naive_monthly",
+                    "fct_nrr_account_month",
+                    "fct_nrr_bridge",
+                    "int_bridge_arr_monthly",
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 3
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_parent_arr_local_monthly.committed_arr_micro",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 1,
+                  "models": [
+                    "fct_nrr_account_month"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_parent_arr_local_monthly.reseller_committed_arr_micro",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_committed_arr_micro * usd_per_unit * 0.0001)"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "fct_nrr_account_month"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_parent_arr_local_monthly.reseller_usage_arr_minor",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_usage_arr_minor * usd_per_unit * 0.01)"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "fct_nrr_account_month"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_parent_arr_local_monthly.usage_arr_minor",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 1,
+                  "models": [
+                    "fct_nrr_account_month"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_fx_daily.usd_per_unit",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_committed_arr_micro * usd_per_unit * 0.0001)"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_usage_arr_minor * usd_per_unit * 0.01)"
+                }
+              ],
+              "readers": 3,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 2,
+                  "models": [
+                    "fct_nrr_account_month",
+                    "int_bridge_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 2,
+                  "models": [
+                    "fct_nrr_account_month",
+                    "int_bridge_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ANY_VALUE(usd_per_unit)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_naive_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": {
+              "model": "int_parent_arr_local_monthly",
+              "key": {
+                "parent_account_id": "parent_account_id",
+                "month_end": "month_end"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key"
+            ],
+            "detail": "parent_account_id, month_end is a proven unique key of analytics.main.int_parent_arr_local_monthly in the exploration cache (grain: declared)",
+            "drafted": true,
+            "driving_relation": "int_month_ends, int_parent_arr_local_monthly",
+            "drives_from_parent": true
+          }
+        },
+        "declared": {
+          "description": "One row per parent account x month-end, for every parent with ARR > 0 in some month, every month of the calendar. USD rounded half up to cents per parent x month x component: *_reported at the month's own rates; arr, arr_committed, arr_usage at the month-end rates of M-12 (constant currency, the governed basis), NULL in the first 12 months.",
+          "grain": [
+            "parent_account_id",
+            "month_end"
+          ],
+          "population": {
+            "rule": "Paying parents (ARR > 0 in some month) x every calendar month."
+          },
+          "assumptions": [
+            {
+              "decision": "Population",
+              "chosen": "paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)",
+              "evidence": "contract",
+              "detail": "#1 locked: NRR is a monthly series at the parent account, ARR(M) vs ARR(M-12); docs/requests/005-revenue-and-arr.md. A month without ARR is a 0 balance, not a missing row.",
+              "column": "parent_account_id"
+            },
+            {
+              "decision": "FX conversion",
+              "chosen": "sum local amounts per currency, convert at the month-end rate (last published on or before the last day), round half up to cents per parent x month x component",
+              "evidence": "contract",
+              "detail": "Clarifications on #1 (Conventions) and 001-raw-sources.md (FX)."
+            },
+            {
+              "decision": "Rows for months without ARR",
+              "chosen": "dense: every calendar month, 0 before the first and after the last paid month",
+              "evidence": "default",
+              "detail": "Counts and movements read zeros, not missing rows.",
+              "column": "parent_account_id"
+            },
+            {
+              "decision": "Acquisitions",
+              "chosen": "an acquired parent account's balance counts in its acquirer's row from 12 months after the month of the acquisition; before that it is its own row",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.",
+              "column": "parent_account_id"
+            }
+          ],
+          "columns": {
+            "parent_account_id": {
+              "description": "Parent account.",
+              "role": "key",
+              "references": "dim_parent_account.parent_account_id"
+            },
+            "month_end": {
+              "description": "Month-end.",
+              "role": "key"
+            },
+            "month_index": {
+              "description": "Months since var('calendar_start'), 0-based.",
+              "role": "attribute"
+            },
+            "is_unmapped_placeholder": {
+              "description": "UNMAPPED-<RESELLER>, the placeholder parent of a reseller's unmapped end-customer names.",
+              "role": "dimension"
+            },
+            "arr_committed_reported": {
+              "description": "Committed ARR at the month's own month-end rates, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "arr_usage_reported": {
+              "description": "Usage ARR at the month's own rates, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "arr_reported": {
+              "description": "ARR at the month's own month-end rates (reported currency), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "arr_committed": {
+              "description": "Committed ARR at M-12 rates, USD; NULL in the first 12 calendar months.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "arr_usage": {
+              "description": "Usage ARR (4 x usage of M-2..M) at M-12 rates, USD; NULL in the first 12 calendar months.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "arr": {
+              "description": "ARR at the month-end rates of M-12 (constant currency), USD; NULL in the first 12 calendar months.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "arr_reseller_reported": {
+              "description": "The reseller-sourced part of arr_reported (committed and usage rounded separately), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "is_active": {
+              "description": "Active flag.",
+              "role": "dimension"
+            },
+            "is_top5": {
+              "description": "One of the five largest parents of the month by reported ARR (ties: higher parent id), ranked over all parents.",
+              "role": "dimension"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      },
+      "fct_nrr_account_month": {
+        "drafted": {
+          "grain": {
+            "value": [
+              "parent_account_id",
+              "month_end"
+            ],
+            "evidence": "parent_account_id, month_end + parent_account_id, month_index are proven unique keys of fct_arr_monthly, carried through unchanged"
+          },
+          "columns": {
+            "parent_account_id": {
+              "from": "fct_arr_monthly.parent_account_id",
+              "role": {
+                "value": "foreign_key",
+                "evidence": "the join analytics.main.fct_arr_monthly.parent_account_id -> analytics.main.dim_parent_account.parent_account_id was verified, no orphans"
+              },
+              "references": {
+                "value": "dim_parent_account.parent_account_id",
+                "evidence": "the join analytics.main.fct_arr_monthly.parent_account_id -> analytics.main.dim_parent_account.parent_account_id was verified, no orphans"
+              },
+              "nullable": {
+                "value": false,
+                "evidence": "fct_arr_monthly.parent_account_id held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "month_end": {
+              "from": "fct_arr_monthly.month_end",
+              "nullable": {
+                "value": false,
+                "evidence": "fct_arr_monthly.month_end held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "month_index": {
+              "from": "fct_arr_monthly.month_index",
+              "nullable": {
+                "value": false,
+                "evidence": "fct_arr_monthly.month_index held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "current_arr": {
+              "from": "fct_arr_monthly.arr",
+              "nullable": {
+                "value": true,
+                "evidence": "fct_arr_monthly.arr was 41.4% NULL when profiled"
+              }
+            },
+            "current_arr_committed": {
+              "from": "fct_arr_monthly.arr_committed",
+              "nullable": {
+                "value": true,
+                "evidence": "fct_arr_monthly.arr_committed was 41.4% NULL when profiled"
+              }
+            },
+            "current_arr_reported": {
+              "from": "fct_arr_monthly.arr_reported",
+              "nullable": {
+                "value": false,
+                "evidence": "fct_arr_monthly.arr_reported held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "dim_parent_account.first_paid_month",
+              "used_in": [
+                "where"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            },
+            {
+              "column": "fct_arr_monthly.arr",
+              "used_in": [
+                "case"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            },
+            {
+              "column": "fct_arr_monthly.arr_reported",
+              "used_in": [
+                "case"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "fct_arr_monthly",
+              "profiled": true,
+              "identifier": "analytics.main.fct_arr_monthly"
+            },
+            {
+              "relation": "dim_parent_account",
+              "profiled": true,
+              "identifier": "analytics.main.dim_parent_account"
+            },
+            {
+              "relation": "int_month_ends",
+              "profiled": true,
+              "identifier": "analytics.main.int_month_ends"
+            },
+            {
+              "relation": "int_parent_acquisitions",
+              "profiled": false,
+              "reason": "it is built by this plan; run `transform build`, then `explore profile int_parent_acquisitions`"
+            },
+            {
+              "relation": "int_parent_arr_local_monthly",
+              "profiled": true,
+              "identifier": "analytics.main.int_parent_arr_local_monthly"
+            },
+            {
+              "relation": "stg_fx_daily",
+              "profiled": true,
+              "identifier": "analytics.main.stg_fx_daily"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "dim_parent_account.first_paid_month",
+              "this_model": [
+                {
+                  "usage": "where",
+                  "expression": "NOT first_paid_month IS NULL"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "fct_arr_monthly.arr",
+              "this_model": [
+                {
+                  "usage": "case",
+                  "expression": "arr = 0"
+                },
+                {
+                  "usage": "case",
+                  "expression": "arr / base_arr > 1.10"
+                },
+                {
+                  "usage": "case",
+                  "expression": "arr / base_arr < 0.90"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "dim_parent_account"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "fct_arr_monthly.arr_committed_reported",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(arr_committed_reported)"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "dim_parent_account"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "fct_arr_monthly.arr_reported",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(arr_reported)"
+                },
+                {
+                  "usage": "case",
+                  "expression": "is_under_12_months AND arr_reported > 0"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "dim_parent_account"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_parent_arr_local_monthly.committed_arr_micro",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_parent_arr_local_monthly.usage_arr_minor",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_fx_daily.usd_per_unit",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)"
+                }
+              ],
+              "readers": 3,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 2,
+                  "models": [
+                    "fct_arr_monthly",
+                    "int_bridge_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 2,
+                  "models": [
+                    "fct_arr_monthly",
+                    "int_bridge_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ANY_VALUE(usd_per_unit)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_naive_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": {
+              "model": "fct_arr_monthly",
+              "key": {
+                "parent_account_id": "parent_account_id",
+                "month_end": "month_end"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key",
+              "driving"
+            ],
+            "detail": "month_end, parent_account_id is unique on fct_arr_monthly (its declared grain); the model is driven from fct_arr_monthly and carries parent_account_id, month_end from it unchanged (grain: declared)",
+            "drafted": true,
+            "alternatives": [
+              {
+                "model": "int_parent_arr_local_monthly",
+                "evidence": "unique_key"
+              }
+            ],
+            "driving_relation": "fct_arr_monthly",
+            "drives_from_parent": true
+          }
+        },
+        "declared": {
+          "description": "One row per paying parent account x month-end from its first paid month, for months with an M-12 (the 13th calendar month on). Trailing-12-month NRR at the parent account in constant currency: base_arr = ARR(M-12) at M-12 rates, current_arr = ARR(M) at the same rates; in the base when base_arr > 0. retained_* and capped_* are the base's numerators (0 outside it), so nrr = sum(retained_arr) / sum(eligible_base_arr). Parents paying under 12 months carry net expansion since first paid at first-paid rates, labelled not_in_headline.",
+          "grain": [
+            "parent_account_id",
+            "month_end"
+          ],
+          "population": {
+            "rule": "Paying parents x month-ends from the later of their first paid month and the 13th calendar month."
+          },
+          "assumptions": [
+            {
+              "decision": "Headline NRR",
+              "chosen": "T12M at the parent, base = ARR(M-12) > 0, constant currency at M-12 rates",
+              "evidence": "contract",
+              "detail": "#1 Headline NRR and FX.",
+              "column": "retained_arr"
+            },
+            {
+              "decision": "Account class",
+              "chosen": "churned (0), expanding (> 110%), contracting (< 90%), else stable",
+              "evidence": "contract",
+              "detail": "#1 Account-level NRR.",
+              "column": "account_class"
+            },
+            {
+              "decision": "Population",
+              "chosen": "the fct_arr_monthly rows from the later of the first paid month and the 13th calendar month, kept after churn",
+              "evidence": "request",
+              "detail": "#4 BR-5: grain parent_account_id, month_end with base at M-12; a parent leaves the base 12 months after it churns.",
+              "column": "parent_account_id"
+            },
+            {
+              "decision": "Acquisitions",
+              "chosen": "the base of month M is ARR(M-12) grouped as the parents stand at M, so a company counts under its M-12 parent on both sides",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.",
+              "column": "base_arr"
+            },
+            {
+              "decision": "Summing month-end balances in the base",
+              "chosen": "SUM(arr_reported) and SUM(arr_committed_reported) add balances of different parent accounts at one month-end (grouped by parent and month), never one parent across months",
+              "evidence": "contract",
+              "detail": "fct_arr_monthly declares both semi_additive: they add across entities, not across time. With no reviewed acquisition each group holds one row.",
+              "column": "arr_committed_reported"
+            }
+          ],
+          "columns": {
+            "parent_account_id": {
+              "description": "Parent account.",
+              "role": "key",
+              "references": "dim_parent_account.parent_account_id"
+            },
+            "month_end": {
+              "description": "Month-end.",
+              "role": "key"
+            },
+            "month_index": {
+              "description": "Months since var('calendar_start'), 0-based.",
+              "role": "attribute"
+            },
+            "nrr_scope": {
+              "description": "headline (in the NRR base), not_in_headline (paying under 12 months), outside_base.",
+              "role": "dimension"
+            },
+            "is_eligible": {
+              "description": "In the NRR base: ARR(M-12) > 0.",
+              "role": "dimension"
+            },
+            "is_retained": {
+              "description": "In the base with ARR(M) > 0.",
+              "role": "dimension"
+            },
+            "is_under_12_months": {
+              "description": "First paid within the last 12 months (after M-12, at or before M): outside the headline.",
+              "role": "dimension"
+            },
+            "base_arr": {
+              "description": "ARR(M-12) at the month-end rates of M-12, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "base_arr_committed": {
+              "description": "Committed ARR(M-12) at M-12 rates, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "current_arr": {
+              "description": "ARR(M) at the month-end rates of M-12 (constant currency), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "current_arr_committed": {
+              "description": "Committed ARR(M) at M-12 rates, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "current_arr_reported": {
+              "description": "ARR(M) at M's own month-end rates, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "eligible_base_arr": {
+              "description": "base_arr when the parent is in the base, else 0 (NRR and GRR denominator), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "eligible_base_arr_committed": {
+              "description": "base_arr_committed when the parent is in the base, else 0, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "retained_arr": {
+              "description": "current_arr when the parent is in the base, else 0 (NRR numerator), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "retained_arr_committed": {
+              "description": "current_arr_committed when in the base, else 0, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "retained_arr_reported": {
+              "description": "current_arr_reported when in the base, else 0, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "capped_arr": {
+              "description": "min(current_arr, base_arr) for a parent in the base, else 0 (GRR numerator), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "capped_arr_reported": {
+              "description": "min(current_arr_reported, base_arr) for a parent in the base, else 0, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "account_nrr": {
+              "description": "current_arr / base_arr for a parent in the base (1.0 = 100%; above 1 is expansion).",
+              "role": "measure",
+              "aggregation": "max",
+              "additivity": "non_additive",
+              "unit": "ratio"
+            },
+            "account_class": {
+              "description": "expanding (> 110%), stable (90-110%), contracting (< 90%), churned (current 0); NULL outside the NRR base.",
+              "role": "dimension"
+            },
+            "delta_arr": {
+              "description": "current_arr - base_arr for a parent in the base, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "contribution_pts": {
+              "description": "(current - base) / total base of the month x 100: points of the month's NRR this parent contributes.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "percent"
+            },
+            "first_paid_arr": {
+              "description": "ARR at the parent's first paid month, at that month's rates (under-12-month parents only), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "current_arr_at_first_paid_rates": {
+              "description": "ARR(M) at the month-end rates of the parent's first paid month (under-12-month parents only), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "since_first_paid_ratio": {
+              "description": "current_arr_at_first_paid_rates / first_paid_arr: net expansion since first paid, not in the headline.",
+              "role": "measure",
+              "aggregation": "max",
+              "additivity": "non_additive",
+              "unit": "ratio"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": [
+          {
+            "check": "additivity",
+            "status": "contradicted",
+            "rule": "arr_reported semi_additive (it does not add across time)",
+            "column": "arr_reported",
+            "declared_on": "fct_arr_monthly",
+            "stale": "sql",
+            "authored": "SUM(arr_reported)",
+            "preexisting": false
+          },
+          {
+            "check": "additivity",
+            "status": "contradicted",
+            "rule": "arr_committed_reported semi_additive (it does not add across time)",
+            "column": "arr_committed_reported",
+            "declared_on": "fct_arr_monthly",
+            "stale": "sql",
+            "authored": "SUM(arr_committed_reported)",
+            "preexisting": false
+          }
+        ]
+      },
+      "fct_nrr_bridge": {
+        "drafted": {
+          "columns": {
+            "month_end": {
+              "from": "int_month_ends.month_end",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_end held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "month_index": {
+              "from": "int_month_ends.month_index",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_index held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "bridge_step": {
+              "from": "int_bridge_arr_monthly.bridge_step",
+              "nullable": {
+                "value": false,
+                "evidence": "int_bridge_arr_monthly.bridge_step held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "bridge_view": {
+              "from": "int_bridge_arr_monthly.bridge_view",
+              "nullable": {
+                "value": false,
+                "evidence": "int_bridge_arr_monthly.bridge_view held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "int_bridge_arr_monthly.arr_reported",
+              "used_in": [
+                "where"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            },
+            {
+              "column": "int_bridge_arr_monthly.bridge_view",
+              "used_in": [
+                "case"
+              ],
+              "values": [
+                "governed",
+                "reseller",
+                "naive",
+                "company",
+                "excl_test",
+                "usage",
+                "manual",
+                "dunning",
+                "parent"
+              ],
+              "elided": 0,
+              "complete": true
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "int_bridge_arr_monthly",
+              "profiled": true,
+              "identifier": "analytics.main.int_bridge_arr_monthly"
+            },
+            {
+              "relation": "int_month_ends",
+              "profiled": true,
+              "identifier": "analytics.main.int_month_ends"
+            },
+            {
+              "relation": "int_parent_acquisitions",
+              "profiled": false,
+              "reason": "it is built by this plan; run `transform build`, then `explore profile int_parent_acquisitions`"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "int_bridge_arr_monthly.arr_constant",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(COALESCE(CASE WHEN bridge_view = 'governed' THEN arr_constant ELSE arr_reported END, 0))"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_bridge_arr_monthly.arr_reported",
+              "this_model": [
+                {
+                  "usage": "where",
+                  "expression": "arr_reported > 0"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(arr_reported)"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(COALESCE(CASE WHEN bridge_view = 'governed' THEN arr_constant ELSE arr_reported END, 0))"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_bridge_arr_monthly.bridge_view",
+              "this_model": [
+                {
+                  "usage": "case",
+                  "expression": "bridge_view = 'governed'"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(COALESCE(CASE WHEN bridge_view = 'governed' THEN arr_constant ELSE arr_reported END, 0))"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": null,
+            "withheld": "no model, seed or snapshot outside this model's own lineage is keyed by bridge_row_id (declared), and its driving relation is not one ref() reaches"
+          }
+        },
+        "declared": {
+          "description": "One row per bridge step x month-end (from the 13th calendar month): the trailing-12-month NRR of each view of the naive -> governed bridge and the points each step adds. Views 0-7 read both sides at their own month-end rates; view 8 (governed) reads M at M-12 rates. naive nrr + sum(delta_pts) / 100 = governed nrr.",
+          "grain": [
+            "bridge_row_id"
+          ],
+          "population": {
+            "rule": "Nine steps x every month with an M-12."
+          },
+          "assumptions": [
+            {
+              "decision": "Step order",
+              "chosen": "test removal, duplicate merge, parent rollup, dunning, manual invoices, usage, resellers, constant currency",
+              "evidence": "contract",
+              "detail": "#1 Naive -> governed bridge.",
+              "column": "bridge_step"
+            },
+            {
+              "decision": "Acquisitions",
+              "chosen": "views 3-8 group the M-12 base as the parent accounts stand at M, as fct_nrr_account_month",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.",
+              "column": "eligible_keys"
+            },
+            {
+              "decision": "Acquisitions: the base key",
+              "chosen": "a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.",
+              "column": "bridge_key"
+            },
+            {
+              "decision": "Acquisitions: the base amount",
+              "chosen": "the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.",
+              "column": "base_arr"
+            },
+            {
+              "decision": "Base months",
+              "chosen": "the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream",
+              "evidence": "precedent",
+              "detail": "retention joined int_month_ends on the same month_index before; the result is unchanged.",
+              "column": "month_index"
+            }
+          ],
+          "columns": {
+            "bridge_row_id": {
+              "description": "md5 of month index | bridge step.",
+              "role": "key"
+            },
+            "bridge_step": {
+              "description": "0 naive .. 8 governed.",
+              "role": "dimension"
+            },
+            "month_end": {
+              "description": "Month-end.",
+              "role": "time"
+            },
+            "month_index": {
+              "description": "Months since var('calendar_start'), 0-based.",
+              "role": "attribute"
+            },
+            "bridge_view": {
+              "description": "naive, excl_test, company, parent, dunning, manual, usage, reseller, governed.",
+              "role": "dimension"
+            },
+            "step_label": {
+              "description": "The bridge step, as labelled in #1.",
+              "role": "attribute"
+            },
+            "eligible_keys": {
+              "description": "Keys of the view with ARR > 0 at M-12.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "non_additive",
+              "unit": "count"
+            },
+            "base_arr": {
+              "description": "ARR(M-12) at the month-end rates of M-12, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "current_arr": {
+              "description": "ARR(M) at the month-end rates of M-12 (constant currency), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "nrr": {
+              "description": "current_arr / base_arr of the view (1.0 = 100%).",
+              "role": "measure",
+              "aggregation": "max",
+              "additivity": "non_additive",
+              "unit": "ratio"
+            },
+            "delta_pts": {
+              "description": "NRR points this step adds to the previous one ((nrr - previous nrr) x 100); NULL for step 0.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "non_additive",
+              "unit": "percent"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      },
+      "int_bridge_arr_monthly": {
+        "drafted": {
+          "columns": {
+            "month_end": {
+              "from": "int_month_ends.month_end",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_end held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "int_revenue_lines.revenue_source",
+              "used_in": [
+                "where"
+              ],
+              "values": [
+                "subscription",
+                "usage_metering",
+                "reseller",
+                "manual_invoice",
+                "dunning_carry"
+              ],
+              "elided": 0,
+              "complete": true
+            },
+            {
+              "column": "int_subscription_arr_monthly.is_test",
+              "used_in": [
+                "where"
+              ],
+              "values": [
+                false,
+                true
+              ],
+              "elided": 0,
+              "complete": true
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "int_month_ends",
+              "profiled": true,
+              "identifier": "analytics.main.int_month_ends"
+            },
+            {
+              "relation": "int_revenue_lines",
+              "profiled": true,
+              "identifier": "analytics.main.int_revenue_lines"
+            },
+            {
+              "relation": "int_parent_acquisitions",
+              "profiled": false,
+              "reason": "it is built by this plan; run `transform build`, then `explore profile int_parent_acquisitions`"
+            },
+            {
+              "relation": "stg_fx_daily",
+              "profiled": true,
+              "identifier": "analytics.main.stg_fx_daily"
+            },
+            {
+              "relation": "int_subscription_arr_monthly",
+              "profiled": true,
+              "identifier": "analytics.main.int_subscription_arr_monthly"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "int_revenue_lines.committed_arr_micro",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro)"
+                }
+              ],
+              "readers": 2,
+              "groups": [
+                {
+                  "usage": "where",
+                  "expression": "committed_arr_micro <> 0",
+                  "count": 1,
+                  "models": [
+                    "dim_parent_account"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(CASE WHEN revenue_source = 'reseller' THEN committed_arr_micro ELSE 0 END)",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro)",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_revenue_lines.revenue_source",
+              "this_model": [
+                {
+                  "usage": "where",
+                  "expression": "revenue_source = 'subscription'"
+                },
+                {
+                  "usage": "where",
+                  "expression": "revenue_source IN ('subscription', 'dunning_carry')"
+                },
+                {
+                  "usage": "where",
+                  "expression": "revenue_source IN ('subscription', 'dunning_carry', 'manual_invoice')"
+                },
+                {
+                  "usage": "where",
+                  "expression": "revenue_source <> 'reseller'"
+                }
+              ],
+              "readers": 2,
+              "groups": [
+                {
+                  "usage": "where",
+                  "expression": "revenue_source = 'reseller'",
+                  "count": 1,
+                  "models": [
+                    "dim_parent_account"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "case",
+                  "expression": "revenue_source = 'reseller'",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(CASE WHEN revenue_source = 'reseller' THEN committed_arr_micro ELSE 0 END)",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(CASE WHEN revenue_source = 'reseller' THEN usage_amount_minor ELSE 0 END)",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_revenue_lines.usage_amount_minor",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_amount_minor)"
+                }
+              ],
+              "readers": 2,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(CASE WHEN revenue_source = 'reseller' THEN usage_amount_minor ELSE 0 END)",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_amount_minor)",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "dim_parent_account"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_subscription_arr_monthly.is_test",
+              "this_model": [
+                {
+                  "usage": "where",
+                  "expression": "NOT is_test"
+                }
+              ],
+              "readers": 2,
+              "groups": [
+                {
+                  "usage": "where",
+                  "expression": "NOT is_test",
+                  "count": 1,
+                  "models": [
+                    "int_revenue_lines"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_naive_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_fx_daily.usd_per_unit",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)"
+                }
+              ],
+              "readers": 3,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 2,
+                  "models": [
+                    "fct_arr_monthly",
+                    "fct_nrr_account_month"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 2,
+                  "models": [
+                    "fct_arr_monthly",
+                    "fct_nrr_account_month"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ANY_VALUE(usd_per_unit)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_naive_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": null,
+            "withheld": "no model, seed or snapshot outside this model's own lineage is keyed by bridge_step, bridge_key, month_index (declared), and its driving relation is not one ref() reaches"
+          }
+        },
+        "declared": {
+          "description": "One row per bridge view x key x month-end with ARR > 0 at the month's own rates or at M-12 rates. The nine views of the naive -> governed bridge (order locked in #1), each changing one thing: naive, excl_test, company, parent, dunning, manual, usage, reseller, governed.",
+          "grain": [
+            "bridge_step",
+            "bridge_key",
+            "month_index"
+          ],
+          "population": {
+            "rule": "View x key x month-ends with a non-zero ARR."
+          },
+          "assumptions": [
+            {
+              "decision": "Bridge views",
+              "chosen": "nine cumulative views, each changing one thing, in the order of #1",
+              "evidence": "contract",
+              "detail": "#1 Naive -> governed bridge; reference implementation in choam_nrr.generator.metrics.",
+              "column": "bridge_step"
+            },
+            {
+              "decision": "Acquisitions",
+              "chosen": "views 3-8 key a parent account by its parent as it stands at the month, as fct_arr_monthly",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.",
+              "column": "bridge_key"
+            }
+          ],
+          "columns": {
+            "bridge_step": {
+              "description": "0 naive .. 8 governed.",
+              "role": "key"
+            },
+            "bridge_key": {
+              "description": "The view's key.",
+              "role": "key"
+            },
+            "month_index": {
+              "description": "Calendar month index.",
+              "role": "key"
+            },
+            "bridge_view": {
+              "description": "naive, excl_test, company, parent, dunning, manual, usage, reseller, governed.",
+              "role": "dimension"
+            },
+            "month_end": {
+              "description": "Last day of the month; balances are measured at its last second (UTC).",
+              "role": "time"
+            },
+            "arr_reported": {
+              "description": "ARR at the month's own month-end rates (reported currency), USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            },
+            "arr_constant": {
+              "description": "ARR of the view at the month-end rates of M-12, USD.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "semi_additive",
+              "unit": "currency:USD"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      },
+      "int_hubspot_canonical_company": {
+        "drafted": {
+          "grain": {
+            "value": [
+              "hubspot_company_id"
+            ],
+            "evidence": "hubspot_company_id + created_at are proven unique keys of stg_hubspot__companies, carried through unchanged"
+          },
+          "columns": {
+            "hubspot_company_id": {
+              "from": "stg_hubspot__companies.hubspot_company_id",
+              "role": {
+                "value": "key",
+                "evidence": "the model's drafted grain: hubspot_company_id + created_at are proven unique keys of stg_hubspot__companies, carried through unchanged"
+              },
+              "nullable": {
+                "value": false,
+                "evidence": "stg_hubspot__companies.hubspot_company_id held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "company_name": {
+              "from": "stg_hubspot__companies.company_name",
+              "nullable": {
+                "value": false,
+                "evidence": "stg_hubspot__companies.company_name held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "company_name_normalized": {
+              "from": "stg_hubspot__companies.company_name_normalized",
+              "nullable": {
+                "value": false,
+                "evidence": "stg_hubspot__companies.company_name_normalized held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "domain": {
+              "from": "stg_hubspot__companies.domain",
+              "nullable": {
+                "value": true,
+                "evidence": "stg_hubspot__companies.domain was 3.1% NULL when profiled"
+              }
+            },
+            "parent_company_id": {
+              "from": "stg_hubspot__companies.parent_company_id",
+              "role": {
+                "value": "foreign_key",
+                "evidence": "the join analytics.main.stg_hubspot__companies.parent_company_id -> analytics.main.reviewed_parent_companies.hubspot_company_id was verified, no orphans; reviewed_parent_companies is not a model of this project, so declare `references` only once one stands for it"
+              },
+              "references": {
+                "value": "reviewed_parent_companies.hubspot_company_id",
+                "evidence": "the join analytics.main.stg_hubspot__companies.parent_company_id -> analytics.main.reviewed_parent_companies.hubspot_company_id was verified, no orphans; reviewed_parent_companies is not a model of this project, so declare `references` only once one stands for it"
+              },
+              "nullable": {
+                "value": true,
+                "evidence": "stg_hubspot__companies.parent_company_id was 93.9% NULL when profiled"
+              }
+            },
+            "segment": {
+              "from": "stg_hubspot__companies.segment",
+              "nullable": {
+                "value": false,
+                "evidence": "stg_hubspot__companies.segment held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "country": {
+              "from": "stg_hubspot__companies.country",
+              "nullable": {
+                "value": false,
+                "evidence": "stg_hubspot__companies.country held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "lifecycle_stage": {
+              "from": "stg_hubspot__companies.lifecycle_stage",
+              "nullable": {
+                "value": false,
+                "evidence": "stg_hubspot__companies.lifecycle_stage held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "account_overrides.source",
+              "used_in": [
+                "where"
+              ],
+              "values": [
+                "stripe_customer",
+                "reseller_customer",
+                "hubspot_company"
+              ],
+              "elided": 0,
+              "complete": true
+            },
+            {
+              "column": "reviewed_acquisitions.hubspot_company_id",
+              "used_in": [
+                "where"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "stg_hubspot__companies",
+              "profiled": true,
+              "identifier": "analytics.main.stg_hubspot__companies"
+            },
+            {
+              "relation": "reviewed_acquisitions",
+              "profiled": true,
+              "identifier": "analytics.main.reviewed_acquisitions"
+            },
+            {
+              "relation": "account_overrides",
+              "profiled": true,
+              "identifier": "analytics.main.account_overrides",
+              "evidence": "resolved through the compiled manifest's relation for target `dev`"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "account_overrides.source",
+              "this_model": [
+                {
+                  "usage": "where",
+                  "expression": "source = 'hubspot_company'"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "where",
+                  "expression": "source = 'stripe_customer'",
+                  "count": 1,
+                  "models": [
+                    "int_stripe_customer_spine"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "incomplete",
+              "limits": [
+                "'int_reseller_customer_map' reads account_overrides, but dex could not tell what it does with source: the SQL was not read statically: the model calls {{ normalize_company_name('end_customer_name') }}, which only dbt can render; dex cannot isolate a change against it"
+              ]
+            },
+            {
+              "column": "reviewed_acquisitions.hubspot_company_id",
+              "this_model": [
+                {
+                  "usage": "where",
+                  "expression": "hubspot_company_id IS NULL"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "int_parent_acquisitions"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ]
+        },
+        "declared": {
+          "description": "One row per HubSpot company record with its canonical company (duplicate records folded by hubspot_company overrides, chains followed) and its parent account, the top of the canonical Parent Company ID chain.",
+          "grain": [
+            "hubspot_company_id"
+          ],
+          "population": {
+            "rule": "Every HubSpot company record, duplicates included.",
+            "parent": {
+              "model": "stg_hubspot__companies",
+              "key": {
+                "hubspot_company_id": "hubspot_company_id"
+              }
+            }
+          },
+          "assumptions": [
+            {
+              "decision": "Account spine order",
+              "chosen": "metadata key -> email domain -> reviewed override, then duplicate folds and the top of the parent chain",
+              "evidence": "contract",
+              "detail": "Locked in #1 (Account spine); rules in docs/requests/001-raw-sources.md.",
+              "column": "parent_account_id"
+            },
+            {
+              "decision": "Acquisitions",
+              "chosen": "the parent chain stops at a company in reviewed_acquisitions: it is its own parent account; an unreviewed re-parent is still followed (the locked spine rule)",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.",
+              "column": "parent_account_id"
+            }
+          ],
+          "columns": {
+            "hubspot_company_id": {
+              "description": "HubSpot Record ID.",
+              "role": "key"
+            },
+            "parent_account_id": {
+              "description": "Record ID of the top canonical company of the chain: the parent account.",
+              "role": "attribute"
+            },
+            "company_name": {
+              "description": "Company name as written in the source.",
+              "role": "attribute"
+            },
+            "company_name_normalized": {
+              "description": "Company name under the documented normalization rule (lowercase, & -> and, punctuation -> space, legal tokens dropped).",
+              "role": "attribute"
+            },
+            "domain": {
+              "description": "Normalized company domain (lowercase; no scheme, www. or path).",
+              "role": "attribute"
+            },
+            "parent_company_id": {
+              "description": "Parent Company ID as found in HubSpot.",
+              "role": "attribute"
+            },
+            "segment": {
+              "description": "Enterprise, Mid-Market, SMB, Partner or Unknown.",
+              "role": "dimension"
+            },
+            "country": {
+              "description": "Country of the top HubSpot company, as HubSpot writes it.",
+              "role": "dimension"
+            },
+            "lifecycle_stage": {
+              "description": "HubSpot lifecycle stage, lowercased.",
+              "role": "dimension"
+            },
+            "canonical_company_id": {
+              "description": "The record after following hubspot_company folds (itself when not a duplicate).",
+              "role": "attribute"
+            },
+            "is_folded_duplicate": {
+              "description": "A duplicate record folded into another by a hubspot_company override.",
+              "role": "dimension"
+            },
+            "chain_depth": {
+              "description": "Steps from the record to the top of its canonical parent chain.",
+              "role": "attribute"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "executable",
+        "contradictions": []
+      },
+      "int_parent_acquisitions": {
+        "drafted": {
+          "grain": {
+            "value": null,
+            "withheld": "reviewed_acquisitions has no proven unique key in the cache"
+          },
+          "columns": {
+            "parent_account_id": {
+              "from": "int_hubspot_canonical_company.parent_account_id",
+              "references": {
+                "value": null,
+                "withheld": "the join analytics.main.int_hubspot_canonical_company.parent_account_id -> analytics.main.dim_parent_account.parent_account_id was verified with 17.8% of its values unmatched; a relationships test on it would fail"
+              },
+              "nullable": {
+                "value": false,
+                "evidence": "int_hubspot_canonical_company.parent_account_id held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "acquirer_parent_account_id": {
+              "from": "int_hubspot_canonical_company.parent_account_id",
+              "references": {
+                "value": null,
+                "withheld": "the join analytics.main.int_hubspot_canonical_company.parent_account_id -> analytics.main.dim_parent_account.parent_account_id was verified with 17.8% of its values unmatched; a relationships test on it would fail"
+              },
+              "nullable": {
+                "value": false,
+                "evidence": "int_hubspot_canonical_company.parent_account_id held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "acquired_company_id": {
+              "from": "reviewed_acquisitions.hubspot_company_id"
+            },
+            "acquirer_company_id": {
+              "from": "reviewed_acquisitions.acquirer_company_id"
+            },
+            "acquired_at": {
+              "from": "reviewed_acquisitions.acquired_at"
+            }
+          },
+          "inputs": [
+            {
+              "relation": "reviewed_acquisitions",
+              "profiled": true,
+              "identifier": "analytics.main.reviewed_acquisitions"
+            },
+            {
+              "relation": "int_hubspot_canonical_company",
+              "profiled": true,
+              "identifier": "analytics.main.int_hubspot_canonical_company"
+            }
+          ],
+          "population_parent": {
+            "value": null,
+            "withheld": "no model, seed or snapshot outside this model's own lineage is keyed by parent_account_id (declared), and its driving relation is not one ref() reaches"
+          }
+        },
+        "declared": {
+          "description": "One row per parent account a reviewed acquisition took over: its acquirer's parent account, the acquisition date and the first month its ARR counts under the acquirer (12 months after the month of the acquisition).",
+          "grain": [
+            "parent_account_id"
+          ],
+          "population": {
+            "rule": "Every row of reviewed_acquisitions whose acquired company and acquirer are both HubSpot companies; empty while no acquisition is reviewed."
+          },
+          "assumptions": [
+            {
+              "decision": "Acquisitions",
+              "chosen": "the acquired ARR rolls into the acquirer from the month 12 months after the month of the acquisition",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.",
+              "column": "rollup_month_start"
+            },
+            {
+              "decision": "One acquisition per parent account",
+              "chosen": "a parent account is acquired at most once (the grain); an acquirer that is itself acquired later is not chained",
+              "evidence": "default",
+              "detail": "No reviewed acquisition is chained; the grain test fails if one ever is.",
+              "column": "parent_account_id"
+            }
+          ],
+          "columns": {
+            "parent_account_id": {
+              "description": "The acquired company's own parent account (the spine stops climbing at it).",
+              "role": "key"
+            },
+            "acquirer_parent_account_id": {
+              "description": "The acquirer's parent account.",
+              "role": "foreign_key"
+            },
+            "acquired_company_id": {
+              "description": "HubSpot Record ID of the acquired company, as reviewed.",
+              "role": "attribute"
+            },
+            "acquirer_company_id": {
+              "description": "HubSpot Record ID of the acquirer, as reviewed.",
+              "role": "attribute"
+            },
+            "acquired_at": {
+              "description": "Date of the acquisition, as reviewed.",
+              "role": "time"
+            },
+            "rollup_month_start": {
+              "description": "First day of the first month whose NRR counts the acquired ARR under the acquirer: the month of the acquisition plus 12 months.",
+              "role": "attribute"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose"
+      }
+    },
+    "semantic_proposal": {
+      "vendor": "dbt",
+      "mode": "proposed",
+      "time_spine": "present",
+      "definitions": [
+        {
+          "kind": "semantic_model",
+          "path": "models/semantic.yml",
+          "content": "name: fct_nrr_bridge\ndescription: 'One row per bridge step x month-end (from the 13th calendar month): the trailing-12-month NRR of each view of the naive -> governed bridge and the points each step adds. Views 0-7 read both sides at their own month-end rates; view 8 (governed) reads M at M-12 rates. naive nrr + sum(delta_pts) / 100 = governed nrr. Population: Nine steps x every month with an M-12.'\nmodel: ref('fct_nrr_bridge')\ndefaults:\n  agg_time_dimension: month_end\nentities:\n  - name: bridge_row\n    type: primary\n    expr: bridge_row_id\ndimensions:\n  - name: bridge_step\n    type: categorical\n    description: 0 naive .. 8 governed.\n  - name: month_end\n    type: time\n    type_params:\n      time_granularity: day\n    description: Month-end.\n  - name: bridge_view\n    type: categorical\n    description: naive, excl_test, company, parent, dunning, manual, usage, reseller, governed.\nmeasures:\n  - name: base_arr\n    agg: sum\n    expr: base_arr\n    description: ARR(M-12) at the month-end rates of M-12, USD.\n    non_additive_dimension:\n      name: month_end\n      window_choice: max\n    config:\n      meta:\n        dex:\n          unit: currency:USD\n  - name: current_arr\n    agg: sum\n    expr: current_arr\n    description: ARR(M) at the month-end rates of M-12 (constant currency), USD.\n    non_additive_dimension:\n      name: month_end\n      window_choice: max\n    config:\n      meta:\n        dex:\n          unit: currency:USD\n  - name: nrr\n    agg: max\n    expr: nrr\n    description: current_arr / base_arr of the view (1.0 = 100%).\n    config:\n      meta:\n        dex:\n          unit: ratio\n          additivity: non_additive\nconfig:\n  meta:\n    dex:\n      population:\n        rule: Nine steps x every month with an M-12.\n      assumptions:\n        - decision: Step order\n          chosen: test removal, duplicate merge, parent rollup, dunning, manual invoices, usage, resellers, constant currency\n          evidence: contract\n          detail: '#1 Naive -> governed bridge.'\n          column: bridge_step\n        - decision: Acquisitions\n          chosen: views 3-8 group the M-12 base as the parent accounts stand at M, as fct_nrr_account_month\n          evidence: request\n          detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n          column: eligible_keys\n        - decision: 'Acquisitions: the base key'\n          chosen: a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)\n          evidence: request\n          detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n          column: bridge_key\n        - decision: 'Acquisitions: the base amount'\n          chosen: the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group\n          evidence: request\n          detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n          column: base_arr\n        - decision: Base months\n          chosen: the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream\n          evidence: precedent\n          detail: retention joined int_month_ends on the same month_index before; the result is unchanged.\n          column: month_index\n"
+        }
+      ],
+      "models": {
+        "fct_arr_monthly": {
+          "status": "skipped",
+          "semantic_model": "fct_arr_monthly",
+          "path": null,
+          "content": "name: fct_arr_monthly\ndescription: 'One row per parent account x month-end, for every parent with ARR > 0 in some month, every month of the calendar. USD rounded half up to cents per parent x month x component: *_reported at the month''s own rates; arr, arr_committed, arr_usage at the month-end rates of M-12 (constant currency, the governed basis), NULL in the first 12 months. Population: Paying parents (ARR > 0 in some month) x every calendar month.'\nmodel: ref('fct_arr_monthly')\ndimensions:\n  - name: is_unmapped_placeholder\n    type: categorical\n    description: UNMAPPED-<RESELLER>, the placeholder parent of a reseller's unmapped end-customer names.\n  - name: is_active\n    type: categorical\n    description: Active flag.\n  - name: is_top5\n    type: categorical\n    description: 'One of the five largest parents of the month by reported ARR (ties: higher parent id), ranked over all parents.'\nconfig:\n  meta:\n    dex:\n      population:\n        rule: Paying parents (ARR > 0 in some month) x every calendar month.\n      assumptions:\n        - decision: Population\n          chosen: paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)\n          evidence: contract\n          detail: '#1 locked: NRR is a monthly series at the parent account, ARR(M) vs ARR(M-12); docs/requests/005-revenue-and-arr.md. A month without ARR is a 0 balance, not a missing row.'\n          column: parent_account_id\n        - decision: FX conversion\n          chosen: sum local amounts per currency, convert at the month-end rate (last published on or before the last day), round half up to cents per parent x month x component\n          evidence: contract\n          detail: 'Clarifications on #1 (Conventions) and 001-raw-sources.md (FX).'\n        - decision: Rows for months without ARR\n          chosen: 'dense: every calendar month, 0 before the first and after the last paid month'\n          evidence: default\n          detail: Counts and movements read zeros, not missing rows.\n          column: parent_account_id\n        - decision: Acquisitions\n          chosen: an acquired parent account's balance counts in its acquirer's row from 12 months after the month of the acquisition; before that it is its own row\n          evidence: request\n          detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n          column: parent_account_id\n",
+          "reason": "fct_arr_monthly already has a semantic model ('arr_monthly' in models/semantic.yml); an authored definition is not overwritten or duplicated",
+          "notes": [
+            "not derived (role key or attribute, which a semantic model has no element for): month_index",
+            "metrics are not derived: a measure is what a column holds, a metric is a business definition, and that stays the author's"
+          ],
+          "limitations": [
+            "the grain is composite (parent_account_id, month_end), so no single column is the primary entity and none was guessed. MetricFlow needs one for any dimension or measure: add `primary_entity: <name>` naming what one row is, then pass the definition to `semantic plan --definitions-file`",
+            "arr_committed_reported: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "arr_usage_reported: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "arr_reported: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "arr_committed: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "arr_usage: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "arr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "arr_reseller_reported: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived"
+          ],
+          "carried": [
+            "description",
+            "population",
+            "assumptions",
+            "columns.is_unmapped_placeholder.role",
+            "columns.is_unmapped_placeholder.description",
+            "columns.is_active.role",
+            "columns.is_active.description",
+            "columns.is_top5.role",
+            "columns.is_top5.description"
+          ],
+          "not_carried": {
+            "grain": "composite: MetricFlow's primary entity is one column, and none was guessed",
+            "columns.parent_account_id.role": "not derived; the notes and limitations say why",
+            "columns.parent_account_id.description": "not derived; the notes and limitations say why",
+            "columns.parent_account_id.references": "not derived; the notes and limitations say why",
+            "columns.month_end.role": "not derived; the notes and limitations say why",
+            "columns.month_end.description": "not derived; the notes and limitations say why",
+            "columns.month_index.role": "role key or attribute, which a semantic model has no element for",
+            "columns.month_index.description": "role key or attribute, which a semantic model has no element for",
+            "columns.arr_committed_reported.role": "not derived; the notes and limitations say why",
+            "columns.arr_committed_reported.description": "not derived; the notes and limitations say why",
+            "columns.arr_committed_reported.aggregation": "not derived; the notes and limitations say why",
+            "columns.arr_committed_reported.additivity": "not derived; the notes and limitations say why",
+            "columns.arr_committed_reported.unit": "not derived; the notes and limitations say why",
+            "columns.arr_usage_reported.role": "not derived; the notes and limitations say why",
+            "columns.arr_usage_reported.description": "not derived; the notes and limitations say why",
+            "columns.arr_usage_reported.aggregation": "not derived; the notes and limitations say why",
+            "columns.arr_usage_reported.additivity": "not derived; the notes and limitations say why",
+            "columns.arr_usage_reported.unit": "not derived; the notes and limitations say why",
+            "columns.arr_reported.role": "not derived; the notes and limitations say why",
+            "columns.arr_reported.description": "not derived; the notes and limitations say why",
+            "columns.arr_reported.aggregation": "not derived; the notes and limitations say why",
+            "columns.arr_reported.additivity": "not derived; the notes and limitations say why",
+            "columns.arr_reported.unit": "not derived; the notes and limitations say why",
+            "columns.arr_committed.role": "not derived; the notes and limitations say why",
+            "columns.arr_committed.description": "not derived; the notes and limitations say why",
+            "columns.arr_committed.aggregation": "not derived; the notes and limitations say why",
+            "columns.arr_committed.additivity": "not derived; the notes and limitations say why",
+            "columns.arr_committed.unit": "not derived; the notes and limitations say why",
+            "columns.arr_usage.role": "not derived; the notes and limitations say why",
+            "columns.arr_usage.description": "not derived; the notes and limitations say why",
+            "columns.arr_usage.aggregation": "not derived; the notes and limitations say why",
+            "columns.arr_usage.additivity": "not derived; the notes and limitations say why",
+            "columns.arr_usage.unit": "not derived; the notes and limitations say why",
+            "columns.arr.role": "not derived; the notes and limitations say why",
+            "columns.arr.description": "not derived; the notes and limitations say why",
+            "columns.arr.aggregation": "not derived; the notes and limitations say why",
+            "columns.arr.additivity": "not derived; the notes and limitations say why",
+            "columns.arr.unit": "not derived; the notes and limitations say why",
+            "columns.arr_reseller_reported.role": "not derived; the notes and limitations say why",
+            "columns.arr_reseller_reported.description": "not derived; the notes and limitations say why",
+            "columns.arr_reseller_reported.aggregation": "not derived; the notes and limitations say why",
+            "columns.arr_reseller_reported.additivity": "not derived; the notes and limitations say why",
+            "columns.arr_reseller_reported.unit": "not derived; the notes and limitations say why"
+          }
+        },
+        "fct_nrr_account_month": {
+          "status": "skipped",
+          "semantic_model": "fct_nrr_account_month",
+          "path": null,
+          "content": "name: fct_nrr_account_month\ndescription: 'One row per paying parent account x month-end from its first paid month, for months with an M-12 (the 13th calendar month on). Trailing-12-month NRR at the parent account in constant currency: base_arr = ARR(M-12) at M-12 rates, current_arr = ARR(M) at the same rates; in the base when base_arr > 0. retained_* and capped_* are the base''s numerators (0 outside it), so nrr = sum(retained_arr) / sum(eligible_base_arr). Parents paying under 12 months carry net expansion since first paid at first-paid rates, labelled not_in_headline. Population: Paying parents x month-ends from the later of their first paid month and the 13th calendar month.'\nmodel: ref('fct_nrr_account_month')\ndimensions:\n  - name: nrr_scope\n    type: categorical\n    description: headline (in the NRR base), not_in_headline (paying under 12 months), outside_base.\n  - name: is_eligible\n    type: categorical\n    description: 'In the NRR base: ARR(M-12) > 0.'\n  - name: is_retained\n    type: categorical\n    description: In the base with ARR(M) > 0.\n  - name: is_under_12_months\n    type: categorical\n    description: 'First paid within the last 12 months (after M-12, at or before M): outside the headline.'\n  - name: account_class\n    type: categorical\n    description: expanding (> 110%), stable (90-110%), contracting (< 90%), churned (current 0); NULL outside the NRR base.\nconfig:\n  meta:\n    dex:\n      population:\n        rule: Paying parents x month-ends from the later of their first paid month and the 13th calendar month.\n      assumptions:\n        - decision: Headline NRR\n          chosen: T12M at the parent, base = ARR(M-12) > 0, constant currency at M-12 rates\n          evidence: contract\n          detail: '#1 Headline NRR and FX.'\n          column: retained_arr\n        - decision: Account class\n          chosen: churned (0), expanding (> 110%), contracting (< 90%), else stable\n          evidence: contract\n          detail: '#1 Account-level NRR.'\n          column: account_class\n        - decision: Population\n          chosen: the fct_arr_monthly rows from the later of the first paid month and the 13th calendar month, kept after churn\n          evidence: request\n          detail: '#4 BR-5: grain parent_account_id, month_end with base at M-12; a parent leaves the base 12 months after it churns.'\n          column: parent_account_id\n        - decision: Acquisitions\n          chosen: the base of month M is ARR(M-12) grouped as the parents stand at M, so a company counts under its M-12 parent on both sides\n          evidence: request\n          detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n          column: base_arr\n        - decision: Summing month-end balances in the base\n          chosen: SUM(arr_reported) and SUM(arr_committed_reported) add balances of different parent accounts at one month-end (grouped by parent and month), never one parent across months\n          evidence: contract\n          detail: 'fct_arr_monthly declares both semi_additive: they add across entities, not across time. With no reviewed acquisition each group holds one row.'\n          column: arr_committed_reported\n",
+          "reason": "fct_nrr_account_month already has a semantic model ('nrr_account_month' in models/semantic.yml); an authored definition is not overwritten or duplicated",
+          "notes": [
+            "not derived (role key or attribute, which a semantic model has no element for): month_index",
+            "metrics are not derived: a measure is what a column holds, a metric is a business definition, and that stays the author's"
+          ],
+          "limitations": [
+            "the grain is composite (parent_account_id, month_end), so no single column is the primary entity and none was guessed. MetricFlow needs one for any dimension or measure: add `primary_entity: <name>` naming what one row is, then pass the definition to `semantic plan --definitions-file`",
+            "base_arr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "base_arr_committed: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "current_arr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "current_arr_committed: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "current_arr_reported: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "eligible_base_arr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "eligible_base_arr_committed: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "retained_arr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "retained_arr_committed: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "retained_arr_reported: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "capped_arr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "capped_arr_reported: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "account_nrr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "delta_arr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "contribution_pts: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "first_paid_arr: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "current_arr_at_first_paid_rates: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived",
+            "since_first_paid_ratio: MetricFlow aggregates a measure over a time dimension, and the declaration names no time column, so it is not derived"
+          ],
+          "carried": [
+            "description",
+            "population",
+            "assumptions",
+            "columns.nrr_scope.role",
+            "columns.nrr_scope.description",
+            "columns.is_eligible.role",
+            "columns.is_eligible.description",
+            "columns.is_retained.role",
+            "columns.is_retained.description",
+            "columns.is_under_12_months.role",
+            "columns.is_under_12_months.description",
+            "columns.account_class.role",
+            "columns.account_class.description"
+          ],
+          "not_carried": {
+            "grain": "composite: MetricFlow's primary entity is one column, and none was guessed",
+            "columns.parent_account_id.role": "not derived; the notes and limitations say why",
+            "columns.parent_account_id.description": "not derived; the notes and limitations say why",
+            "columns.parent_account_id.references": "not derived; the notes and limitations say why",
+            "columns.month_end.role": "not derived; the notes and limitations say why",
+            "columns.month_end.description": "not derived; the notes and limitations say why",
+            "columns.month_index.role": "role key or attribute, which a semantic model has no element for",
+            "columns.month_index.description": "role key or attribute, which a semantic model has no element for",
+            "columns.base_arr.role": "not derived; the notes and limitations say why",
+            "columns.base_arr.description": "not derived; the notes and limitations say why",
+            "columns.base_arr.aggregation": "not derived; the notes and limitations say why",
+            "columns.base_arr.additivity": "not derived; the notes and limitations say why",
+            "columns.base_arr.unit": "not derived; the notes and limitations say why",
+            "columns.base_arr_committed.role": "not derived; the notes and limitations say why",
+            "columns.base_arr_committed.description": "not derived; the notes and limitations say why",
+            "columns.base_arr_committed.aggregation": "not derived; the notes and limitations say why",
+            "columns.base_arr_committed.additivity": "not derived; the notes and limitations say why",
+            "columns.base_arr_committed.unit": "not derived; the notes and limitations say why",
+            "columns.current_arr.role": "not derived; the notes and limitations say why",
+            "columns.current_arr.description": "not derived; the notes and limitations say why",
+            "columns.current_arr.aggregation": "not derived; the notes and limitations say why",
+            "columns.current_arr.additivity": "not derived; the notes and limitations say why",
+            "columns.current_arr.unit": "not derived; the notes and limitations say why",
+            "columns.current_arr_committed.role": "not derived; the notes and limitations say why",
+            "columns.current_arr_committed.description": "not derived; the notes and limitations say why",
+            "columns.current_arr_committed.aggregation": "not derived; the notes and limitations say why",
+            "columns.current_arr_committed.additivity": "not derived; the notes and limitations say why",
+            "columns.current_arr_committed.unit": "not derived; the notes and limitations say why",
+            "columns.current_arr_reported.role": "not derived; the notes and limitations say why",
+            "columns.current_arr_reported.description": "not derived; the notes and limitations say why",
+            "columns.current_arr_reported.aggregation": "not derived; the notes and limitations say why",
+            "columns.current_arr_reported.additivity": "not derived; the notes and limitations say why",
+            "columns.current_arr_reported.unit": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr.role": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr.description": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr.aggregation": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr.additivity": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr.unit": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr_committed.role": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr_committed.description": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr_committed.aggregation": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr_committed.additivity": "not derived; the notes and limitations say why",
+            "columns.eligible_base_arr_committed.unit": "not derived; the notes and limitations say why",
+            "columns.retained_arr.role": "not derived; the notes and limitations say why",
+            "columns.retained_arr.description": "not derived; the notes and limitations say why",
+            "columns.retained_arr.aggregation": "not derived; the notes and limitations say why",
+            "columns.retained_arr.additivity": "not derived; the notes and limitations say why",
+            "columns.retained_arr.unit": "not derived; the notes and limitations say why",
+            "columns.retained_arr_committed.role": "not derived; the notes and limitations say why",
+            "columns.retained_arr_committed.description": "not derived; the notes and limitations say why",
+            "columns.retained_arr_committed.aggregation": "not derived; the notes and limitations say why",
+            "columns.retained_arr_committed.additivity": "not derived; the notes and limitations say why",
+            "columns.retained_arr_committed.unit": "not derived; the notes and limitations say why",
+            "columns.retained_arr_reported.role": "not derived; the notes and limitations say why",
+            "columns.retained_arr_reported.description": "not derived; the notes and limitations say why",
+            "columns.retained_arr_reported.aggregation": "not derived; the notes and limitations say why",
+            "columns.retained_arr_reported.additivity": "not derived; the notes and limitations say why",
+            "columns.retained_arr_reported.unit": "not derived; the notes and limitations say why",
+            "columns.capped_arr.role": "not derived; the notes and limitations say why",
+            "columns.capped_arr.description": "not derived; the notes and limitations say why",
+            "columns.capped_arr.aggregation": "not derived; the notes and limitations say why",
+            "columns.capped_arr.additivity": "not derived; the notes and limitations say why",
+            "columns.capped_arr.unit": "not derived; the notes and limitations say why",
+            "columns.capped_arr_reported.role": "not derived; the notes and limitations say why",
+            "columns.capped_arr_reported.description": "not derived; the notes and limitations say why",
+            "columns.capped_arr_reported.aggregation": "not derived; the notes and limitations say why",
+            "columns.capped_arr_reported.additivity": "not derived; the notes and limitations say why",
+            "columns.capped_arr_reported.unit": "not derived; the notes and limitations say why",
+            "columns.account_nrr.role": "not derived; the notes and limitations say why",
+            "columns.account_nrr.description": "not derived; the notes and limitations say why",
+            "columns.account_nrr.aggregation": "not derived; the notes and limitations say why",
+            "columns.account_nrr.additivity": "not derived; the notes and limitations say why",
+            "columns.account_nrr.unit": "not derived; the notes and limitations say why",
+            "columns.delta_arr.role": "not derived; the notes and limitations say why",
+            "columns.delta_arr.description": "not derived; the notes and limitations say why",
+            "columns.delta_arr.aggregation": "not derived; the notes and limitations say why",
+            "columns.delta_arr.additivity": "not derived; the notes and limitations say why",
+            "columns.delta_arr.unit": "not derived; the notes and limitations say why",
+            "columns.contribution_pts.role": "not derived; the notes and limitations say why",
+            "columns.contribution_pts.description": "not derived; the notes and limitations say why",
+            "columns.contribution_pts.aggregation": "not derived; the notes and limitations say why",
+            "columns.contribution_pts.additivity": "not derived; the notes and limitations say why",
+            "columns.contribution_pts.unit": "not derived; the notes and limitations say why",
+            "columns.first_paid_arr.role": "not derived; the notes and limitations say why",
+            "columns.first_paid_arr.description": "not derived; the notes and limitations say why",
+            "columns.first_paid_arr.aggregation": "not derived; the notes and limitations say why",
+            "columns.first_paid_arr.additivity": "not derived; the notes and limitations say why",
+            "columns.first_paid_arr.unit": "not derived; the notes and limitations say why",
+            "columns.current_arr_at_first_paid_rates.role": "not derived; the notes and limitations say why",
+            "columns.current_arr_at_first_paid_rates.description": "not derived; the notes and limitations say why",
+            "columns.current_arr_at_first_paid_rates.aggregation": "not derived; the notes and limitations say why",
+            "columns.current_arr_at_first_paid_rates.additivity": "not derived; the notes and limitations say why",
+            "columns.current_arr_at_first_paid_rates.unit": "not derived; the notes and limitations say why",
+            "columns.since_first_paid_ratio.role": "not derived; the notes and limitations say why",
+            "columns.since_first_paid_ratio.description": "not derived; the notes and limitations say why",
+            "columns.since_first_paid_ratio.aggregation": "not derived; the notes and limitations say why",
+            "columns.since_first_paid_ratio.additivity": "not derived; the notes and limitations say why",
+            "columns.since_first_paid_ratio.unit": "not derived; the notes and limitations say why"
+          }
+        },
+        "fct_nrr_bridge": {
+          "status": "unvalidated",
+          "semantic_model": "fct_nrr_bridge",
+          "path": "models/semantic.yml",
+          "content": "name: fct_nrr_bridge\ndescription: 'One row per bridge step x month-end (from the 13th calendar month): the trailing-12-month NRR of each view of the naive -> governed bridge and the points each step adds. Views 0-7 read both sides at their own month-end rates; view 8 (governed) reads M at M-12 rates. naive nrr + sum(delta_pts) / 100 = governed nrr. Population: Nine steps x every month with an M-12.'\nmodel: ref('fct_nrr_bridge')\ndefaults:\n  agg_time_dimension: month_end\nentities:\n  - name: bridge_row\n    type: primary\n    expr: bridge_row_id\ndimensions:\n  - name: bridge_step\n    type: categorical\n    description: 0 naive .. 8 governed.\n  - name: month_end\n    type: time\n    type_params:\n      time_granularity: day\n    description: Month-end.\n  - name: bridge_view\n    type: categorical\n    description: naive, excl_test, company, parent, dunning, manual, usage, reseller, governed.\nmeasures:\n  - name: base_arr\n    agg: sum\n    expr: base_arr\n    description: ARR(M-12) at the month-end rates of M-12, USD.\n    non_additive_dimension:\n      name: month_end\n      window_choice: max\n    config:\n      meta:\n        dex:\n          unit: currency:USD\n  - name: current_arr\n    agg: sum\n    expr: current_arr\n    description: ARR(M) at the month-end rates of M-12 (constant currency), USD.\n    non_additive_dimension:\n      name: month_end\n      window_choice: max\n    config:\n      meta:\n        dex:\n          unit: currency:USD\n  - name: nrr\n    agg: max\n    expr: nrr\n    description: current_arr / base_arr of the view (1.0 = 100%).\n    config:\n      meta:\n        dex:\n          unit: ratio\n          additivity: non_additive\nconfig:\n  meta:\n    dex:\n      population:\n        rule: Nine steps x every month with an M-12.\n      assumptions:\n        - decision: Step order\n          chosen: test removal, duplicate merge, parent rollup, dunning, manual invoices, usage, resellers, constant currency\n          evidence: contract\n          detail: '#1 Naive -> governed bridge.'\n          column: bridge_step\n        - decision: Acquisitions\n          chosen: views 3-8 group the M-12 base as the parent accounts stand at M, as fct_nrr_account_month\n          evidence: request\n          detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n          column: eligible_keys\n        - decision: 'Acquisitions: the base key'\n          chosen: a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)\n          evidence: request\n          detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n          column: bridge_key\n        - decision: 'Acquisitions: the base amount'\n          chosen: the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group\n          evidence: request\n          detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n          column: base_arr\n        - decision: Base months\n          chosen: the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream\n          evidence: precedent\n          detail: retention joined int_month_ends on the same month_index before; the result is unchanged.\n          column: month_index\n",
+          "validation": {
+            "schema": {
+              "result": "passed"
+            },
+            "references": {
+              "result": "passed"
+            },
+            "parse": {
+              "result": "not_run",
+              "detail": "the plan was stored with no_parse, so dbt did not parse the derivation; author it with `semantic plan` once the project parses"
+            }
+          },
+          "notes": [
+            "base_arr: semi_additive, so it is not added across month_end; each period reports its last value (window_choice: max). Confirm that is what the column means. When the value runs per entity (a balance per account, a running total per customer), add `window_groupings` naming it, or the last day's rows are summed across every entity; the declaration does not say which, so none was guessed",
+            "current_arr: semi_additive, so it is not added across month_end; each period reports its last value (window_choice: max). Confirm that is what the column means. When the value runs per entity (a balance per account, a running total per customer), add `window_groupings` naming it, or the last day's rows are summed across every entity; the declaration does not say which, so none was guessed",
+            "key column descriptions are not carried onto entities: MetricFlow's schema has no description field for an entity",
+            "not derived (role key or attribute, which a semantic model has no element for): month_index, step_label",
+            "metrics are not derived: a measure is what a column holds, a metric is a business definition, and that stays the author's"
+          ],
+          "limitations": [
+            "eligible_keys: declared non_additive with aggregation 'sum', which adds it up; the two disagree, so it is not derived. Fix the declaration",
+            "delta_pts: declared non_additive with aggregation 'sum', which adds it up; the two disagree, so it is not derived. Fix the declaration"
+          ],
+          "carried": [
+            "description",
+            "grain",
+            "population",
+            "assumptions",
+            "columns.bridge_row_id.role",
+            "columns.bridge_step.role",
+            "columns.bridge_step.description",
+            "columns.month_end.role",
+            "columns.month_end.description",
+            "columns.bridge_view.role",
+            "columns.bridge_view.description",
+            "columns.base_arr.role",
+            "columns.base_arr.description",
+            "columns.base_arr.aggregation",
+            "columns.base_arr.additivity",
+            "columns.base_arr.unit",
+            "columns.current_arr.role",
+            "columns.current_arr.description",
+            "columns.current_arr.aggregation",
+            "columns.current_arr.additivity",
+            "columns.current_arr.unit",
+            "columns.nrr.role",
+            "columns.nrr.description",
+            "columns.nrr.aggregation",
+            "columns.nrr.additivity",
+            "columns.nrr.unit"
+          ],
+          "not_carried": {
+            "columns.bridge_row_id.description": "MetricFlow's schema has no description field for an entity",
+            "columns.month_index.role": "role key or attribute, which a semantic model has no element for",
+            "columns.month_index.description": "role key or attribute, which a semantic model has no element for",
+            "columns.step_label.role": "role key or attribute, which a semantic model has no element for",
+            "columns.step_label.description": "role key or attribute, which a semantic model has no element for",
+            "columns.eligible_keys.role": "not derived; the notes and limitations say why",
+            "columns.eligible_keys.description": "not derived; the notes and limitations say why",
+            "columns.eligible_keys.aggregation": "not derived; the notes and limitations say why",
+            "columns.eligible_keys.additivity": "not derived; the notes and limitations say why",
+            "columns.eligible_keys.unit": "not derived; the notes and limitations say why",
+            "columns.delta_pts.role": "not derived; the notes and limitations say why",
+            "columns.delta_pts.description": "not derived; the notes and limitations say why",
+            "columns.delta_pts.aggregation": "not derived; the notes and limitations say why",
+            "columns.delta_pts.additivity": "not derived; the notes and limitations say why",
+            "columns.delta_pts.unit": "not derived; the notes and limitations say why"
+          }
+        }
+      },
+      "next": "save this object as a file and pass it to `semantic plan --definitions-file <file>` to add it as a reviewable plan, where dbt may parse it; author the metrics on its measures there too",
+      "notes": [
+        "the plan was stored with no_parse, so no derivation was parsed or added to it"
+      ]
+    },
+    "pii_metadata": {
+      "models": {
+        "int_parent_acquisitions": {
+          "created": true,
+          "columns": {
+            "parent_account_id": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_hubspot_canonical_company.parent_account_id"
+            },
+            "acquirer_parent_account_id": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_hubspot_canonical_company.parent_account_id"
+            }
+          }
+        },
+        "fct_arr_monthly": {
+          "created": false,
+          "columns": {
+            "parent_account_id": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_parent_acquisitions.acquirer_parent_account_id"
+            },
+            "is_unmapped_placeholder": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_parent_acquisitions.acquirer_parent_account_id"
+            }
+          }
+        },
+        "fct_nrr_account_month": {
+          "created": false,
+          "columns": {
+            "parent_account_id": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.parent_account_id"
+            },
+            "month_end": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.month_end"
+            },
+            "month_index": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.month_index"
+            },
+            "nrr_scope": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "is_eligible": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "is_retained": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "is_under_12_months": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.month_index"
+            },
+            "base_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "base_arr_committed": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_committed_reported"
+            },
+            "current_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr"
+            },
+            "current_arr_committed": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_committed"
+            },
+            "current_arr_reported": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "eligible_base_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "eligible_base_arr_committed": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "retained_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "retained_arr_committed": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "retained_arr_reported": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "capped_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "capped_arr_reported": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "account_nrr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "account_class": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "delta_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "contribution_pts": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.arr_reported"
+            },
+            "first_paid_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.month_index"
+            },
+            "current_arr_at_first_paid_rates": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.month_index"
+            },
+            "since_first_paid_ratio": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "fct_arr_monthly.month_index"
+            }
+          }
+        },
+        "fct_nrr_bridge": {
+          "created": false,
+          "columns": {
+            "bridge_row_id": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_bridge_arr_monthly.bridge_step"
+            },
+            "bridge_step": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_bridge_arr_monthly.bridge_step"
+            },
+            "bridge_view": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_bridge_arr_monthly.bridge_view"
+            },
+            "step_label": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_bridge_arr_monthly.bridge_view"
+            },
+            "base_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_bridge_arr_monthly.arr_reported"
+            },
+            "current_arr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_bridge_arr_monthly.bridge_view"
+            },
+            "nrr": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_bridge_arr_monthly.bridge_view"
+            },
+            "delta_pts": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "int_bridge_arr_monthly.bridge_view"
+            }
+          }
+        }
+      }
+    },
+    "generated_tests": {
+      "render_tests": false,
+      "counts": {
+        "not_rendered": 9
+      },
+      "tests": [
+        {
+          "model": "int_hubspot_canonical_company",
+          "column": null,
+          "test": "dex_parent_population",
+          "cadence": "dex_scheduled",
+          "claim": "080aef02690473fc",
+          "variant": "missing",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "int_hubspot_canonical_company",
+          "column": null,
+          "test": "dex_parent_population",
+          "cadence": "dex_scheduled",
+          "claim": "558c4d9ddd5ce8b5",
+          "variant": "unexpected",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "fct_arr_monthly",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "7cb60cc9fba3837e",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "fct_nrr_account_month",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "c33613b4fa56c74c",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "fct_nrr_account_month",
+          "column": "contribution_pts",
+          "test": "dex_unit_range",
+          "cadence": "dex_every_run",
+          "claim": "0c33a5bbb4ba26a3",
+          "variant": "percent",
+          "status": "not_rendered",
+          "reason": "heuristic_only"
+        },
+        {
+          "model": "int_bridge_arr_monthly",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "c20f6ac368049eb3",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "fct_nrr_bridge",
+          "column": "delta_pts",
+          "test": "dex_unit_range",
+          "cadence": "dex_every_run",
+          "claim": "dfecaaf32dc8938a",
+          "variant": "percent",
+          "status": "not_rendered",
+          "reason": "heuristic_only"
+        },
+        {
+          "model": "int_hubspot_canonical_company",
+          "column": "hubspot_company_id",
+          "test": "dex_referenced_key",
+          "cadence": "dex_every_run",
+          "claim": "8edc3204fc6b447f",
+          "status": "not_rendered",
+          "reason": "covered_by_builtin",
+          "referenced_by": [
+            "int_stripe_customer_spine.hubspot_company_id"
+          ]
+        },
+        {
+          "model": "dim_parent_account",
+          "column": "parent_account_id",
+          "test": "dex_referenced_key",
+          "cadence": "dex_every_run",
+          "claim": "e267ec842c72587e",
+          "status": "not_rendered",
+          "reason": "covered_by_builtin",
+          "referenced_by": [
+            "fct_arr_monthly.parent_account_id",
+            "fct_nrr_account_month.parent_account_id"
+          ]
+        }
+      ]
+    },
+    "row_attribution": [
+      {
+        "path": "models/intermediate/int_hubspot_canonical_company.sql",
+        "changes": [
+          {
+            "scope": "acquired",
+            "kind": "unattributable",
+            "detail": "the CTE `acquired` is new in this edit",
+            "prior": null,
+            "authored": null,
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "there is no matching scope in the prior model to compare it against, so any row-population effect it has is folded into the whole-model net rather than attributed"
+          },
+          {
+            "scope": "parent_walk",
+            "kind": "unattributable",
+            "detail": "the set operation in `parent_walk` changed and its branches were not compared",
+            "prior": null,
+            "authored": null,
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "row attribution compares a SELECT with a SELECT, and a UNION, INTERSECT or EXCEPT is not compared branch by branch, so any row-population effect it has is folded into the whole-model net"
+          }
+        ],
+        "baseline_rows": null,
+        "authored_rows": null,
+        "net_delta": null,
+        "interacts": false
+      },
+      {
+        "path": "models/marts/fct_arr_monthly.sql",
+        "changes": [
+          {
+            "scope": "local_amounts",
+            "kind": "join_added",
+            "detail": "a left join to `int_parent_acquisitions AS acquisitions` was added",
+            "prior": null,
+            "authored": "left join int_parent_acquisitions AS acquisitions on acquisitions.parent_account_id = amounts.parent_account_id AND months.month_start >= acquisitions.rollup_month_start",
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "'int_parent_acquisitions' is not in the exploration cache, so the rows it contributes cannot be counted; run `explore profile int_parent_acquisitions` first"
+          }
+        ],
+        "baseline_rows": null,
+        "authored_rows": null,
+        "net_delta": null,
+        "interacts": false
+      },
+      {
+        "path": "models/marts/fct_nrr_account_month.sql",
+        "changes": [
+          {
+            "scope": "base",
+            "kind": "unattributable",
+            "detail": "the CTE `base` is new in this edit",
+            "prior": null,
+            "authored": null,
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "there is no matching scope in the prior model to compare it against, so any row-population effect it has is folded into the whole-model net rather than attributed"
+          }
+        ],
+        "baseline_rows": null,
+        "authored_rows": null,
+        "net_delta": null,
+        "interacts": false
+      },
+      {
+        "path": "models/intermediate/int_bridge_arr_monthly.sql",
+        "changes": [
+          {
+            "scope": "rolled_up",
+            "kind": "unattributable",
+            "detail": "the CTE `rolled_up` is new in this edit",
+            "prior": null,
+            "authored": null,
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "there is no matching scope in the prior model to compare it against, so any row-population effect it has is folded into the whole-model net rather than attributed"
+          }
+        ],
+        "baseline_rows": null,
+        "authored_rows": null,
+        "net_delta": null,
+        "interacts": false
+      },
+      {
+        "path": "models/marts/fct_nrr_bridge.sql",
+        "changes": [
+          {
+            "scope": "base",
+            "kind": "join_added",
+            "detail": "a inner join to `int_month_ends AS months` was added",
+            "prior": null,
+            "authored": "inner join int_month_ends AS months on months.month_index = bridge.month_index + 12",
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "'int_parent_acquisitions' is not in the exploration cache, so the rows it contributes cannot be counted; run `explore profile int_parent_acquisitions` first"
+          },
+          {
+            "scope": "base",
+            "kind": "join_added",
+            "detail": "a left join to `int_parent_acquisitions AS acquisitions` was added",
+            "prior": null,
+            "authored": "left join int_parent_acquisitions AS acquisitions on bridge.bridge_step >= 3 AND acquisitions.parent_account_id = bridge.bridge_key AND months.month_start >= acquisitions.rollup_month_start",
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "'int_parent_acquisitions' is not in the exploration cache, so the rows it contributes cannot be counted; run `explore profile int_parent_acquisitions` first"
+          }
+        ],
+        "baseline_rows": null,
+        "authored_rows": null,
+        "net_delta": null,
+        "interacts": false
+      }
+    ],
+    "next": "if this change should keep the existing results, run `transform compare p5e441c872f --model fct_arr_monthly` and `transform compare p5e441c872f --model fct_nrr_account_month` and `transform compare p5e441c872f --model fct_nrr_bridge` before applying; review the diffs, then `transform apply p5e441c872f`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "'int_parent_acquisitions.acquirer_parent_account_id' is a foreign_key with no `references`, so no relationships test was written for it",
+    "'fct_arr_monthly' reads int_parent_acquisitions, which the cache has not profiled, so nothing was drafted from it; int_parent_acquisitions: it is built by this plan; run `transform build`, then `explore profile int_parent_acquisitions`",
+    "'fct_arr_monthly' declares no population.parent; dex drafts int_parent_arr_local_monthly (parent_account_id -> int_parent_arr_local_monthly.parent_account_id, month_end -> int_parent_arr_local_monthly.month_end) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption",
+    "'fct_nrr_account_month' reads int_parent_acquisitions, which the cache has not profiled, so nothing was drafted from it; int_parent_acquisitions: it is built by this plan; run `transform build`, then `explore profile int_parent_acquisitions`",
+    "'fct_nrr_account_month' declares no population.parent; dex drafts fct_arr_monthly (parent_account_id -> fct_arr_monthly.parent_account_id, month_end -> fct_arr_monthly.month_end) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption",
+    "'fct_nrr_bridge' reads int_parent_acquisitions, which the cache has not profiled, so nothing was drafted from it; int_parent_acquisitions: it is built by this plan; run `transform build`, then `explore profile int_parent_acquisitions`",
+    "'int_bridge_arr_monthly' reads int_parent_acquisitions, which the cache has not profiled, so nothing was drafted from it; int_parent_acquisitions: it is built by this plan; run `transform build`, then `explore profile int_parent_acquisitions`",
+    "2 column(s) of 'int_parent_acquisitions' read inputs that no profile and no stamp covers (int_hubspot_canonical_company), so whether they are PII was not checked and they were not stamped: profile those inputs (`explore profile`, with `--target dev` for a model built on dev), then plan again",
+    "2 column(s) of 'fct_arr_monthly' read inputs that no profile and no stamp covers (int_parent_acquisitions), so whether they are PII was not checked and they were not stamped: profile those inputs (`explore profile`, with `--target dev` for a model built on dev), then plan again",
+    "26 column(s) of 'fct_nrr_account_month' read inputs that no profile and no stamp covers (fct_arr_monthly), so whether they are PII was not checked and they were not stamped: profile those inputs (`explore profile`, with `--target dev` for a model built on dev), then plan again",
+    "8 column(s) of 'fct_nrr_bridge' read inputs that no profile and no stamp covers (int_bridge_arr_monthly), so whether they are PII was not checked and they were not stamped: profile those inputs (`explore profile`, with `--target dev` for a model built on dev), then plan again",
+    "dbt parse not run: the plan was stored with no_parse, so the post-change project is the caller's to parse",
+    "semantic model for 'fct_nrr_bridge' was derived and not added to this plan (unvalidated): parse: the plan was stored with no_parse, so dbt did not parse the derivation; author it with `semantic plan` once the project parses",
+    "'fct_arr_monthly' declares arr_reported semi_additive (it does not add across time), and 'fct_nrr_account_month' aggregates it with SUM(arr_reported); the SQL looks stale. Aggregate it the way it allows (the period-end value with MAX or a last-value window for a running total, a ratio recomputed from its numerator and denominator), or, if this sum only adds across dimensions it does add over, correct the declaration on 'fct_arr_monthly' in this same plan",
+    "'fct_arr_monthly' declares arr_committed_reported semi_additive (it does not add across time), and 'fct_nrr_account_month' aggregates it with SUM(arr_committed_reported); the SQL looks stale. Aggregate it the way it allows (the period-end value with MAX or a last-value window for a running total, a ratio recomputed from its numerator and denominator), or, if this sum only adds across dimensions it does add over, correct the declaration on 'fct_arr_monthly' in this same plan"
+  ],
+  "diffs": [
+    {
+      "path": "models/intermediate/int_hubspot_canonical_company.sql",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_hubspot_canonical_company.sql\n+++ b/models/intermediate/int_hubspot_canonical_company.sql\n@@ -1,10 +1,17 @@\n -- One row per HubSpot company record. A `hubspot_company` override folds a duplicate record into\n -- its canonical company (following chains of folds); the parent account is the top of the\n--- canonical `Parent Company ID` chain, each step canonicalized again.\n+-- canonical `Parent Company ID` chain, each step canonicalized again. The chain stops at a\n+-- company finance reviewed as acquired (seeds/reviewed_acquisitions.csv, #19): it is its own\n+-- parent account, and int_parent_acquisitions rolls it into its acquirer 12 months after the\n+-- acquisition. An unreviewed re-parent is followed, as the locked spine rule says.\n with recursive\n \n companies as (\n     select * from {{ ref('stg_hubspot__companies') }}\n+),\n+\n+acquired as (\n+    select hubspot_company_id from {{ ref('reviewed_acquisitions') }}\n ),\n \n folds as (\n@@ -35,7 +42,9 @@\n     from parent_walk\n     join companies on companies.hubspot_company_id = parent_walk.current_id\n     join canonical as up on up.hubspot_company_id = companies.parent_company_id\n+    left join acquired on acquired.hubspot_company_id = parent_walk.current_id\n     where parent_walk.depth < 20\n+        and acquired.hubspot_company_id is null\n ),\n \n parents as (\n",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "path": "models/intermediate/int_parent_acquisitions.sql",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/intermediate/int_parent_acquisitions.sql\n@@ -0,0 +1,24 @@\n+-- One row per parent account a reviewed acquisition took over (#19, locked on #1: acquisitions\n+-- are effective-dated). The spine stops climbing at the acquired company, so it is a parent\n+-- account of its own; its ARR rolls into the acquirer's parent account from the month 12 months\n+-- after the month of the acquisition. In the NRR of month M each company counts under the parent\n+-- it had at M-12, for ARR(M) and ARR(M-12) alike, so M&A never shows as expansion.\n+with acquisitions as (\n+    select * from {{ ref('reviewed_acquisitions') }}\n+),\n+\n+companies as (\n+    select * from {{ ref('int_hubspot_canonical_company') }}\n+)\n+\n+select\n+    acquired.parent_account_id,\n+    acquirer.parent_account_id as acquirer_parent_account_id,\n+    acquisitions.hubspot_company_id as acquired_company_id,\n+    acquisitions.acquirer_company_id,\n+    acquisitions.acquired_at,\n+    cast(date_trunc('month', acquisitions.acquired_at) + interval 12 month as date)\n+        as rollup_month_start\n+from acquisitions\n+join companies as acquired on acquired.hubspot_company_id = acquisitions.hubspot_company_id\n+join companies as acquirer on acquirer.hubspot_company_id = acquisitions.acquirer_company_id\n",
+      "additions": 24,
+      "deletions": 0
+    },
+    {
+      "path": "models/marts/fct_arr_monthly.sql",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_arr_monthly.sql\n+++ b/models/marts/fct_arr_monthly.sql\n@@ -4,6 +4,8 @@\n --   *_reported   at the month's own month-end rates (reported currency)\n --   arr, arr_committed, arr_usage   at the month-end rates of M-12 (constant currency: the\n --                governed basis of NRR); NULL in the first 12 months, which have no M-12\n+-- A parent account a reviewed acquisition took over counts in its acquirer's row from 12 months\n+-- after the month of the acquisition (int_parent_acquisitions, #19); until then it is its own.\n with months as (\n     select * from {{ ref('int_month_ends') }}\n ),\n@@ -14,11 +16,17 @@\n \n local_amounts as (\n     select\n-        amounts.*,\n+        amounts.* replace (\n+            coalesce(acquisitions.acquirer_parent_account_id, amounts.parent_account_id)\n+                as parent_account_id\n+        ),\n         current_rate.usd_per_unit as rate_reported,\n         prior_rate.usd_per_unit as rate_constant\n     from {{ ref('int_parent_arr_local_monthly') }} as amounts\n     join months using (month_index)\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on acquisitions.parent_account_id = amounts.parent_account_id\n+        and months.month_start >= acquisitions.rollup_month_start\n     join rates as current_rate\n         on current_rate.date_day = months.month_end and current_rate.currency = amounts.currency\n     left join months as prior_month on prior_month.month_index = months.month_index - 12\n",
+      "additions": 9,
+      "deletions": 1
+    },
+    {
+      "path": "models/marts/fct_nrr_account_month.sql",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_nrr_account_month.sql\n+++ b/models/marts/fct_nrr_account_month.sql\n@@ -8,6 +8,9 @@\n -- variants are plain sums: nrr = sum(retained_arr) / sum(base_arr). A parent paying for under 12\n -- months is outside the headline; its net expansion since first paid is measured at the rates of\n -- its first paid month and labelled not-in-headline.\n+-- Acquisitions (#19): the base of month M groups ARR(M-12) as the parents stand at M, so a\n+-- company counts under the parent it had at M-12 on both sides; an acquired parent account joins\n+-- its acquirer's base only once the acquisition is 12 months old, and M&A is never expansion.\n with arr as (\n     select * from {{ ref('fct_arr_monthly') }}\n ),\n@@ -20,6 +23,23 @@\n \n months as (\n     select * from {{ ref('int_month_ends') }}\n+),\n+\n+base as (\n+    -- ARR(M-12) of each parent as grouped at M: a parent account whose acquisition is 12 months\n+    -- old at M counts in its acquirer's base; every other parent is its own base\n+    select\n+        coalesce(acquisitions.acquirer_parent_account_id, prior.parent_account_id)\n+            as parent_account_id,\n+        months.month_index,\n+        cast(sum(prior.arr_reported) as decimal(18, 2)) as arr_reported,\n+        cast(sum(prior.arr_committed_reported) as decimal(18, 2)) as arr_committed_reported\n+    from arr as prior\n+    join months on months.month_index = prior.month_index + 12\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on acquisitions.parent_account_id = prior.parent_account_id\n+        and months.month_start >= acquisitions.rollup_month_start\n+    group by all\n ),\n \n first_paid as (\n@@ -61,9 +81,9 @@\n     join first_paid\n         on first_paid.parent_account_id = cur.parent_account_id\n         and first_paid.first_paid_index <= cur.month_index\n-    join arr as prior\n+    join base as prior\n         on prior.parent_account_id = cur.parent_account_id\n-        and prior.month_index = cur.month_index - 12\n+        and prior.month_index = cur.month_index\n     join arr as start_arr\n         on start_arr.parent_account_id = cur.parent_account_id\n         and start_arr.month_index = first_paid.first_paid_index\n",
+      "additions": 22,
+      "deletions": 2
+    },
+    {
+      "path": "models/intermediate/int_bridge_arr_monthly.sql",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_bridge_arr_monthly.sql\n+++ b/models/intermediate/int_bridge_arr_monthly.sql\n@@ -12,6 +12,8 @@\n --   6 usage      + rated usage, T3M x 4\n --   7 reseller   + reseller statements, net of margin\n --   8 governed   same amounts as 7; NRR reads it at constant currency (arr_constant)\n+-- From view 3 on, a parent account a reviewed acquisition took over counts under its acquirer\n+-- from 12 months after the month of the acquisition (int_parent_acquisitions, #19).\n with months as (\n     select * from {{ ref('int_month_ends') }}\n ),\n@@ -73,12 +75,26 @@\n     where atoms.usage_amount_minor <> 0\n ),\n \n+rolled_up as (\n+    -- parent views (3 on): the parent account as it stands at the month\n+    select\n+        spread.* replace (\n+            coalesce(acquisitions.acquirer_parent_account_id, spread.bridge_key) as bridge_key\n+        )\n+    from spread\n+    join months using (month_index)\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on spread.bridge_step >= 3\n+        and acquisitions.parent_account_id = spread.bridge_key\n+        and months.month_start >= acquisitions.rollup_month_start\n+),\n+\n local_amounts as (\n     select\n         bridge_step, bridge_view, bridge_key, currency, month_index,\n         sum(committed_arr_micro) as committed_arr_micro,\n         4 * sum(usage_amount_minor) as usage_arr_minor\n-    from spread\n+    from rolled_up\n     group by all\n ),\n \n",
+      "additions": 17,
+      "deletions": 1
+    },
+    {
+      "path": "models/marts/fct_nrr_bridge.sql",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_nrr_bridge.sql\n+++ b/models/marts/fct_nrr_bridge.sql\n@@ -2,15 +2,27 @@\n -- of each view of the naive -> governed bridge, and the points each step adds to the one before.\n -- Views 0-7 read both sides at their own month-end rates; view 8 (governed) reads M at the\n -- rates of M-12. Base: keys with ARR > 0 at M-12. naive nrr + sum(delta_pts) / 100 = governed nrr.\n+-- From view 3 on, the base of month M groups ARR(M-12) as the parent accounts stand at M, as\n+-- fct_nrr_account_month does (#19): an acquisition joins its acquirer's base once 12 months old.\n with bridge as (\n     select * from {{ ref('int_bridge_arr_monthly') }}\n ),\n \n base as (\n-    select bridge_step, bridge_view, bridge_key, month_index + 12 as month_index,\n-           arr_reported as base_arr\n+    select\n+        bridge.bridge_step,\n+        bridge.bridge_view,\n+        coalesce(acquisitions.acquirer_parent_account_id, bridge.bridge_key) as bridge_key,\n+        months.month_index,\n+        sum(bridge.arr_reported) as base_arr\n     from bridge\n+    join {{ ref('int_month_ends') }} as months on months.month_index = bridge.month_index + 12\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on bridge.bridge_step >= 3\n+        and acquisitions.parent_account_id = bridge.bridge_key\n+        and months.month_start >= acquisitions.rollup_month_start\n     where arr_reported > 0\n+    group by all\n ),\n \n retention as (\n",
+      "additions": 14,
+      "deletions": 2
+    },
+    {
+      "path": "models/intermediate/int_hubspot_canonical_company.yml",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_hubspot_canonical_company.yml\n+++ b/models/intermediate/int_hubspot_canonical_company.yml\n@@ -19,6 +19,11 @@\n               chosen: metadata key -> email domain -> reviewed override, then duplicate folds and the top of the parent chain\n               evidence: contract\n               detail: 'Locked in #1 (Account spine); rules in docs/requests/001-raw-sources.md.'\n+              column: parent_account_id\n+            - decision: Acquisitions\n+              chosen: 'the parent chain stops at a company in reviewed_acquisitions: it is its own parent account; an unreviewed re-parent is still followed (the locked spine rule)'\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n               column: parent_account_id\n     columns:\n       - name: hubspot_company_id\n",
+      "additions": 5,
+      "deletions": 0
+    },
+    {
+      "path": "models/intermediate/int_parent_acquisitions.yml",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/intermediate/int_parent_acquisitions.yml\n@@ -0,0 +1,73 @@\n+version: 2\n+\n+models:\n+  - name: int_parent_acquisitions\n+    description: 'One row per parent account a reviewed acquisition took over: its acquirer''s parent account, the acquisition date and the first month its ARR counts under the acquirer (12 months after the month of the acquisition).'\n+    config:\n+      meta:\n+        dex:\n+          grain:\n+            - parent_account_id\n+          population:\n+            rule: Every row of reviewed_acquisitions whose acquired company and acquirer are both HubSpot companies; empty while no acquisition is reviewed.\n+          assumptions:\n+            - decision: Acquisitions\n+              chosen: the acquired ARR rolls into the acquirer from the month 12 months after the month of the acquisition\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: rollup_month_start\n+            - decision: One acquisition per parent account\n+              chosen: a parent account is acquired at most once (the grain); an acquirer that is itself acquired later is not chained\n+              evidence: default\n+              detail: No reviewed acquisition is chained; the grain test fails if one ever is.\n+              column: parent_account_id\n+    columns:\n+      - name: parent_account_id\n+        description: The acquired company's own parent account (the spine stops climbing at it).\n+        config:\n+          meta:\n+            dex:\n+              role: key\n+        data_tests:\n+          - unique:\n+              config:\n+                meta:\n+                  disable_test_samples: true\n+                  dex:\n+                    claim: f1c33858370f960a\n+          - not_null:\n+              config:\n+                meta:\n+                  disable_test_samples: true\n+                  dex:\n+                    claim: b2be9ce5a1ebcb0e\n+      - name: acquirer_parent_account_id\n+        description: The acquirer's parent account.\n+        config:\n+          meta:\n+            dex:\n+              role: foreign_key\n+      - name: acquired_company_id\n+        description: HubSpot Record ID of the acquired company, as reviewed.\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n+      - name: acquirer_company_id\n+        description: HubSpot Record ID of the acquirer, as reviewed.\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n+      - name: acquired_at\n+        description: Date of the acquisition, as reviewed.\n+        config:\n+          meta:\n+            dex:\n+              role: time\n+      - name: rollup_month_start\n+        description: 'First day of the first month whose NRR counts the acquired ARR under the acquirer: the month of the acquisition plus 12 months.'\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n",
+      "additions": 73,
+      "deletions": 0
+    },
+    {
+      "path": "models/marts/fct_arr_monthly.yml",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_arr_monthly.yml\n+++ b/models/marts/fct_arr_monthly.yml\n@@ -13,7 +13,7 @@\n             rule: Paying parents (ARR > 0 in some month) x every calendar month.\n           assumptions:\n             - decision: Population\n-              chosen: 'paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)'\n+              chosen: paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)\n               evidence: contract\n               detail: '#1 locked: NRR is a monthly series at the parent account, ARR(M) vs ARR(M-12); docs/requests/005-revenue-and-arr.md. A month without ARR is a 0 balance, not a missing row.'\n               column: parent_account_id\n@@ -25,6 +25,11 @@\n               chosen: 'dense: every calendar month, 0 before the first and after the last paid month'\n               evidence: default\n               detail: Counts and movements read zeros, not missing rows.\n+              column: parent_account_id\n+            - decision: Acquisitions\n+              chosen: an acquired parent account's balance counts in its acquirer's row from 12 months after the month of the acquisition; before that it is its own row\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n               column: parent_account_id\n     columns:\n       - name: parent_account_id\n",
+      "additions": 6,
+      "deletions": 1
+    },
+    {
+      "path": "models/marts/fct_nrr_account_month.yml",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_nrr_account_month.yml\n+++ b/models/marts/fct_nrr_account_month.yml\n@@ -27,6 +27,16 @@\n               evidence: request\n               detail: '#4 BR-5: grain parent_account_id, month_end with base at M-12; a parent leaves the base 12 months after it churns.'\n               column: parent_account_id\n+            - decision: Acquisitions\n+              chosen: the base of month M is ARR(M-12) grouped as the parents stand at M, so a company counts under its M-12 parent on both sides\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: base_arr\n+            - decision: Summing month-end balances in the base\n+              chosen: SUM(arr_reported) and SUM(arr_committed_reported) add balances of different parent accounts at one month-end (grouped by parent and month), never one parent across months\n+              evidence: contract\n+              detail: 'fct_arr_monthly declares both semi_additive: they add across entities, not across time. With no reviewed acquisition each group holds one row.'\n+              column: arr_committed_reported\n     columns:\n       - name: parent_account_id\n         description: Parent account.\n",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "path": "models/intermediate/int_bridge_arr_monthly.yml",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_bridge_arr_monthly.yml\n+++ b/models/intermediate/int_bridge_arr_monthly.yml\n@@ -18,6 +18,11 @@\n               evidence: contract\n               detail: '#1 Naive -> governed bridge; reference implementation in choam_nrr.generator.metrics.'\n               column: bridge_step\n+            - decision: Acquisitions\n+              chosen: views 3-8 key a parent account by its parent as it stands at the month, as fct_arr_monthly\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: bridge_key\n     columns:\n       - name: bridge_step\n         description: 0 naive .. 8 governed.\n",
+      "additions": 5,
+      "deletions": 0
+    },
+    {
+      "path": "models/marts/fct_nrr_bridge.yml",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_nrr_bridge.yml\n+++ b/models/marts/fct_nrr_bridge.yml\n@@ -16,6 +16,26 @@\n               evidence: contract\n               detail: '#1 Naive -> governed bridge.'\n               column: bridge_step\n+            - decision: Acquisitions\n+              chosen: views 3-8 group the M-12 base as the parent accounts stand at M, as fct_nrr_account_month\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: eligible_keys\n+            - decision: 'Acquisitions: the base key'\n+              chosen: a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: bridge_key\n+            - decision: 'Acquisitions: the base amount'\n+              chosen: the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: base_arr\n+            - decision: Base months\n+              chosen: the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream\n+              evidence: precedent\n+              detail: retention joined int_month_ends on the same month_index before; the result is unchanged.\n+              column: month_index\n     columns:\n       - name: bridge_row_id\n         description: md5 of month index | bridge step.\n",
+      "additions": 20,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

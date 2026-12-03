@@ -8,6 +8,9 @@
 -- variants are plain sums: nrr = sum(retained_arr) / sum(base_arr). A parent paying for under 12
 -- months is outside the headline; its net expansion since first paid is measured at the rates of
 -- its first paid month and labelled not-in-headline.
+-- Acquisitions (#19): the base of month M groups ARR(M-12) as the parents stand at M, so a
+-- company counts under the parent it had at M-12 on both sides; an acquired parent account joins
+-- its acquirer's base only once the acquisition is 12 months old, and M&A is never expansion.
 with arr as (
     select * from {{ ref('fct_arr_monthly') }}
 ),
@@ -20,6 +23,23 @@ parents as (
 
 months as (
     select * from {{ ref('int_month_ends') }}
+),
+
+base as (
+    -- ARR(M-12) of each parent as grouped at M: a parent account whose acquisition is 12 months
+    -- old at M counts in its acquirer's base; every other parent is its own base
+    select
+        coalesce(acquisitions.acquirer_parent_account_id, prior.parent_account_id)
+            as parent_account_id,
+        months.month_index,
+        cast(sum(prior.arr_reported) as decimal(18, 2)) as arr_reported,
+        cast(sum(prior.arr_committed_reported) as decimal(18, 2)) as arr_committed_reported
+    from arr as prior
+    join months on months.month_index = prior.month_index + 12
+    left join {{ ref('int_parent_acquisitions') }} as acquisitions
+        on acquisitions.parent_account_id = prior.parent_account_id
+        and months.month_start >= acquisitions.rollup_month_start
+    group by all
 ),
 
 first_paid as (
@@ -61,9 +81,9 @@ account_month as (
     join first_paid
         on first_paid.parent_account_id = cur.parent_account_id
         and first_paid.first_paid_index <= cur.month_index
-    join arr as prior
+    join base as prior
         on prior.parent_account_id = cur.parent_account_id
-        and prior.month_index = cur.month_index - 12
+        and prior.month_index = cur.month_index
     join arr as start_arr
         on start_arr.parent_account_id = cur.parent_account_id
         and start_arr.month_index = first_paid.first_paid_index

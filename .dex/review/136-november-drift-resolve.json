@@ -1,0 +1,124 @@
+{
+  "month": "2026-11",
+  "warehouse": ".data/drift-2026-11/warehouse/analytics.duckdb",
+  "findings": 12,
+  "planted_reported": [
+    "schema",
+    "semantic",
+    "spine",
+    "volume"
+  ],
+  "missing": [],
+  "unexplained": [],
+  "consequences": [],
+  "recurring": [
+    "grain|join_orphans_increased|main.stg_stripe__subscription_items|subscription_id",
+    "grain|join_orphans_increased|main.stg_usage_daily|workspace_id",
+    "grain|join_orphans_increased|raw.usage_daily|workspace_id"
+  ],
+  "standing": [
+    "grain|fully_null_column|main.stg_reseller__spacing|gross_minor",
+    "grain|fully_null_column|main.stg_reseller__spacing|margin_minor",
+    "grain|mostly_null_column|raw.hubspot_deals|Is design partner",
+    "grain|no_rows|main.int_parent_acquisitions|",
+    "grain|no_rows|main.reviewed_acquisitions|"
+  ],
+  "reconcile": {
+    "plan_id": null,
+    "mechanical_count": 0,
+    "advisory_count": 12
+  },
+  "held": true,
+  "resolution": {
+    "reviews": {
+      "catalogued_prices": [
+        "price_Nu2E1XQZFIkbdtYW00000000",
+        "price_MPLaluB3L11pHEj710000000",
+        "price_ur9ULi01MupNZ7tr00000000"
+      ],
+      "acquisitions": [
+        {
+          "hubspot_company_id": "7410044114",
+          "acquirer_company_id": "7410041237",
+          "acquired_at": "2026-11-01"
+        },
+        {
+          "hubspot_company_id": "7410010960",
+          "acquirer_company_id": "7410038497",
+          "acquired_at": "2026-11-01"
+        }
+      ]
+    },
+    "landed": {
+      "success": true,
+      "coverage_warnings": {
+        "d3a7d64ac1": 2,
+        "e0be2cb56b": 12
+      },
+      "headline": {
+        "month": "2026-10",
+        "nrr": 1.198996,
+        "nrr_committed": 1.066275,
+        "grr": 0.878775,
+        "nrr_naive": 0.939979,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208,
+        "parent_accounts": 234,
+        "arr": "3125312.21",
+        "arr_reported_currency": "3092194.77"
+      }
+    },
+    "reviewed": {
+      "success": true,
+      "coverage_warnings": {},
+      "headline": {
+        "month": "2026-10",
+        "nrr": 1.170141,
+        "nrr_committed": 1.039999,
+        "grr": 0.878775,
+        "nrr_naive": 0.939979,
+        "logo_retention": 0.865385,
+        "eligible_parents": 208,
+        "parent_accounts": 236,
+        "arr": "3125312.21",
+        "arr_reported_currency": "3092194.77"
+      }
+    },
+    "baseline_headline": {
+      "month": "2026-10",
+      "nrr": 1.17,
+      "nrr_committed": 1.039999,
+      "grr": 0.878775,
+      "nrr_naive": 0.939979,
+      "logo_retention": 0.865385,
+      "eligible_parents": 208,
+      "parent_accounts": 236,
+      "arr": "3124803.69",
+      "arr_reported_currency": "3091690.56"
+    },
+    "closed_months": {
+      "closed": [
+        "2024-06",
+        "2026-09"
+      ],
+      "moved": [],
+      "unchanged": true,
+      "open_at_landing": {
+        "2026-10": {
+          "baseline": {
+            "arr": "3124803.69",
+            "arr_reported": "3091690.56",
+            "base": "2347920.17",
+            "retained": "2747065.65"
+          },
+          "reviewed": {
+            "arr": "3125312.21",
+            "arr_reported": "3092194.77",
+            "base": "2347920.17",
+            "retained": "2747398.11"
+          }
+        }
+      }
+    }
+  }
+}

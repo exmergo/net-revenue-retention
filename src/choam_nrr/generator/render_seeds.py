@@ -1,4 +1,5 @@
-"""Reviewed seeds: account overrides, the plan catalogue and the reviewed parent companies."""
+"""Reviewed seeds: account overrides, the plan catalogue, the reviewed parent companies and the
+reviewed acquisitions."""
 
 from __future__ import annotations
 
@@ -9,6 +10,14 @@ from . import config as C
 from .io import write_csv
 from .model import World
 from .simulate import rng_for
+
+ACQUISITION_COLUMNS = [
+    "hubspot_company_id",
+    "acquirer_company_id",
+    "acquired_at",
+    "reviewed_by",
+    "reviewed_at",
+]
 
 
 def render(world: World, root: Path, seed: int) -> dict[str, int]:
@@ -81,8 +90,12 @@ def render(world: World, root: Path, seed: int) -> dict[str, int]:
             for pid, n_children in sorted(children.items())
         ],
     )
+    # The acquisitions finance reviewed (#19, locked on #1): none by October 2026. The November
+    # review that closes #13 adds the first two (``generator.drift.apply_reviews``).
+    a = write_csv(root / "seeds" / "reviewed_acquisitions.csv", ACQUISITION_COLUMNS, [])
     return {
         "seed_account_overrides": n,
         "seed_plan_catalog": m,
+        "seed_reviewed_acquisitions": a,
         "seed_reviewed_parent_companies": k,
     }

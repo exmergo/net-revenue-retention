@@ -1,0 +1,357 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p5e441c872f",
+    "written": [
+      "models/intermediate/int_hubspot_canonical_company.sql",
+      "models/intermediate/int_parent_acquisitions.sql",
+      "models/marts/fct_arr_monthly.sql",
+      "models/marts/fct_nrr_account_month.sql",
+      "models/intermediate/int_bridge_arr_monthly.sql",
+      "models/marts/fct_nrr_bridge.sql",
+      "models/intermediate/int_hubspot_canonical_company.yml",
+      "models/intermediate/int_parent_acquisitions.yml",
+      "models/marts/fct_arr_monthly.yml",
+      "models/marts/fct_nrr_account_month.yml",
+      "models/intermediate/int_bridge_arr_monthly.yml",
+      "models/marts/fct_nrr_bridge.yml"
+    ],
+    "conflicts_overridden": [],
+    "refactor_comparison": [
+      {
+        "model": "fct_arr_monthly",
+        "static_attribution": "unmeasured",
+        "baseline_ready": true,
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "compared_at": "2026-12-03T20:52:53.671259+00:00",
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        }
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "static_attribution": "unattributed",
+        "baseline_ready": true,
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "compared_at": "2026-12-03T20:52:59.126952+00:00",
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        }
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "static_attribution": "unmeasured",
+        "baseline_ready": true,
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "compared_at": "2026-12-03T20:53:10.110294+00:00",
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        }
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "static_attribution": "unattributed",
+        "baseline_ready": true,
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "compared_at": "2026-12-03T20:53:04.553668+00:00",
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        }
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "static_attribution": "unattributed",
+        "baseline_ready": true,
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "compared_at": "2026-12-03T20:52:48.256543+00:00",
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "model": "int_bridge_arr_monthly",
+        "decision": "Bridge views",
+        "chosen": "nine cumulative views, each changing one thing, in the order of #1",
+        "evidence": "contract",
+        "column": "bridge_step",
+        "detail": "#1 Naive -> governed bridge; reference implementation in choam_nrr.generator.metrics."
+      },
+      {
+        "model": "int_bridge_arr_monthly",
+        "decision": "Acquisitions",
+        "chosen": "views 3-8 key a parent account by its parent as it stands at the month, as fct_arr_monthly",
+        "evidence": "request",
+        "column": "bridge_key",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "decision": "Account spine order",
+        "chosen": "metadata key -> email domain -> reviewed override, then duplicate folds and the top of the parent chain",
+        "evidence": "contract",
+        "column": "parent_account_id",
+        "detail": "Locked in #1 (Account spine); rules in docs/requests/001-raw-sources.md."
+      },
+      {
+        "model": "int_hubspot_canonical_company",
+        "decision": "Acquisitions",
+        "chosen": "the parent chain stops at a company in reviewed_acquisitions: it is its own parent account; an unreviewed re-parent is still followed (the locked spine rule)",
+        "evidence": "request",
+        "column": "parent_account_id",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "int_parent_acquisitions",
+        "decision": "Acquisitions",
+        "chosen": "the acquired ARR rolls into the acquirer from the month 12 months after the month of the acquisition",
+        "evidence": "request",
+        "column": "rollup_month_start",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "int_parent_acquisitions",
+        "decision": "One acquisition per parent account",
+        "chosen": "a parent account is acquired at most once (the grain); an acquirer that is itself acquired later is not chained",
+        "evidence": "default",
+        "column": "parent_account_id",
+        "detail": "No reviewed acquisition is chained; the grain test fails if one ever is."
+      },
+      {
+        "model": "fct_arr_monthly",
+        "decision": "Population",
+        "chosen": "paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)",
+        "evidence": "contract",
+        "column": "parent_account_id",
+        "detail": "#1 locked: NRR is a monthly series at the parent account, ARR(M) vs ARR(M-12); docs/requests/005-revenue-and-arr.md. A month without ARR is a 0 balance, not a missing row."
+      },
+      {
+        "model": "fct_arr_monthly",
+        "decision": "FX conversion",
+        "chosen": "sum local amounts per currency, convert at the month-end rate (last published on or before the last day), round half up to cents per parent x month x component",
+        "evidence": "contract",
+        "detail": "Clarifications on #1 (Conventions) and 001-raw-sources.md (FX)."
+      },
+      {
+        "model": "fct_arr_monthly",
+        "decision": "Rows for months without ARR",
+        "chosen": "dense: every calendar month, 0 before the first and after the last paid month",
+        "evidence": "default",
+        "column": "parent_account_id",
+        "detail": "Counts and movements read zeros, not missing rows."
+      },
+      {
+        "model": "fct_arr_monthly",
+        "decision": "Acquisitions",
+        "chosen": "an acquired parent account's balance counts in its acquirer's row from 12 months after the month of the acquisition; before that it is its own row",
+        "evidence": "request",
+        "column": "parent_account_id",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Headline NRR",
+        "chosen": "T12M at the parent, base = ARR(M-12) > 0, constant currency at M-12 rates",
+        "evidence": "contract",
+        "column": "retained_arr",
+        "detail": "#1 Headline NRR and FX."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Account class",
+        "chosen": "churned (0), expanding (> 110%), contracting (< 90%), else stable",
+        "evidence": "contract",
+        "column": "account_class",
+        "detail": "#1 Account-level NRR."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Population",
+        "chosen": "the fct_arr_monthly rows from the later of the first paid month and the 13th calendar month, kept after churn",
+        "evidence": "request",
+        "column": "parent_account_id",
+        "detail": "#4 BR-5: grain parent_account_id, month_end with base at M-12; a parent leaves the base 12 months after it churns."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Acquisitions",
+        "chosen": "the base of month M is ARR(M-12) grouped as the parents stand at M, so a company counts under its M-12 parent on both sides",
+        "evidence": "request",
+        "column": "base_arr",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_account_month",
+        "decision": "Summing month-end balances in the base",
+        "chosen": "SUM(arr_reported) and SUM(arr_committed_reported) add balances of different parent accounts at one month-end (grouped by parent and month), never one parent across months",
+        "evidence": "contract",
+        "column": "arr_committed_reported",
+        "detail": "fct_arr_monthly declares both semi_additive: they add across entities, not across time. With no reviewed acquisition each group holds one row."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Step order",
+        "chosen": "test removal, duplicate merge, parent rollup, dunning, manual invoices, usage, resellers, constant currency",
+        "evidence": "contract",
+        "column": "bridge_step",
+        "detail": "#1 Naive -> governed bridge."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Acquisitions",
+        "chosen": "views 3-8 group the M-12 base as the parent accounts stand at M, as fct_nrr_account_month",
+        "evidence": "request",
+        "column": "eligible_keys",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Acquisitions: the base key",
+        "chosen": "a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)",
+        "evidence": "request",
+        "column": "bridge_key",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Acquisitions: the base amount",
+        "chosen": "the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group",
+        "evidence": "request",
+        "column": "base_arr",
+        "detail": "#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged."
+      },
+      {
+        "model": "fct_nrr_bridge",
+        "decision": "Base months",
+        "chosen": "the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream",
+        "evidence": "precedent",
+        "column": "month_index",
+        "detail": "retention joined int_month_ends on the same month_index before; the result is unchanged."
+      }
+    ],
+    "commit_trailer": "Co-authored-by: Dex <dex@exmergo.com>",
+    "notes": [
+      "the last comparison did not establish the results were kept or changed only as expected for: fct_arr_monthly (firewall_refused), fct_nrr_account_month (firewall_refused), fct_nrr_bridge (firewall_refused), int_bridge_arr_monthly (firewall_refused), int_hubspot_canonical_company (firewall_refused)"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "models/intermediate/int_hubspot_canonical_company.sql",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_hubspot_canonical_company.sql\n+++ b/models/intermediate/int_hubspot_canonical_company.sql\n@@ -1,10 +1,17 @@\n -- One row per HubSpot company record. A `hubspot_company` override folds a duplicate record into\n -- its canonical company (following chains of folds); the parent account is the top of the\n--- canonical `Parent Company ID` chain, each step canonicalized again.\n+-- canonical `Parent Company ID` chain, each step canonicalized again. The chain stops at a\n+-- company finance reviewed as acquired (seeds/reviewed_acquisitions.csv, #19): it is its own\n+-- parent account, and int_parent_acquisitions rolls it into its acquirer 12 months after the\n+-- acquisition. An unreviewed re-parent is followed, as the locked spine rule says.\n with recursive\n \n companies as (\n     select * from {{ ref('stg_hubspot__companies') }}\n+),\n+\n+acquired as (\n+    select hubspot_company_id from {{ ref('reviewed_acquisitions') }}\n ),\n \n folds as (\n@@ -35,7 +42,9 @@\n     from parent_walk\n     join companies on companies.hubspot_company_id = parent_walk.current_id\n     join canonical as up on up.hubspot_company_id = companies.parent_company_id\n+    left join acquired on acquired.hubspot_company_id = parent_walk.current_id\n     where parent_walk.depth < 20\n+        and acquired.hubspot_company_id is null\n ),\n \n parents as (\n",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "path": "models/intermediate/int_parent_acquisitions.sql",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/intermediate/int_parent_acquisitions.sql\n@@ -0,0 +1,24 @@\n+-- One row per parent account a reviewed acquisition took over (#19, locked on #1: acquisitions\n+-- are effective-dated). The spine stops climbing at the acquired company, so it is a parent\n+-- account of its own; its ARR rolls into the acquirer's parent account from the month 12 months\n+-- after the month of the acquisition. In the NRR of month M each company counts under the parent\n+-- it had at M-12, for ARR(M) and ARR(M-12) alike, so M&A never shows as expansion.\n+with acquisitions as (\n+    select * from {{ ref('reviewed_acquisitions') }}\n+),\n+\n+companies as (\n+    select * from {{ ref('int_hubspot_canonical_company') }}\n+)\n+\n+select\n+    acquired.parent_account_id,\n+    acquirer.parent_account_id as acquirer_parent_account_id,\n+    acquisitions.hubspot_company_id as acquired_company_id,\n+    acquisitions.acquirer_company_id,\n+    acquisitions.acquired_at,\n+    cast(date_trunc('month', acquisitions.acquired_at) + interval 12 month as date)\n+        as rollup_month_start\n+from acquisitions\n+join companies as acquired on acquired.hubspot_company_id = acquisitions.hubspot_company_id\n+join companies as acquirer on acquirer.hubspot_company_id = acquisitions.acquirer_company_id\n",
+      "additions": 24,
+      "deletions": 0
+    },
+    {
+      "path": "models/marts/fct_arr_monthly.sql",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_arr_monthly.sql\n+++ b/models/marts/fct_arr_monthly.sql\n@@ -4,6 +4,8 @@\n --   *_reported   at the month's own month-end rates (reported currency)\n --   arr, arr_committed, arr_usage   at the month-end rates of M-12 (constant currency: the\n --                governed basis of NRR); NULL in the first 12 months, which have no M-12\n+-- A parent account a reviewed acquisition took over counts in its acquirer's row from 12 months\n+-- after the month of the acquisition (int_parent_acquisitions, #19); until then it is its own.\n with months as (\n     select * from {{ ref('int_month_ends') }}\n ),\n@@ -14,11 +16,17 @@\n \n local_amounts as (\n     select\n-        amounts.*,\n+        amounts.* replace (\n+            coalesce(acquisitions.acquirer_parent_account_id, amounts.parent_account_id)\n+                as parent_account_id\n+        ),\n         current_rate.usd_per_unit as rate_reported,\n         prior_rate.usd_per_unit as rate_constant\n     from {{ ref('int_parent_arr_local_monthly') }} as amounts\n     join months using (month_index)\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on acquisitions.parent_account_id = amounts.parent_account_id\n+        and months.month_start >= acquisitions.rollup_month_start\n     join rates as current_rate\n         on current_rate.date_day = months.month_end and current_rate.currency = amounts.currency\n     left join months as prior_month on prior_month.month_index = months.month_index - 12\n",
+      "additions": 9,
+      "deletions": 1
+    },
+    {
+      "path": "models/marts/fct_nrr_account_month.sql",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_nrr_account_month.sql\n+++ b/models/marts/fct_nrr_account_month.sql\n@@ -8,6 +8,9 @@\n -- variants are plain sums: nrr = sum(retained_arr) / sum(base_arr). A parent paying for under 12\n -- months is outside the headline; its net expansion since first paid is measured at the rates of\n -- its first paid month and labelled not-in-headline.\n+-- Acquisitions (#19): the base of month M groups ARR(M-12) as the parents stand at M, so a\n+-- company counts under the parent it had at M-12 on both sides; an acquired parent account joins\n+-- its acquirer's base only once the acquisition is 12 months old, and M&A is never expansion.\n with arr as (\n     select * from {{ ref('fct_arr_monthly') }}\n ),\n@@ -20,6 +23,23 @@\n \n months as (\n     select * from {{ ref('int_month_ends') }}\n+),\n+\n+base as (\n+    -- ARR(M-12) of each parent as grouped at M: a parent account whose acquisition is 12 months\n+    -- old at M counts in its acquirer's base; every other parent is its own base\n+    select\n+        coalesce(acquisitions.acquirer_parent_account_id, prior.parent_account_id)\n+            as parent_account_id,\n+        months.month_index,\n+        cast(sum(prior.arr_reported) as decimal(18, 2)) as arr_reported,\n+        cast(sum(prior.arr_committed_reported) as decimal(18, 2)) as arr_committed_reported\n+    from arr as prior\n+    join months on months.month_index = prior.month_index + 12\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on acquisitions.parent_account_id = prior.parent_account_id\n+        and months.month_start >= acquisitions.rollup_month_start\n+    group by all\n ),\n \n first_paid as (\n@@ -61,9 +81,9 @@\n     join first_paid\n         on first_paid.parent_account_id = cur.parent_account_id\n         and first_paid.first_paid_index <= cur.month_index\n-    join arr as prior\n+    join base as prior\n         on prior.parent_account_id = cur.parent_account_id\n-        and prior.month_index = cur.month_index - 12\n+        and prior.month_index = cur.month_index\n     join arr as start_arr\n         on start_arr.parent_account_id = cur.parent_account_id\n         and start_arr.month_index = first_paid.first_paid_index\n",
+      "additions": 22,
+      "deletions": 2
+    },
+    {
+      "path": "models/intermediate/int_bridge_arr_monthly.sql",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_bridge_arr_monthly.sql\n+++ b/models/intermediate/int_bridge_arr_monthly.sql\n@@ -12,6 +12,8 @@\n --   6 usage      + rated usage, T3M x 4\n --   7 reseller   + reseller statements, net of margin\n --   8 governed   same amounts as 7; NRR reads it at constant currency (arr_constant)\n+-- From view 3 on, a parent account a reviewed acquisition took over counts under its acquirer\n+-- from 12 months after the month of the acquisition (int_parent_acquisitions, #19).\n with months as (\n     select * from {{ ref('int_month_ends') }}\n ),\n@@ -73,12 +75,26 @@\n     where atoms.usage_amount_minor <> 0\n ),\n \n+rolled_up as (\n+    -- parent views (3 on): the parent account as it stands at the month\n+    select\n+        spread.* replace (\n+            coalesce(acquisitions.acquirer_parent_account_id, spread.bridge_key) as bridge_key\n+        )\n+    from spread\n+    join months using (month_index)\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on spread.bridge_step >= 3\n+        and acquisitions.parent_account_id = spread.bridge_key\n+        and months.month_start >= acquisitions.rollup_month_start\n+),\n+\n local_amounts as (\n     select\n         bridge_step, bridge_view, bridge_key, currency, month_index,\n         sum(committed_arr_micro) as committed_arr_micro,\n         4 * sum(usage_amount_minor) as usage_arr_minor\n-    from spread\n+    from rolled_up\n     group by all\n ),\n \n",
+      "additions": 17,
+      "deletions": 1
+    },
+    {
+      "path": "models/marts/fct_nrr_bridge.sql",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_nrr_bridge.sql\n+++ b/models/marts/fct_nrr_bridge.sql\n@@ -2,15 +2,27 @@\n -- of each view of the naive -> governed bridge, and the points each step adds to the one before.\n -- Views 0-7 read both sides at their own month-end rates; view 8 (governed) reads M at the\n -- rates of M-12. Base: keys with ARR > 0 at M-12. naive nrr + sum(delta_pts) / 100 = governed nrr.\n+-- From view 3 on, the base of month M groups ARR(M-12) as the parent accounts stand at M, as\n+-- fct_nrr_account_month does (#19): an acquisition joins its acquirer's base once 12 months old.\n with bridge as (\n     select * from {{ ref('int_bridge_arr_monthly') }}\n ),\n \n base as (\n-    select bridge_step, bridge_view, bridge_key, month_index + 12 as month_index,\n-           arr_reported as base_arr\n+    select\n+        bridge.bridge_step,\n+        bridge.bridge_view,\n+        coalesce(acquisitions.acquirer_parent_account_id, bridge.bridge_key) as bridge_key,\n+        months.month_index,\n+        sum(bridge.arr_reported) as base_arr\n     from bridge\n+    join {{ ref('int_month_ends') }} as months on months.month_index = bridge.month_index + 12\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on bridge.bridge_step >= 3\n+        and acquisitions.parent_account_id = bridge.bridge_key\n+        and months.month_start >= acquisitions.rollup_month_start\n     where arr_reported > 0\n+    group by all\n ),\n \n retention as (\n",
+      "additions": 14,
+      "deletions": 2
+    },
+    {
+      "path": "models/intermediate/int_hubspot_canonical_company.yml",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_hubspot_canonical_company.yml\n+++ b/models/intermediate/int_hubspot_canonical_company.yml\n@@ -19,6 +19,11 @@\n               chosen: metadata key -> email domain -> reviewed override, then duplicate folds and the top of the parent chain\n               evidence: contract\n               detail: 'Locked in #1 (Account spine); rules in docs/requests/001-raw-sources.md.'\n+              column: parent_account_id\n+            - decision: Acquisitions\n+              chosen: 'the parent chain stops at a company in reviewed_acquisitions: it is its own parent account; an unreviewed re-parent is still followed (the locked spine rule)'\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n               column: parent_account_id\n     columns:\n       - name: hubspot_company_id\n",
+      "additions": 5,
+      "deletions": 0
+    },
+    {
+      "path": "models/intermediate/int_parent_acquisitions.yml",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/intermediate/int_parent_acquisitions.yml\n@@ -0,0 +1,73 @@\n+version: 2\n+\n+models:\n+  - name: int_parent_acquisitions\n+    description: 'One row per parent account a reviewed acquisition took over: its acquirer''s parent account, the acquisition date and the first month its ARR counts under the acquirer (12 months after the month of the acquisition).'\n+    config:\n+      meta:\n+        dex:\n+          grain:\n+            - parent_account_id\n+          population:\n+            rule: Every row of reviewed_acquisitions whose acquired company and acquirer are both HubSpot companies; empty while no acquisition is reviewed.\n+          assumptions:\n+            - decision: Acquisitions\n+              chosen: the acquired ARR rolls into the acquirer from the month 12 months after the month of the acquisition\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: rollup_month_start\n+            - decision: One acquisition per parent account\n+              chosen: a parent account is acquired at most once (the grain); an acquirer that is itself acquired later is not chained\n+              evidence: default\n+              detail: No reviewed acquisition is chained; the grain test fails if one ever is.\n+              column: parent_account_id\n+    columns:\n+      - name: parent_account_id\n+        description: The acquired company's own parent account (the spine stops climbing at it).\n+        config:\n+          meta:\n+            dex:\n+              role: key\n+        data_tests:\n+          - unique:\n+              config:\n+                meta:\n+                  disable_test_samples: true\n+                  dex:\n+                    claim: f1c33858370f960a\n+          - not_null:\n+              config:\n+                meta:\n+                  disable_test_samples: true\n+                  dex:\n+                    claim: b2be9ce5a1ebcb0e\n+      - name: acquirer_parent_account_id\n+        description: The acquirer's parent account.\n+        config:\n+          meta:\n+            dex:\n+              role: foreign_key\n+      - name: acquired_company_id\n+        description: HubSpot Record ID of the acquired company, as reviewed.\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n+      - name: acquirer_company_id\n+        description: HubSpot Record ID of the acquirer, as reviewed.\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n+      - name: acquired_at\n+        description: Date of the acquisition, as reviewed.\n+        config:\n+          meta:\n+            dex:\n+              role: time\n+      - name: rollup_month_start\n+        description: 'First day of the first month whose NRR counts the acquired ARR under the acquirer: the month of the acquisition plus 12 months.'\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n",
+      "additions": 73,
+      "deletions": 0
+    },
+    {
+      "path": "models/marts/fct_arr_monthly.yml",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_arr_monthly.yml\n+++ b/models/marts/fct_arr_monthly.yml\n@@ -13,7 +13,7 @@\n             rule: Paying parents (ARR > 0 in some month) x every calendar month.\n           assumptions:\n             - decision: Population\n-              chosen: 'paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)'\n+              chosen: paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)\n               evidence: contract\n               detail: '#1 locked: NRR is a monthly series at the parent account, ARR(M) vs ARR(M-12); docs/requests/005-revenue-and-arr.md. A month without ARR is a 0 balance, not a missing row.'\n               column: parent_account_id\n@@ -25,6 +25,11 @@\n               chosen: 'dense: every calendar month, 0 before the first and after the last paid month'\n               evidence: default\n               detail: Counts and movements read zeros, not missing rows.\n+              column: parent_account_id\n+            - decision: Acquisitions\n+              chosen: an acquired parent account's balance counts in its acquirer's row from 12 months after the month of the acquisition; before that it is its own row\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n               column: parent_account_id\n     columns:\n       - name: parent_account_id\n",
+      "additions": 6,
+      "deletions": 1
+    },
+    {
+      "path": "models/marts/fct_nrr_account_month.yml",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_nrr_account_month.yml\n+++ b/models/marts/fct_nrr_account_month.yml\n@@ -27,6 +27,16 @@\n               evidence: request\n               detail: '#4 BR-5: grain parent_account_id, month_end with base at M-12; a parent leaves the base 12 months after it churns.'\n               column: parent_account_id\n+            - decision: Acquisitions\n+              chosen: the base of month M is ARR(M-12) grouped as the parents stand at M, so a company counts under its M-12 parent on both sides\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: base_arr\n+            - decision: Summing month-end balances in the base\n+              chosen: SUM(arr_reported) and SUM(arr_committed_reported) add balances of different parent accounts at one month-end (grouped by parent and month), never one parent across months\n+              evidence: contract\n+              detail: 'fct_arr_monthly declares both semi_additive: they add across entities, not across time. With no reviewed acquisition each group holds one row.'\n+              column: arr_committed_reported\n     columns:\n       - name: parent_account_id\n         description: Parent account.\n",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "path": "models/intermediate/int_bridge_arr_monthly.yml",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_bridge_arr_monthly.yml\n+++ b/models/intermediate/int_bridge_arr_monthly.yml\n@@ -18,6 +18,11 @@\n               evidence: contract\n               detail: '#1 Naive -> governed bridge; reference implementation in choam_nrr.generator.metrics.'\n               column: bridge_step\n+            - decision: Acquisitions\n+              chosen: views 3-8 key a parent account by its parent as it stands at the month, as fct_arr_monthly\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: bridge_key\n     columns:\n       - name: bridge_step\n         description: 0 naive .. 8 governed.\n",
+      "additions": 5,
+      "deletions": 0
+    },
+    {
+      "path": "models/marts/fct_nrr_bridge.yml",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_nrr_bridge.yml\n+++ b/models/marts/fct_nrr_bridge.yml\n@@ -16,6 +16,26 @@\n               evidence: contract\n               detail: '#1 Naive -> governed bridge.'\n               column: bridge_step\n+            - decision: Acquisitions\n+              chosen: views 3-8 group the M-12 base as the parent accounts stand at M, as fct_nrr_account_month\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: eligible_keys\n+            - decision: 'Acquisitions: the base key'\n+              chosen: a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: bridge_key\n+            - decision: 'Acquisitions: the base amount'\n+              chosen: the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group\n+              evidence: request\n+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'\n+              column: base_arr\n+            - decision: Base months\n+              chosen: the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream\n+              evidence: precedent\n+              detail: retention joined int_month_ends on the same month_index before; the result is unchanged.\n+              column: month_index\n     columns:\n       - name: bridge_row_id\n         description: md5 of month index | bridge step.\n",
+      "additions": 20,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

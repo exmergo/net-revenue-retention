@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p423e10ac4b",
+    "intent": "BR-10 (#19): the reviewed acquisitions seed. One row per acquired HubSpot company, its acquirer and the acquisition date; empty while none is reviewed",
+    "edit_count": 1,
+    "paths": [
+      "seeds/_seeds.yml"
+    ],
+    "plan_path": ".dex/plans/p423e10ac4b.json",
+    "decisions": [],
+    "next": "review the diffs, then `transform apply p423e10ac4b`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "1 edit matches the tree and was skipped: seeds/reviewed_acquisitions.csv"
+  ],
+  "diffs": [
+    {
+      "path": "seeds/_seeds.yml",
+      "op": "update",
+      "unified": "--- a/seeds/_seeds.yml\n+++ b/seeds/_seeds.yml\n@@ -40,3 +40,17 @@\n         child_companies: integer\n         reviewed_by: varchar\n         reviewed_at: date\n+  - name: reviewed_acquisitions\n+    description: >\n+      The acquisitions finance reviewed (#19, locked on #1): one row per acquired HubSpot company,\n+      with its acquirer and the date of the acquisition. The spine stops climbing at an acquired\n+      company: it stays its own parent account until the acquisition is 12 months old, then its\n+      ARR counts in the acquirer's NRR. A re-parent in HubSpot with no row here is not reviewed,\n+      and keeps the locked spine rule (the current parent).\n+    config:\n+      column_types:\n+        hubspot_company_id: varchar\n+        acquirer_company_id: varchar\n+        acquired_at: date\n+        reviewed_by: varchar\n+        reviewed_at: date\n",
+      "additions": 14,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

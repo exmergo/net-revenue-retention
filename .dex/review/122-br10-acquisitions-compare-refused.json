@@ -1,0 +1,309 @@
+{
+  "note": "dex transform compare p5e441c872f --model <m>, for each model the plan rewrites: every one not_checked (firewall_refused), because the spine's recursive CTE fold_walk reads as an unprofiled relation",
+  "comparisons": {
+    "int_hubspot_canonical_company": {
+      "status": "ok",
+      "data": {
+        "plan_id": "p5e441c872f",
+        "model": "int_hubspot_canonical_company",
+        "target": "dev",
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "detail": "'fold_walk' is not in the exploration cache; run `explore map` (or `explore profile fold_walk`) first so its columns and PII flags are known",
+        "compared_at": "2026-12-03T20:52:48.256543+00:00",
+        "baseline_compiled": "e84c7357329f7028",
+        "proposed_compiled": "271390a4acd5c8f9",
+        "input_scope": [
+          "analytics.main.account_overrides",
+          "analytics.main.reviewed_acquisitions",
+          "analytics.main.stg_hubspot__companies"
+        ],
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        },
+        "schema": {
+          "only_in_left": [],
+          "only_in_right": [],
+          "type_mismatches": [],
+          "accepted_type_changes": []
+        },
+        "multiset": null,
+        "key_columns": [
+          "hubspot_company_id"
+        ],
+        "key_source": "declaration",
+        "keyed": null,
+        "keyed_reason": null,
+        "profiled_on_demand": []
+      },
+      "connection": {
+        "connector": "duckdb",
+        "target": {
+          "path": "warehouse/analytics.duckdb"
+        },
+        "source": ".dex/config.yml"
+      },
+      "cost": {
+        "paradigm": "free_local",
+        "estimate": null,
+        "ceiling": null,
+        "estimate_quality": null,
+        "unit": null,
+        "unpriced": null
+      },
+      "warnings": [],
+      "diffs": [],
+      "errors": [],
+      "reason": null
+    },
+    "fct_arr_monthly": {
+      "status": "ok",
+      "data": {
+        "plan_id": "p5e441c872f",
+        "model": "fct_arr_monthly",
+        "target": "dev",
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "detail": "'fold_walk' is not in the exploration cache; run `explore map` (or `explore profile fold_walk`) first so its columns and PII flags are known",
+        "compared_at": "2026-12-03T20:52:53.671259+00:00",
+        "baseline_compiled": "0d892e7077bbfd10",
+        "proposed_compiled": "9da47e40e4706b3a",
+        "input_scope": [
+          "analytics.main.account_overrides",
+          "analytics.main.int_month_ends",
+          "analytics.main.int_parent_arr_local_monthly",
+          "analytics.main.reviewed_acquisitions",
+          "analytics.main.stg_fx_daily",
+          "analytics.main.stg_hubspot__companies"
+        ],
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        },
+        "schema": {
+          "only_in_left": [],
+          "only_in_right": [],
+          "type_mismatches": [],
+          "accepted_type_changes": []
+        },
+        "multiset": null,
+        "key_columns": [
+          "parent_account_id",
+          "month_end"
+        ],
+        "key_source": "declaration",
+        "keyed": null,
+        "keyed_reason": null,
+        "profiled_on_demand": []
+      },
+      "connection": {
+        "connector": "duckdb",
+        "target": {
+          "path": "warehouse/analytics.duckdb"
+        },
+        "source": ".dex/config.yml"
+      },
+      "cost": {
+        "paradigm": "free_local",
+        "estimate": null,
+        "ceiling": null,
+        "estimate_quality": null,
+        "unit": null,
+        "unpriced": null
+      },
+      "warnings": [],
+      "diffs": [],
+      "errors": [],
+      "reason": null
+    },
+    "fct_nrr_account_month": {
+      "status": "ok",
+      "data": {
+        "plan_id": "p5e441c872f",
+        "model": "fct_nrr_account_month",
+        "target": "dev",
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "detail": "'fold_walk' is not in the exploration cache; run `explore map` (or `explore profile fold_walk`) first so its columns and PII flags are known",
+        "compared_at": "2026-12-03T20:52:59.126952+00:00",
+        "baseline_compiled": "5f07874c6fc661ab",
+        "proposed_compiled": "64f807a4eb5fbd06",
+        "input_scope": [
+          "analytics.main.account_overrides",
+          "analytics.main.dim_parent_account",
+          "analytics.main.int_month_ends",
+          "analytics.main.int_parent_arr_local_monthly",
+          "analytics.main.reviewed_acquisitions",
+          "analytics.main.stg_fx_daily",
+          "analytics.main.stg_hubspot__companies"
+        ],
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        },
+        "schema": {
+          "only_in_left": [],
+          "only_in_right": [],
+          "type_mismatches": [],
+          "accepted_type_changes": []
+        },
+        "multiset": null,
+        "key_columns": [
+          "parent_account_id",
+          "month_end"
+        ],
+        "key_source": "declaration",
+        "keyed": null,
+        "keyed_reason": null,
+        "profiled_on_demand": []
+      },
+      "connection": {
+        "connector": "duckdb",
+        "target": {
+          "path": "warehouse/analytics.duckdb"
+        },
+        "source": ".dex/config.yml"
+      },
+      "cost": {
+        "paradigm": "free_local",
+        "estimate": null,
+        "ceiling": null,
+        "estimate_quality": null,
+        "unit": null,
+        "unpriced": null
+      },
+      "warnings": [],
+      "diffs": [],
+      "errors": [],
+      "reason": null
+    },
+    "int_bridge_arr_monthly": {
+      "status": "ok",
+      "data": {
+        "plan_id": "p5e441c872f",
+        "model": "int_bridge_arr_monthly",
+        "target": "dev",
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "detail": "'fold_walk' is not in the exploration cache; run `explore map` (or `explore profile fold_walk`) first so its columns and PII flags are known",
+        "compared_at": "2026-12-03T20:53:04.553668+00:00",
+        "baseline_compiled": "5de0845ce3ebce12",
+        "proposed_compiled": "ae018eaf2040fed8",
+        "input_scope": [
+          "analytics.main.account_overrides",
+          "analytics.main.int_month_ends",
+          "analytics.main.int_revenue_lines",
+          "analytics.main.int_subscription_arr_monthly",
+          "analytics.main.reviewed_acquisitions",
+          "analytics.main.stg_fx_daily",
+          "analytics.main.stg_hubspot__companies"
+        ],
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        },
+        "schema": {
+          "only_in_left": [],
+          "only_in_right": [],
+          "type_mismatches": [],
+          "accepted_type_changes": []
+        },
+        "multiset": null,
+        "key_columns": [
+          "bridge_step",
+          "bridge_key",
+          "month_index"
+        ],
+        "key_source": "declaration",
+        "keyed": null,
+        "keyed_reason": null,
+        "profiled_on_demand": []
+      },
+      "connection": {
+        "connector": "duckdb",
+        "target": {
+          "path": "warehouse/analytics.duckdb"
+        },
+        "source": ".dex/config.yml"
+      },
+      "cost": {
+        "paradigm": "free_local",
+        "estimate": null,
+        "ceiling": null,
+        "estimate_quality": null,
+        "unit": null,
+        "unpriced": null
+      },
+      "warnings": [],
+      "diffs": [],
+      "errors": [],
+      "reason": null
+    },
+    "fct_nrr_bridge": {
+      "status": "ok",
+      "data": {
+        "plan_id": "p5e441c872f",
+        "model": "fct_nrr_bridge",
+        "target": "dev",
+        "status": "not_checked",
+        "reason_code": "firewall_refused",
+        "detail": "'fold_walk' is not in the exploration cache; run `explore map` (or `explore profile fold_walk`) first so its columns and PII flags are known",
+        "compared_at": "2026-12-03T20:53:10.110294+00:00",
+        "baseline_compiled": "7eb86903ba0f1e24",
+        "proposed_compiled": "a1aba06f5c32ca87",
+        "input_scope": [
+          "analytics.main.account_overrides",
+          "analytics.main.int_month_ends",
+          "analytics.main.int_revenue_lines",
+          "analytics.main.int_subscription_arr_monthly",
+          "analytics.main.reviewed_acquisitions",
+          "analytics.main.stg_fx_daily",
+          "analytics.main.stg_hubspot__companies"
+        ],
+        "inputs_built_by": {
+          "invocation_id": "26df65ae-ef7e-4435-a25d-c292c2ed45c6",
+          "generated_at": "2026-12-03T20:52:18.987838Z",
+          "cold": false
+        },
+        "schema": {
+          "only_in_left": [],
+          "only_in_right": [],
+          "type_mismatches": [],
+          "accepted_type_changes": []
+        },
+        "multiset": null,
+        "key_columns": [
+          "bridge_row_id"
+        ],
+        "key_source": "declaration",
+        "keyed": null,
+        "keyed_reason": null,
+        "profiled_on_demand": []
+      },
+      "connection": {
+        "connector": "duckdb",
+        "target": {
+          "path": "warehouse/analytics.duckdb"
+        },
+        "source": ".dex/config.yml"
+      },
+      "cost": {
+        "paradigm": "free_local",
+        "estimate": null,
+        "ceiling": null,
+        "estimate_quality": null,
+        "unit": null,
+        "unpriced": null
+      },
+      "warnings": [],
+      "diffs": [],
+      "errors": [],
+      "reason": null
+    }
+  }
+}

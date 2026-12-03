@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: int_parent_acquisitions
+    description: 'One row per parent account a reviewed acquisition took over: its acquirer''s parent account, the acquisition date and the first month its ARR counts under the acquirer (12 months after the month of the acquisition).'
+    config:
+      meta:
+        dex:
+          grain:
+            - parent_account_id
+          population:
+            rule: Every row of reviewed_acquisitions whose acquired company and acquirer are both HubSpot companies; empty while no acquisition is reviewed.
+          assumptions:
+            - decision: Acquisitions
+              chosen: the acquired ARR rolls into the acquirer from the month 12 months after the month of the acquisition
+              evidence: request
+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'
+              column: rollup_month_start
+            - decision: One acquisition per parent account
+              chosen: a parent account is acquired at most once (the grain); an acquirer that is itself acquired later is not chained
+              evidence: default
+              detail: No reviewed acquisition is chained; the grain test fails if one ever is.
+              column: parent_account_id
+    columns:
+      - name: parent_account_id
+        description: The acquired company's own parent account (the spine stops climbing at it).
+        config:
+          meta:
+            dex:
+              role: key
+        data_tests:
+          - unique:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: f1c33858370f960a
+          - not_null:
+              config:
+                meta:
+                  disable_test_samples: true
+                  dex:
+                    claim: b2be9ce5a1ebcb0e
+      - name: acquirer_parent_account_id
+        description: The acquirer's parent account.
+        config:
+          meta:
+            dex:
+              role: foreign_key
+      - name: acquired_company_id
+        description: HubSpot Record ID of the acquired company, as reviewed.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: acquirer_company_id
+        description: HubSpot Record ID of the acquirer, as reviewed.
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: acquired_at
+        description: Date of the acquisition, as reviewed.
+        config:
+          meta:
+            dex:
+              role: time
+      - name: rollup_month_start
+        description: 'First day of the first month whose NRR counts the acquired ARR under the acquirer: the month of the acquisition plus 12 months.'
+        config:
+          meta:
+            dex:
+              role: attribute

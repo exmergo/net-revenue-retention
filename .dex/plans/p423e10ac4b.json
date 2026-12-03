@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "plan_id": "p423e10ac4b",
+  "created_at": "2026-12-03T20:52:09.801767+00:00",
+  "intent": "BR-10 (#19): the reviewed acquisitions seed. One row per acquired HubSpot company, its acquirer and the acquisition date; empty while none is reviewed",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "seeds/_seeds.yml",
+      "new_content": "version: 2\n\nseeds:\n  - name: account_overrides\n    description: >\n      The RevOps-reviewed mapping sheet, emitted by the generator: spine step 3 for Stripe customers\n      (`stripe_customer`), duplicate HubSpot records folded into their canonical company\n      (`hubspot_company`), and reseller end-customer names (`reseller_customer`, keyed\n      `<reseller>|<raw name>`).\n    config:\n      column_types:\n        source: varchar\n        source_key: varchar\n        hubspot_company_id: varchar\n        reason: varchar\n        reviewed_by: varchar\n        reviewed_at: date\n  - name: plan_catalog\n    description: >\n      Price catalogue: tier, component, included agent-compute credits per month for platform\n      prices, and the overage price per 1,000 credits per tier and currency (minor units).\n    config:\n      column_types:\n        price_id: varchar\n        tier: varchar\n        component: varchar\n        billing_interval: varchar\n        currency: varchar\n        unit_amount: bigint\n        included_credits_per_month: bigint\n        overage_per_1k_credits: bigint\n  - name: reviewed_parent_companies\n    description: >\n      The corporate groups finance reviewed for the published numbers, emitted by the generator:\n      every HubSpot company that is another company's parent at export, with its number of child\n      companies. A parent not listed here is a hierarchy nobody reviewed yet.\n    config:\n      column_types:\n        hubspot_company_id: varchar\n        child_companies: integer\n        reviewed_by: varchar\n        reviewed_at: date\n  - name: reviewed_acquisitions\n    description: >\n      The acquisitions finance reviewed (#19, locked on #1): one row per acquired HubSpot company,\n      with its acquirer and the date of the acquisition. The spine stops climbing at an acquired\n      company: it stays its own parent account until the acquisition is 12 months old, then its\n      ARR counts in the acquirer's NRR. A re-parent in HubSpot with no row here is not reviewed,\n      and keeps the locked spine rule (the current parent).\n    config:\n      column_types:\n        hubspot_company_id: varchar\n        acquirer_company_id: varchar\n        acquired_at: date\n        reviewed_by: varchar\n        reviewed_at: date\n",
+      "old_content_hash": "7a712d41fdd10e8c663bc9706076965abfdc89ac2993bf99dcc68dea3f25e349",
+      "op": "upsert",
+      "kind": "schema_yml"
+    }
+  ],
+  "applied_at": "2026-12-03T20:52:14.061331+00:00",
+  "refactor_models": null,
+  "refactor_baseline_ready": null,
+  "comparisons": {},
+  "identifier_conversions": null,
+  "change_scope": null,
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": null,
+  "retirement": null,
+  "toggle": null
+}

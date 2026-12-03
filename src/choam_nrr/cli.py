@@ -71,7 +71,13 @@ def _check(args) -> int:
 def _drift(args) -> int:
     from choam_nrr.drift import run
 
-    record = run(args.root, args.month, tree=args.out, warehouse=args.warehouse)
+    record = run(
+        args.root,
+        args.month,
+        tree=args.out,
+        warehouse=args.warehouse,
+        resolve_decisions=args.resolve,
+    )
     print(json.dumps(record["summary"], indent=2))
     return 0 if record["summary"]["held"] else 1
 
@@ -191,6 +197,12 @@ def main(argv: list[str] | None = None) -> int:
     dr.add_argument("--warehouse", default=None, help="baseline DuckDB file (default: as for load)")
     dr.add_argument(
         "--out", default=None, help="where the month lands (default: .data/drift-<month>)"
+    )
+    dr.add_argument(
+        "--resolve",
+        action="store_true",
+        help="then build the month as landed and again after finance's review of the decided "
+        "findings (#13): every month closed before it must read exactly as before",
     )
     dr.set_defaults(func=_drift)
     qs = sub.add_parser("questions", help="list the question recipes")

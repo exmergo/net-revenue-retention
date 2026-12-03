@@ -1,12 +1,13 @@
--- One row per spine Stripe customer x service month with rated usage (minor units of the
+-- One row per spine Stripe customer x usage month with rated usage (minor units of the
 -- customer's currency), rated from metering, not from invoices: billable credits of the
--- customer's workspaces by event date (all ingested rows; promo credits excluded), less the
+-- customer's workspaces by booked month (the event month while it is open; credits that arrive
+-- after its close count in the month they arrive, #19; promo credits excluded), less the
 -- included credits of the latest platform item overlapping the month (by creation, then id),
 -- priced per 1,000 credits at that tier's overage price, rounded half up. Rows with 0 are dropped.
 with billable as (
     select
         workspaces.stripe_customer_id,
-        cast(date_trunc('month', usage.event_date) as date) as month_start,
+        cast(usage.booked_month as date) as month_start,
         sum(usage.credits) as billable_credits
     from {{ ref('stg_usage_daily') }} as usage
     join {{ ref('int_stripe_workspace_map') }} as workspaces using (workspace_id)

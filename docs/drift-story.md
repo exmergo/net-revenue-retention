@@ -1,9 +1,9 @@
 # The November drift story
 
-**Dex Enterprise's Drift Check, run by hand with open-source Dex.** October 2026 is closed and
+**Dex Enterprise's Drift Check, run by hand with open-source Dex.** October 2026 is
 published: governed NRR 117.0%. Then November's exports land, with four changes nobody announced.
-This is what `dex maintain` saw, what it proposed, what we fixed, what we escalated, and what we
-accepted as the new normal. Phase 5 of the [master plan](https://github.com/exmergo/net-revenue-retention/issues/1),
+This is what `dex maintain` saw, what it proposed, what we fixed, what we escalated, how the
+escalated decisions were made and applied, and what we accepted as the new normal. Phase 5 of the [master plan](https://github.com/exmergo/net-revenue-retention/issues/1),
 issue [#6](https://github.com/exmergo/net-revenue-retention/issues/6).
 
 Every number below comes from an envelope saved in [`.dex/review/`](../.dex/review/README.md)
@@ -118,22 +118,70 @@ because a locked definition does not settle them:
 | Acquisitions: restate history, or count from the acquisition? | the locked spine follows HubSpot's current parent, which restates every month; standard investor practice excludes M&A from NRR expansion | NRR 117.0% → **119.9%** (+2.9 pts), committed 104.0% → 106.6% |
 | A closed month re-delivered: restate or freeze? | the precedent replaces a restated period; whether a published month may move at all is a reporting policy | NRR 117.0% → 117.1% (+0.1 pt), ARR +$3,517 |
 
-Until #13 is decided, both coverage contracts warn in every build: 12 uncatalogued items and 2
-companies under unreviewed groups.
+Until #13 was decided ([section 6](#6-decided)), both coverage contracts warned in every
+build: 12 uncatalogued items and 2 companies under unreviewed groups.
 
 ## 5. The new baseline
 
 Accepted only after that review: BR-9 applied and built on the November warehouse (validated;
-only the Standing Violation and the two coverage warnings warn; the closed October now reads
+only the Standing Violation and the two coverage warnings warn; October, still open, now reads
 NRR 120.0%, both restatements together), then re-measured and re-pinned
 in a workspace pointed at it (`.dex/review/98`–`103`). Its `maintain check` reports only the
-three Standing Findings: the open decisions are now part of the accepted state, as measured
-orphans (0.91% and 5.88%), and a December check would report them only if they grew.
+three Standing Findings: the open decisions were part of the accepted state, as measured
+orphans (0.91% and 5.88%), and a December check would have reported them only if they grew.
+Section 6 replaces this baseline with one that has no orphans (`.dex/review/139`–`143`).
 
-The repository's own `.dex/snapshot.json` stays the **October** baseline, re-pinned after BR-9
-so it fingerprints the reconciled project (`104`–`108`), because the committed sources and the
-published headline are October's. The November baseline lives in the evidence. Against the
+The repository's own `.dex/snapshot.json` stays the **October** baseline. It was re-pinned
+after BR-9 so it fingerprints the reconciled project (`104`–`108`), and again after BR-10
+(`131`–`135`), because the committed sources and the published headline are October's. The November baseline lives in the evidence. Against the
 committed one, `choam-nrr drift` now reports the four planted findings and no consequence (`109`).
+
+## 6. Decided
+
+An escalation is only useful if someone decides. The three decisions were made on the
+[master plan](https://github.com/exmergo/net-revenue-retention/issues/1) and written as one
+Build Request, [#19](https://github.com/exmergo/net-revenue-retention/issues/19), in Dex
+Enterprise's format. BR-10 applied them through `dex transform`
+([014](requests/014-november-decisions.md)):
+
+| Finding | Decided | What changed |
+|---|---|---|
+| Agent seat | Committed ARR, counted as a seat | No model: committed ARR already counts every recurring price. Finance catalogues the three prices |
+| Acquisitions | Effective-dated: in the NRR of month M a company counts under the parent it had at M−12 | A reviewed seed, `reviewed_acquisitions`; the spine stops at an acquired company, which rolls into its acquirer 12 months after the acquisition |
+| Re-delivered September | Frozen: a month closes at the end of day 7 of the next one | `stg_usage_daily` books each late delivery's change in the month it arrives |
+
+Every rewrite was held to October before it landed: identical row for row, the headline still
+117.0%. Then the decided project replays November in two steps:
+`uv run --frozen choam-nrr drift --resolve`.
+
+| | As November lands | After finance's review |
+|---|---|---|
+| What finance reviewed | nothing yet | the three Agent-seat prices (catalogued as seats), the two re-parents (acquisitions dated 1 November 2026) |
+| Coverage contracts | warn: 12 items, 2 companies | pass |
+| October 2026 NRR | 119.9% | **117.0%** |
+| Committed NRR | 106.6% | 104.0% |
+| Parent accounts | 234 | 236 |
+| June 2024 to September 2026 | unchanged | unchanged, to the cent |
+
+As landed, the rules already hold where nothing needs a review. September's re-delivery is
+booked in November: 2,614 workspace-days the pipeline had dropped, 582,596 credits, counted when
+they arrived. As a restatement they would have added $3,008.76 to October's ARR. The two
+re-parents still restate history, because nobody has reviewed them: an unreviewed hierarchy keeps
+the locked spine rule, and the contract keeps warning. Once finance records them as acquisitions
+dated 1 November, each acquired company is its own parent account until November 2027. October
+reads 117.0% again, and M&A never shows as expansion.
+
+One month did move, by design. October was still open when November landed: it closed at the
+end of 7 November. It took its own 12 late rows, delivered by 5 November, which added $508.52 of
+usage ARR (117.00% → 117.01%). That is what a close window is for. Its base, committed ARR, GRR
+and parent counts did not move.
+
+The rollup itself (an acquisition older than a year) is reached by no month of the calendar, so
+the test suite dates the same acquisitions 1 June 2025. October then reads exactly like the
+restatement (119.9%, 234 parents), and the bridge and movement tie-outs still hold.
+
+The accepted November baseline now carries no orphan at all: `maintain check` reports only the
+Standing Findings. The committed October baseline was re-pinned on the decided project.
 
 ## What this shows
 
@@ -147,3 +195,7 @@ committed one, `choam-nrr drift` now reports the four planted findings and no co
 - **The dangerous drift was the quiet one.** The two changes that move the published October
   number, the re-parenting (+2.9 pts) and the backfill (+0.1 pt), pass every dbt test. Only the
   baseline's contracts and volume caught them, and neither is a fix: both are decisions.
+- **A decision is a rule plus a review.** The rules (freeze at close, effective-dated
+  acquisitions) went into the models once, through Dex, and were held to October row for row.
+  What finance reviewed each month (a price, an acquisition date) lives in seeds. The same
+  November moved the headline 2.9 points before the review and not at all after it.

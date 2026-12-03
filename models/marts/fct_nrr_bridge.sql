@@ -2,15 +2,27 @@
 -- of each view of the naive -> governed bridge, and the points each step adds to the one before.
 -- Views 0-7 read both sides at their own month-end rates; view 8 (governed) reads M at the
 -- rates of M-12. Base: keys with ARR > 0 at M-12. naive nrr + sum(delta_pts) / 100 = governed nrr.
+-- From view 3 on, the base of month M groups ARR(M-12) as the parent accounts stand at M, as
+-- fct_nrr_account_month does (#19): an acquisition joins its acquirer's base once 12 months old.
 with bridge as (
     select * from {{ ref('int_bridge_arr_monthly') }}
 ),
 
 base as (
-    select bridge_step, bridge_view, bridge_key, month_index + 12 as month_index,
-           arr_reported as base_arr
+    select
+        bridge.bridge_step,
+        bridge.bridge_view,
+        coalesce(acquisitions.acquirer_parent_account_id, bridge.bridge_key) as bridge_key,
+        months.month_index,
+        sum(bridge.arr_reported) as base_arr
     from bridge
+    join {{ ref('int_month_ends') }} as months on months.month_index = bridge.month_index + 12
+    left join {{ ref('int_parent_acquisitions') }} as acquisitions
+        on bridge.bridge_step >= 3
+        and acquisitions.parent_account_id = bridge.bridge_key
+        and months.month_start >= acquisitions.rollup_month_start
     where arr_reported > 0
+    group by all
 ),
 
 retention as (

@@ -16,6 +16,26 @@ models:
               evidence: contract
               detail: '#1 Naive -> governed bridge.'
               column: bridge_step
+            - decision: Acquisitions
+              chosen: views 3-8 group the M-12 base as the parent accounts stand at M, as fct_nrr_account_month
+              evidence: request
+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'
+              column: eligible_keys
+            - decision: 'Acquisitions: the base key'
+              chosen: a parent account rolled into its acquirer at M is keyed by the acquirer (coalesce; a key is never NULL)
+              evidence: request
+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'
+              column: bridge_key
+            - decision: 'Acquisitions: the base amount'
+              chosen: the base sums the M-12 ARR of every key that stands under one key at M; with no acquisition each key is its own group
+              evidence: request
+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'
+              column: base_arr
+            - decision: Base months
+              chosen: the base reads the month M = M-12 + 12 inside the calendar (joined to int_month_ends), as retention already did downstream
+              evidence: precedent
+              detail: retention joined int_month_ends on the same month_index before; the result is unchanged.
+              column: month_index
     columns:
       - name: bridge_row_id
         description: md5 of month index | bridge step.

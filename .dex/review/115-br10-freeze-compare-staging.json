@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p8eb386fab7",
+    "model": "stg_usage_daily",
+    "target": "dev",
+    "status": "unexpected",
+    "reason_code": "unexpected_change",
+    "detail": null,
+    "compared_at": "2026-12-03T20:47:32.450901+00:00",
+    "baseline_compiled": "cadd7f54ab653259",
+    "proposed_compiled": "854ed9f4d3c6078d",
+    "input_scope": [
+      "analytics.raw.usage_daily"
+    ],
+    "inputs_built_by": null,
+    "schema": {
+      "only_in_left": [],
+      "only_in_right": [
+        {
+          "name": "booked_month",
+          "type_name": "DATE"
+        }
+      ],
+      "type_mismatches": [],
+      "accepted_type_changes": []
+    },
+    "multiset": null,
+    "key_columns": [
+      "workspace_id",
+      "event_date",
+      "credit_type"
+    ],
+    "key_source": "request",
+    "keyed": null,
+    "keyed_reason": null,
+    "expectation": {
+      "stated": {
+        "added": "none",
+        "removed": "none",
+        "changed_columns": [
+          "booked_month"
+        ],
+        "key": "unchanged"
+      },
+      "verdict": "unexpected",
+      "findings": [
+        "schema_changed"
+      ],
+      "unit": "rows",
+      "added": {
+        "total": 0,
+        "matching": 0,
+        "unexpected": 0
+      },
+      "removed": {
+        "total": 0,
+        "matching": 0,
+        "unexpected": 0
+      },
+      "grain": {},
+      "notes": [
+        "the output columns or their types changed, which no clause of an expectation allows; state a rename with --map or a type change with --accept-type"
+      ]
+    },
+    "profiled_on_demand": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

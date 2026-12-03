@@ -13,7 +13,7 @@ models:
             rule: Paying parents (ARR > 0 in some month) x every calendar month.
           assumptions:
             - decision: Population
-              chosen: 'paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)'
+              chosen: paying parents (ARR > 0 in some month) x every calendar month, dense; not only the parent x month pairs with local amounts (int_parent_arr_local_monthly is an input, not its parent)
               evidence: contract
               detail: '#1 locked: NRR is a monthly series at the parent account, ARR(M) vs ARR(M-12); docs/requests/005-revenue-and-arr.md. A month without ARR is a 0 balance, not a missing row.'
               column: parent_account_id
@@ -25,6 +25,11 @@ models:
               chosen: 'dense: every calendar month, 0 before the first and after the last paid month'
               evidence: default
               detail: Counts and movements read zeros, not missing rows.
+              column: parent_account_id
+            - decision: Acquisitions
+              chosen: an acquired parent account's balance counts in its acquirer's row from 12 months after the month of the acquisition; before that it is its own row
+              evidence: request
+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'
               column: parent_account_id
     columns:
       - name: parent_account_id

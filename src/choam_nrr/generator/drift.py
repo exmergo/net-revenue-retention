@@ -328,6 +328,72 @@ def _usage(root: Path, month: str, seed: int) -> dict:
 # ------------------------------------------------------------------------------------------
 
 
+# ------------------------------------------------------------------------------------------
+# the review that closes #13
+# ------------------------------------------------------------------------------------------
+
+# The decisions locked on #1 for #13 (implemented by #19) settle how each finding counts; what
+# is left is finance's review of the November data, which these rows record. The rules live in
+# the models; the reviewed facts live in the seeds, as every review before them.
+DECIDED_AT = "2026-12-03"
+ACQUIRED_AT = "2026-11-01"
+REVIEWER = "finance"
+
+
+def _append_csv(path: Path, rows: list[list]) -> None:
+    header, existing = _read_csv(path)
+    write_csv(path, header, existing + rows)
+
+
+def apply_reviews(root: Path, month: str = "2026-11", acquired_at: str = ACQUIRED_AT) -> dict:
+    """Append finance's review of ``month``'s findings to the seeds of a drifted tree at ``root``:
+    each Agent-seat price catalogued as a seat (committed ARR), and each re-parent reviewed as an
+    acquisition dated ``acquired_at``, its acquirer's group added to the reviewed parents.
+
+    ``acquired_at`` exists for the what-if in ``tests/test_drift.py``: an acquisition dated more
+    than 12 months before the headline month counts in the acquirer's NRR, as a restatement does.
+    """
+    root = Path(root)
+    path = root / "tests" / "fixtures" / f"drift-{month}.json"
+    if not path.exists():
+        raise FileNotFoundError(f"{month} has not landed under {root}; run apply_drift first")
+    manifest = json.loads(path.read_text())
+    seeds = root / "seeds"
+    if _read_csv(seeds / "reviewed_acquisitions.csv")[1]:
+        raise FileExistsError(f"the review of {month} is already applied under {root}/seeds")
+
+    agent = manifest["semantic"]["agent_seat_prices"]
+    catalogue = [
+        [agent[cur], "", "seat", "month", cur, AGENT_SEAT_PRICE[cur], "", ""]
+        for cur in sorted(agent)
+    ]
+    _append_csv(seeds / "plan_catalog.csv", catalogue)
+
+    moves = manifest["spine"]["reparented"]
+    _append_csv(
+        seeds / "reviewed_parent_companies.csv",
+        [[m["new_parent_company_id"], 1, REVIEWER, DECIDED_AT] for m in moves],
+    )
+    _append_csv(
+        seeds / "reviewed_acquisitions.csv",
+        [
+            [m["hubspot_company_id"], m["new_parent_company_id"], acquired_at, REVIEWER, DECIDED_AT]
+            for m in moves
+        ],
+    )
+    return {
+        "catalogued_prices": [row[0] for row in catalogue],
+        "acquisitions": [
+            {
+                "hubspot_company_id": m["hubspot_company_id"],
+                "acquirer_company_id": m["new_parent_company_id"],
+                "acquired_at": acquired_at,
+            }
+            for m in moves
+        ],
+    }
+
+
 def apply_drift(root: Path, month: str = "2026-11", seed: int = C.SEED) -> dict:
     """Append ``month`` with its planted drift to a generated tree at ``root``."""
     if month not in DRIFT_MONTHS:

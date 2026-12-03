@@ -18,6 +18,11 @@ models:
               evidence: contract
               detail: '#1 Naive -> governed bridge; reference implementation in choam_nrr.generator.metrics.'
               column: bridge_step
+            - decision: Acquisitions
+              chosen: views 3-8 key a parent account by its parent as it stands at the month, as fct_arr_monthly
+              evidence: request
+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'
+              column: bridge_key
     columns:
       - name: bridge_step
         description: 0 naive .. 8 governed.

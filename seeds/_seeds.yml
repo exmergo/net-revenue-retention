@@ -40,3 +40,17 @@ seeds:
         child_companies: integer
         reviewed_by: varchar
         reviewed_at: date
+  - name: reviewed_acquisitions
+    description: >
+      The acquisitions finance reviewed (#19, locked on #1): one row per acquired HubSpot company,
+      with its acquirer and the date of the acquisition. The spine stops climbing at an acquired
+      company: it stays its own parent account until the acquisition is 12 months old, then its
+      ARR counts in the acquirer's NRR. A re-parent in HubSpot with no row here is not reviewed,
+      and keeps the locked spine rule (the current parent).
+    config:
+      column_types:
+        hubspot_company_id: varchar
+        acquirer_company_id: varchar
+        acquired_at: date
+        reviewed_by: varchar
+        reviewed_at: date

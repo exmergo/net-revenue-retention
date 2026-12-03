@@ -1,0 +1,49 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p3b24d68ce2",
+    "intent": "BR-10 (#19): data tests for the usage freeze. Every row booked by the close rule; nothing delivered is lost (the survivors of dex transform test --mutate stg_usage_daily)",
+    "edit_count": 2,
+    "paths": [
+      "data_tests/assert_usage_daily_booked_by_close.sql",
+      "data_tests/assert_usage_daily_keeps_every_delivered_day.sql"
+    ],
+    "plan_path": ".dex/plans/p3b24d68ce2.json",
+    "decisions": [],
+    "next": "review the diffs, then `transform apply p3b24d68ce2`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "data_tests/assert_usage_daily_booked_by_close.sql",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/data_tests/assert_usage_daily_booked_by_close.sql\n@@ -0,0 +1,10 @@\n+-- Closed usage months are frozen (#19): a row is booked in its event month when its delivery\n+-- arrived before that month's close (the end of day 7 of the next month), and in the month it\n+-- arrived otherwise. Returns every row booked anywhere else.\n+select workspace_id, event_date, credit_type, booked_month, ingested_at\n+from {{ ref('stg_usage_daily') }}\n+where booked_month <> case\n+    when ingested_at < date_trunc('month', event_date) + interval 1 month + interval 7 day\n+        then cast(date_trunc('month', event_date) as date)\n+    else cast(date_trunc('month', ingested_at) as date)\n+end\n",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "path": "data_tests/assert_usage_daily_keeps_every_delivered_day.sql",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/data_tests/assert_usage_daily_keeps_every_delivered_day.sql\n@@ -0,0 +1,20 @@\n+-- Nothing the metering vendor delivered is lost (#19): every workspace x day x credit type in\n+-- the raw deliveries has at least one row in stg_usage_daily, in its event month or, when it\n+-- first arrived after that month closed, in the month it arrived. Returns each one missing.\n+with delivered as (\n+    select distinct\n+        replace(lower(trim(workspace_id)), '-', '_') as workspace_id,\n+        cast(event_date as date) as event_date,\n+        lower(trim(credit_type)) as credit_type\n+    from {{ source('raw', 'usage_daily') }}\n+),\n+\n+kept as (\n+    select distinct workspace_id, event_date, credit_type\n+    from {{ ref('stg_usage_daily') }}\n+)\n+\n+select delivered.*\n+from delivered\n+left join kept using (workspace_id, event_date, credit_type)\n+where kept.workspace_id is null\n",
+      "additions": 20,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

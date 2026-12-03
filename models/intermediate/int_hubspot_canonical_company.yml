@@ -20,6 +20,11 @@ models:
               evidence: contract
               detail: 'Locked in #1 (Account spine); rules in docs/requests/001-raw-sources.md.'
               column: parent_account_id
+            - decision: Acquisitions
+              chosen: 'the parent chain stops at a company in reviewed_acquisitions: it is its own parent account; an unreviewed re-parent is still followed (the locked spine rule)'
+              evidence: request
+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'
+              column: parent_account_id
     columns:
       - name: hubspot_company_id
         description: HubSpot Record ID.

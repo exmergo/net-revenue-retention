@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "plan_id": "p3b24d68ce2",
+  "created_at": "2026-12-03T21:07:48.636768+00:00",
+  "intent": "BR-10 (#19): data tests for the usage freeze. Every row booked by the close rule; nothing delivered is lost (the survivors of dex transform test --mutate stg_usage_daily)",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "data_tests/assert_usage_daily_booked_by_close.sql",
+      "new_content": "-- Closed usage months are frozen (#19): a row is booked in its event month when its delivery\n-- arrived before that month's close (the end of day 7 of the next month), and in the month it\n-- arrived otherwise. Returns every row booked anywhere else.\nselect workspace_id, event_date, credit_type, booked_month, ingested_at\nfrom {{ ref('stg_usage_daily') }}\nwhere booked_month <> case\n    when ingested_at < date_trunc('month', event_date) + interval 1 month + interval 7 day\n        then cast(date_trunc('month', event_date) as date)\n    else cast(date_trunc('month', ingested_at) as date)\nend\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "test_sql"
+    },
+    {
+      "path": "data_tests/assert_usage_daily_keeps_every_delivered_day.sql",
+      "new_content": "-- Nothing the metering vendor delivered is lost (#19): every workspace x day x credit type in\n-- the raw deliveries has at least one row in stg_usage_daily, in its event month or, when it\n-- first arrived after that month closed, in the month it arrived. Returns each one missing.\nwith delivered as (\n    select distinct\n        replace(lower(trim(workspace_id)), '-', '_') as workspace_id,\n        cast(event_date as date) as event_date,\n        lower(trim(credit_type)) as credit_type\n    from {{ source('raw', 'usage_daily') }}\n),\n\nkept as (\n    select distinct workspace_id, event_date, credit_type\n    from {{ ref('stg_usage_daily') }}\n)\n\nselect delivered.*\nfrom delivered\nleft join kept using (workspace_id, event_date, credit_type)\nwhere kept.workspace_id is null\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "test_sql"
+    }
+  ],
+  "applied_at": "2026-12-03T21:07:53.618868+00:00",
+  "refactor_models": null,
+  "refactor_baseline_ready": null,
+  "comparisons": {},
+  "identifier_conversions": null,
+  "change_scope": null,
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": null,
+  "retirement": null,
+  "toggle": null
+}

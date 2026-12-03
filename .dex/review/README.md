@@ -143,3 +143,23 @@ is cited by a request doc and every governed file is byte-equal to the plan that
 | `110` | `dex maintain verify` | low 4, medium 1, nothing blocking: unchanged since Phase 4 |
 | `111` | `dex maintain check` | against the committed October baseline: only the three Standing Findings |
 | `112` | `dex explore semantic query eligible_parents,nrr,grr,nrr_committed,nrr_naive` | Sep and Oct 2026: the Build Request form's `expect` (191, 208 parents in the base) and the headline (NRR 1.17, GRR 0.8788, committed 1.04, naive 0.94) |
+
+## BR-10 (#19): the November decisions, applied
+
+The three decisions escalated as #13, locked on #1 and applied through `dex transform`. The
+record is `docs/requests/014-november-decisions.md`; the narrative is section 6 of
+`docs/drift-story.md`. Envelopes were written by `choam_nrr.drift.save`.
+
+| Files | Command | What it shows |
+|---|---|---|
+| `113`–`117` | freeze `p8eb386fab7`: plan, `compare` ×2, apply, build | `int_usage_rated_monthly` equivalent on October; `stg_usage_daily` 0 rows added or removed (the new `booked_month` column reads as `schema_changed`); validated |
+| `118`–`120` | seed `p423e10ac4b`: plan, apply, build | the empty `reviewed_acquisitions` seed, a prerequisite of its own so the models could be compared |
+| `121`–`124` | acquisitions `p5e441c872f`: plan, `compare` ×5, apply, build | every comparison refused (`firewall_refused`: the spine's recursive CTE); validated, nothing introduced |
+| `125` | row diff, before and after `p5e441c872f` (not a Dex envelope) | eight models identical row for row on October |
+| `126` | `transform test --mutate stg_usage_daily` | 7 mutants, none caught |
+| `127`–`129` | data tests `p3b24d68ce2`: plan, apply, build | the close rule and the delivered days, tested; 91 tests pass |
+| `130` | `transform test --mutate stg_usage_daily` | the two distinguishable survivors caught; four equivalent on October's data |
+| `131`–`135` | the baseline steps on October | the committed `.dex/snapshot.json`, re-pinned on the decided project: five Standing Findings |
+| `136` | `choam-nrr drift --resolve` | four planted findings, nothing unexplained; as landed 119.9%, reviewed 117.0%; every closed month unchanged; `held: true` |
+| `137`, `138` | `transform build --verify` on November, as landed and after the review | as landed the two contracts warn (12, 2); reviewed, nothing but the Standing Violation warns |
+| `139`–`143` | the baseline steps on the reviewed November | the accepted November baseline: three Standing Findings, no orphan on any declared join |

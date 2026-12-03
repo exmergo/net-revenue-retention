@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: stg_usage_daily
-    description: One row per workspace x event date x credit type (the business grain of usage metering), whichever monthly file the row was ingested into.
+    description: 'One row per workspace x event date x credit type x booked month: the credits of a usage day, booked in the month they count in. A closed usage month is frozen: credits that arrive after its close are booked in the month they arrive (#19).'
     config:
       meta:
         dex:
@@ -10,17 +10,23 @@ models:
             - workspace_id
             - event_date
             - credit_type
+            - booked_month
           population:
-            rule: 'One row per workspace x event date x credit type: when a row is delivered more than once, the latest delivery (ingested_at) replaces the earlier ones.'
+            rule: Every workspace x event date x credit type delivered, once in its event month (the delivery as of the close), plus one row in each later month where a delivery after the close changed its credits. A re-delivery identical to what was already counted leaves no row.
           assumptions:
             - decision: Usage grain
-              chosen: workspace x event_date x credit_type, not Dex's ingested_at x workspace_id
+              chosen: workspace x event_date x credit_type (now x booked_month), not Dex's ingested_at x workspace_id
               evidence: data
               detail: 'Scope Report #3: Dex''s proposal is unique by accident.'
-            - decision: A usage row delivered twice
-              chosen: the latest delivery (ingested_at) replaces the earlier one
-              evidence: precedent
-              detail: stg_reseller__spacing keeps the latest statement_version of a period; the declared grain (workspace x event_date x credit_type) and assert_usage_daily_grain_unique hold it. Whether a closed month may be restated at all is a business decision, raised as its own issue (#6)
+            - decision: A usage row delivered again
+              chosen: 'a closed month never moves: a delivery after the close books the change it makes in the month it arrives; before the close the latest delivery wins'
+              evidence: request
+              detail: '#19, locked on #1 (Closed months: freeze at close, end of day 7 of M+1). Replaces BR-9''s latest-delivery-wins for usage; reseller restatements keep their precedent rule.'
+              column: booked_month
+            - decision: Close day
+              chosen: end of day 7 of the following month, written in the model
+              evidence: request
+              detail: 'Locked on #1. Normal metering lag is under 6 days, so no on-time row is ever late; profiled on October: 0 rows arrive after the close.'
               column: ingested_at
     columns:
       - name: workspace_id
@@ -42,7 +48,7 @@ models:
             dex:
               role: key
       - name: credits
-        description: Agent compute credits.
+        description: 'Agent compute credits booked in booked_month: the credits as of the close in the event month; afterwards, the change a later delivery made.'
         config:
           meta:
             dex:
@@ -51,14 +57,20 @@ models:
               additivity: additive
               unit: count
       - name: ingested_at
-        description: Ingestion instant (late rows land in the next month's file).
+        description: Ingestion instant of the latest delivery counted in this row.
         config:
           meta:
             dex:
               role: attribute
       - name: source_file
-        description: Raw file the row came from.
+        description: Raw file of the latest delivery counted in this row.
         config:
           meta:
             dex:
               role: attribute
+      - name: booked_month
+        description: 'First day of the month the credits count in: the event month when delivered before its close (the end of day 7 of the next month, by ingested_at), otherwise the month the delivery arrived.'
+        config:
+          meta:
+            dex:
+              role: time

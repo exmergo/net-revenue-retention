@@ -1,0 +1,443 @@
+{
+  "status": "ok",
+  "data": {
+    "findings": [
+      {
+        "axis": "grain",
+        "code": "fully_null_column",
+        "identifier": "analytics.main.stg_reseller__spacing",
+        "column": "gross_minor",
+        "severity": "high",
+        "detail": "gross_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+        "exact": true,
+        "data": {
+          "null_fraction": 1.0,
+          "row_count": 504
+        },
+        "impacted_models": [
+          "dim_parent_account",
+          "fct_arr_monthly",
+          "fct_arr_movements",
+          "fct_nrr_account_month",
+          "fct_nrr_bridge",
+          "int_bridge_arr_monthly",
+          "int_parent_arr_local_monthly",
+          "int_reseller_customer_map",
+          "int_reseller_lines",
+          "int_revenue_lines",
+          "stg_reseller__spacing"
+        ],
+        "impacted_metrics": []
+      },
+      {
+        "axis": "grain",
+        "code": "fully_null_column",
+        "identifier": "analytics.main.stg_reseller__spacing",
+        "column": "margin_minor",
+        "severity": "high",
+        "detail": "margin_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+        "exact": true,
+        "data": {
+          "null_fraction": 1.0,
+          "row_count": 504
+        },
+        "impacted_models": [
+          "dim_parent_account",
+          "fct_arr_monthly",
+          "fct_arr_movements",
+          "fct_nrr_account_month",
+          "fct_nrr_bridge",
+          "int_bridge_arr_monthly",
+          "int_parent_arr_local_monthly",
+          "int_reseller_customer_map",
+          "int_reseller_lines",
+          "int_revenue_lines",
+          "stg_reseller__spacing"
+        ],
+        "impacted_metrics": []
+      },
+      {
+        "axis": "grain",
+        "code": "no_rows",
+        "identifier": "analytics.main.reviewed_acquisitions",
+        "column": null,
+        "severity": "low",
+        "detail": "analytics.main.reviewed_acquisitions has no rows; null fractions were not reported",
+        "exact": true,
+        "data": {
+          "row_count": 0
+        },
+        "impacted_models": [
+          "dim_parent_account",
+          "fct_arr_monthly",
+          "fct_arr_movements",
+          "fct_nrr_account_month",
+          "fct_nrr_bridge",
+          "int_bridge_arr_monthly",
+          "int_dunning_carries",
+          "int_hubspot_canonical_company",
+          "int_parent_acquisitions",
+          "int_parent_arr_local_monthly",
+          "int_reseller_customer_map",
+          "int_revenue_lines",
+          "int_stripe_customer_spine",
+          "int_stripe_workspace_map",
+          "int_usage_rated_monthly",
+          "reviewed_acquisitions"
+        ],
+        "impacted_metrics": [
+          "arr",
+          "arr_committed",
+          "arr_committed_reported_currency",
+          "arr_reported_currency",
+          "arr_usage",
+          "arr_usage_reported_currency",
+          "churned_arr",
+          "contraction_arr",
+          "eligible_parents",
+          "expansion_arr",
+          "grr",
+          "grr_capped_arr",
+          "logo_retention",
+          "new_arr",
+          "nrr",
+          "nrr_base_arr",
+          "nrr_base_arr_committed",
+          "nrr_committed",
+          "nrr_reported_currency",
+          "nrr_retained_arr",
+          "nrr_retained_arr_committed",
+          "nrr_retained_arr_reported",
+          "parent_accounts",
+          "reactivation_arr",
+          "reseller_arr_reported_currency",
+          "retained_parents",
+          "top5_arr_reported_currency",
+          "top5_concentration",
+          "unmapped_reseller_arr_reported_currency",
+          "unmapped_reseller_share"
+        ]
+      },
+      {
+        "axis": "grain",
+        "code": "no_rows",
+        "identifier": "analytics.main.int_parent_acquisitions",
+        "column": null,
+        "severity": "low",
+        "detail": "analytics.main.int_parent_acquisitions has no rows; null fractions were not reported",
+        "exact": true,
+        "data": {
+          "row_count": 0
+        },
+        "impacted_models": [
+          "dim_parent_account",
+          "fct_arr_monthly",
+          "fct_arr_movements",
+          "fct_nrr_account_month",
+          "fct_nrr_bridge",
+          "int_bridge_arr_monthly",
+          "int_parent_acquisitions"
+        ],
+        "impacted_metrics": [
+          "arr",
+          "arr_committed",
+          "arr_committed_reported_currency",
+          "arr_reported_currency",
+          "arr_usage",
+          "arr_usage_reported_currency",
+          "churned_arr",
+          "contraction_arr",
+          "eligible_parents",
+          "expansion_arr",
+          "grr",
+          "grr_capped_arr",
+          "logo_retention",
+          "new_arr",
+          "nrr",
+          "nrr_base_arr",
+          "nrr_base_arr_committed",
+          "nrr_committed",
+          "nrr_reported_currency",
+          "nrr_retained_arr",
+          "nrr_retained_arr_committed",
+          "nrr_retained_arr_reported",
+          "parent_accounts",
+          "reactivation_arr",
+          "reseller_arr_reported_currency",
+          "retained_parents",
+          "top5_arr_reported_currency",
+          "top5_concentration",
+          "unmapped_reseller_arr_reported_currency",
+          "unmapped_reseller_share"
+        ]
+      },
+      {
+        "axis": "grain",
+        "code": "mostly_null_column",
+        "identifier": "analytics.raw.hubspot_deals",
+        "column": "Is design partner",
+        "severity": "low",
+        "detail": "Is design partner on analytics.raw.hubspot_deals is 96.6% NULL",
+        "exact": true,
+        "data": {
+          "null_fraction": 0.965675057208238,
+          "row_count": 437
+        },
+        "impacted_models": [
+          "stg_hubspot__deals"
+        ],
+        "impacted_metrics": []
+      }
+    ],
+    "finding_count": 5,
+    "axes_run": [
+      "grain",
+      "schema",
+      "semantic",
+      "volume"
+    ],
+    "axes": {
+      "schema": {
+        "run_at": "2026-12-03T21:05:11.077038+00:00",
+        "scope": null,
+        "findings": [],
+        "finding_count": 0
+      },
+      "volume": {
+        "run_at": "2026-12-03T21:05:11.077038+00:00",
+        "scope": null,
+        "findings": [],
+        "finding_count": 0
+      },
+      "grain": {
+        "run_at": "2026-12-03T21:05:11.077038+00:00",
+        "scope": null,
+        "findings": [
+          {
+            "axis": "grain",
+            "code": "fully_null_column",
+            "identifier": "analytics.main.stg_reseller__spacing",
+            "column": "gross_minor",
+            "severity": "high",
+            "detail": "gross_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+            "exact": true,
+            "data": {
+              "null_fraction": 1.0,
+              "row_count": 504
+            },
+            "impacted_models": [
+              "dim_parent_account",
+              "fct_arr_monthly",
+              "fct_arr_movements",
+              "fct_nrr_account_month",
+              "fct_nrr_bridge",
+              "int_bridge_arr_monthly",
+              "int_parent_arr_local_monthly",
+              "int_reseller_customer_map",
+              "int_reseller_lines",
+              "int_revenue_lines",
+              "stg_reseller__spacing"
+            ],
+            "impacted_metrics": []
+          },
+          {
+            "axis": "grain",
+            "code": "fully_null_column",
+            "identifier": "analytics.main.stg_reseller__spacing",
+            "column": "margin_minor",
+            "severity": "high",
+            "detail": "margin_minor on analytics.main.stg_reseller__spacing is 100% NULL",
+            "exact": true,
+            "data": {
+              "null_fraction": 1.0,
+              "row_count": 504
+            },
+            "impacted_models": [
+              "dim_parent_account",
+              "fct_arr_monthly",
+              "fct_arr_movements",
+              "fct_nrr_account_month",
+              "fct_nrr_bridge",
+              "int_bridge_arr_monthly",
+              "int_parent_arr_local_monthly",
+              "int_reseller_customer_map",
+              "int_reseller_lines",
+              "int_revenue_lines",
+              "stg_reseller__spacing"
+            ],
+            "impacted_metrics": []
+          },
+          {
+            "axis": "grain",
+            "code": "no_rows",
+            "identifier": "analytics.main.reviewed_acquisitions",
+            "column": null,
+            "severity": "low",
+            "detail": "analytics.main.reviewed_acquisitions has no rows; null fractions were not reported",
+            "exact": true,
+            "data": {
+              "row_count": 0
+            },
+            "impacted_models": [
+              "dim_parent_account",
+              "fct_arr_monthly",
+              "fct_arr_movements",
+              "fct_nrr_account_month",
+              "fct_nrr_bridge",
+              "int_bridge_arr_monthly",
+              "int_dunning_carries",
+              "int_hubspot_canonical_company",
+              "int_parent_acquisitions",
+              "int_parent_arr_local_monthly",
+              "int_reseller_customer_map",
+              "int_revenue_lines",
+              "int_stripe_customer_spine",
+              "int_stripe_workspace_map",
+              "int_usage_rated_monthly",
+              "reviewed_acquisitions"
+            ],
+            "impacted_metrics": [
+              "arr",
+              "arr_committed",
+              "arr_committed_reported_currency",
+              "arr_reported_currency",
+              "arr_usage",
+              "arr_usage_reported_currency",
+              "churned_arr",
+              "contraction_arr",
+              "eligible_parents",
+              "expansion_arr",
+              "grr",
+              "grr_capped_arr",
+              "logo_retention",
+              "new_arr",
+              "nrr",
+              "nrr_base_arr",
+              "nrr_base_arr_committed",
+              "nrr_committed",
+              "nrr_reported_currency",
+              "nrr_retained_arr",
+              "nrr_retained_arr_committed",
+              "nrr_retained_arr_reported",
+              "parent_accounts",
+              "reactivation_arr",
+              "reseller_arr_reported_currency",
+              "retained_parents",
+              "top5_arr_reported_currency",
+              "top5_concentration",
+              "unmapped_reseller_arr_reported_currency",
+              "unmapped_reseller_share"
+            ]
+          },
+          {
+            "axis": "grain",
+            "code": "no_rows",
+            "identifier": "analytics.main.int_parent_acquisitions",
+            "column": null,
+            "severity": "low",
+            "detail": "analytics.main.int_parent_acquisitions has no rows; null fractions were not reported",
+            "exact": true,
+            "data": {
+              "row_count": 0
+            },
+            "impacted_models": [
+              "dim_parent_account",
+              "fct_arr_monthly",
+              "fct_arr_movements",
+              "fct_nrr_account_month",
+              "fct_nrr_bridge",
+              "int_bridge_arr_monthly",
+              "int_parent_acquisitions"
+            ],
+            "impacted_metrics": [
+              "arr",
+              "arr_committed",
+              "arr_committed_reported_currency",
+              "arr_reported_currency",
+              "arr_usage",
+              "arr_usage_reported_currency",
+              "churned_arr",
+              "contraction_arr",
+              "eligible_parents",
+              "expansion_arr",
+              "grr",
+              "grr_capped_arr",
+              "logo_retention",
+              "new_arr",
+              "nrr",
+              "nrr_base_arr",
+              "nrr_base_arr_committed",
+              "nrr_committed",
+              "nrr_reported_currency",
+              "nrr_retained_arr",
+              "nrr_retained_arr_committed",
+              "nrr_retained_arr_reported",
+              "parent_accounts",
+              "reactivation_arr",
+              "reseller_arr_reported_currency",
+              "retained_parents",
+              "top5_arr_reported_currency",
+              "top5_concentration",
+              "unmapped_reseller_arr_reported_currency",
+              "unmapped_reseller_share"
+            ]
+          },
+          {
+            "axis": "grain",
+            "code": "mostly_null_column",
+            "identifier": "analytics.raw.hubspot_deals",
+            "column": "Is design partner",
+            "severity": "low",
+            "detail": "Is design partner on analytics.raw.hubspot_deals is 96.6% NULL",
+            "exact": true,
+            "data": {
+              "null_fraction": 0.965675057208238,
+              "row_count": 437
+            },
+            "impacted_models": [
+              "stg_hubspot__deals"
+            ],
+            "impacted_metrics": []
+          }
+        ],
+        "finding_count": 5
+      },
+      "semantic": {
+        "run_at": "2026-12-03T21:05:11.077038+00:00",
+        "scope": null,
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    "baseline": {
+      "snapshot_created_at": "2026-12-03T21:05:08.905772+00:00",
+      "from": "cache"
+    },
+    "drift_path": ".dex/drift.json",
+    "declaration_drift": {
+      "checked": true,
+      "baseline_declared_models": 37,
+      "declared_models": 37
+    },
+    "hint": "run `maintain reconcile [<class>]` for proposed fixes as reviewable diffs"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

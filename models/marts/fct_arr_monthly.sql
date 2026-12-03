@@ -4,6 +4,8 @@
 --   *_reported   at the month's own month-end rates (reported currency)
 --   arr, arr_committed, arr_usage   at the month-end rates of M-12 (constant currency: the
 --                governed basis of NRR); NULL in the first 12 months, which have no M-12
+-- A parent account a reviewed acquisition took over counts in its acquirer's row from 12 months
+-- after the month of the acquisition (int_parent_acquisitions, #19); until then it is its own.
 with months as (
     select * from {{ ref('int_month_ends') }}
 ),
@@ -14,11 +16,17 @@ rates as (
 
 local_amounts as (
     select
-        amounts.*,
+        amounts.* replace (
+            coalesce(acquisitions.acquirer_parent_account_id, amounts.parent_account_id)
+                as parent_account_id
+        ),
         current_rate.usd_per_unit as rate_reported,
         prior_rate.usd_per_unit as rate_constant
     from {{ ref('int_parent_arr_local_monthly') }} as amounts
     join months using (month_index)
+    left join {{ ref('int_parent_acquisitions') }} as acquisitions
+        on acquisitions.parent_account_id = amounts.parent_account_id
+        and months.month_start >= acquisitions.rollup_month_start
     join rates as current_rate
         on current_rate.date_day = months.month_end and current_rate.currency = amounts.currency
     left join months as prior_month on prior_month.month_index = months.month_index - 12

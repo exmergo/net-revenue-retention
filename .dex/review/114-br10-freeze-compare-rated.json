@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pff2dcc16b9",
+    "model": "int_usage_rated_monthly",
+    "target": "dev",
+    "status": "equivalent",
+    "reason_code": "equivalent_on_compared_inputs",
+    "detail": null,
+    "compared_at": "2026-12-03T20:46:56.453254+00:00",
+    "baseline_compiled": "e48422983eeaf9f4",
+    "proposed_compiled": "a785360c443ef422",
+    "input_scope": [
+      "analytics.main.int_month_ends",
+      "analytics.main.int_stripe_customer_spine",
+      "analytics.main.int_stripe_workspace_map",
+      "analytics.main.plan_catalog",
+      "analytics.main.stg_stripe__subscription_items",
+      "analytics.main.stg_stripe__subscriptions",
+      "analytics.raw.usage_daily"
+    ],
+    "inputs_built_by": {
+      "invocation_id": "030d3e90-3504-4daa-9b2a-c637d0cd4757",
+      "generated_at": "2026-12-01T23:29:37.750335Z",
+      "cold": false
+    },
+    "schema": {
+      "only_in_left": [],
+      "only_in_right": [],
+      "type_mismatches": [],
+      "accepted_type_changes": []
+    },
+    "multiset": {
+      "left_rows": 2836,
+      "right_rows": 2836,
+      "only_in_left": 0,
+      "only_in_right": 0
+    },
+    "key_columns": [
+      "stripe_customer_id",
+      "month_index"
+    ],
+    "key_source": "declaration",
+    "keyed": {
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "changed": 0
+    },
+    "keyed_reason": null,
+    "profiled_on_demand": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

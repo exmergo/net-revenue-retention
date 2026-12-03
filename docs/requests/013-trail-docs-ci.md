@@ -25,12 +25,12 @@ No model, test, macro or metric changes, so no Dex plan.
 | Piece | Where |
 |---|---|
 | Issue forms | `.github/ISSUE_TEMPLATE/build-request.yml` (one Request Kind; `grain`, `expect`; policies in `description`), `scope-request.yml`, `bug.yml`, `config.yml` |
-| Enterprise map | [../dex-enterprise.md](../dex-enterprise.md); README section "Have Dex Enterprise run this for you" |
+| Enterprise map | [../dex-enterprise.md](../dex-enterprise.md); README section "Want this on your own data?" |
 | Request trail | `choam-nrr trail` (`src/choam_nrr/trail.py`) and the generated index [README.md](README.md) |
 | Docs | `README.md`, [../definition.md](../definition.md), [../breakdowns.md](../breakdowns.md), [../lifecycle.md](../lifecycle.md), `AGENTS.md` |
 | Community | `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/pull_request_template.md`, `.github/dependabot.yml` |
 | CI | `.github/workflows/ci.yml`: `uv sync --locked`, ruff, the trail, then pytest in named steps (generator truth, scope replay, build, metrics = truth, recipes, drift caught, trail), Python 3.11 and 3.12 |
-| Launch | repository description and topics; social preview `docs/assets/social-preview.png` (rendered from `social-preview.html`) |
+| Launch | repository description and topics; README hero image `docs/assets/nrr-bridge.png` (the naive → governed bridge) |
 
 ## The trail check
 

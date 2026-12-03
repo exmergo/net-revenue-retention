@@ -60,7 +60,7 @@ dashed path is the billing-only calculation, the 94%. It skips almost all of it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/nrr-lineage-dark.png">
-  <img alt="Lineage from seven sources through the account spine and int_revenue_lines to the marts and the governed metrics: NRR 117.0% on the governed path, 94.0% on the dashed billing-only path." src="docs/assets/nrr-lineage-light.png">
+  <img alt="Lineage from six source systems and the reviewed seeds through the account spine and int_revenue_lines to the marts and the governed metrics: NRR 117.0% on the governed path, 94.0% on the dashed billing-only path." src="docs/assets/nrr-lineage-light.png">
 </picture>
 
 Every box and arrow comes from dbt's own manifest. The two calendar helpers that feed almost

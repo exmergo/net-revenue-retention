@@ -1,6 +1,6 @@
 # The November drift story
 
-**Dex Enterprise's Drift Check, run by hand with open-source Dex.** October 2026 is closed and
+**Dex Enterprise's Drift Check, run by hand with open-source Dex.** October 2026 is
 published: governed NRR 117.0%. Then November's exports land, with four changes nobody announced.
 This is what `dex maintain` saw, what it proposed, what we fixed, what we escalated, how the
 escalated decisions were made and applied, and what we accepted as the new normal. Phase 5 of the [master plan](https://github.com/exmergo/net-revenue-retention/issues/1),
@@ -124,7 +124,7 @@ build: 12 uncatalogued items and 2 companies under unreviewed groups.
 ## 5. The new baseline
 
 Accepted only after that review: BR-9 applied and built on the November warehouse (validated;
-only the Standing Violation and the two coverage warnings warn; the closed October now reads
+only the Standing Violation and the two coverage warnings warn; October, still open, now reads
 NRR 120.0%, both restatements together), then re-measured and re-pinned
 in a workspace pointed at it (`.dex/review/98`–`103`). Its `maintain check` reports only the
 three Standing Findings: the open decisions were part of the accepted state, as measured

@@ -53,7 +53,15 @@ STANDING: dict[tuple, str] = {
     ("grain", "mostly_null_column", "raw.hubspot_deals", "Is design partner"): (
         "the flag is set on design-partner deals only (docs/data-quality.md)"
     ),
+    ("grain", "no_rows", "main.reviewed_acquisitions", None): (
+        "no acquisition is reviewed by October 2026 (docs/requests/014-november-decisions.md)"
+    ),
+    ("grain", "no_rows", "main.int_parent_acquisitions", None): (
+        "no acquisition is reviewed by October 2026 (docs/requests/014-november-decisions.md)"
+    ),
 }
+# The Standing Findings that last only until the first acquisition is reviewed.
+STANDING_UNTIL_ACQUISITION = {k for k in STANDING if k[1] == "no_rows"}
 
 # The four planted drifts and the finding each must produce (generator/drift.py).
 PLANTED: dict[tuple, str] = {
@@ -255,13 +263,120 @@ def save(envelope: dict, path: Path, root: Path, aliases: dict[str, str] | None 
     return path
 
 
+# A usage month closes at the end of this day of the next month (#19, locked on #1); the models
+# write it as a literal (stg_usage_daily), and this reads it to say which months had closed.
+USAGE_CLOSE_DAY = 7
+
+
+def _monthly(db: Path) -> dict[str, dict]:
+    """Governed ARR and NRR per calendar month of a built warehouse, exact."""
+    import duckdb
+
+    with duckdb.connect(str(db), read_only=True) as con:
+        rows = con.execute(
+            """
+            select strftime(a.month_end, '%Y-%m'), a.arr, a.arr_reported, n.base, n.retained
+            from (select month_end, sum(arr) as arr, sum(arr_reported) as arr_reported
+                  from main.fct_arr_monthly group by month_end) as a
+            left join (select month_end, sum(eligible_base_arr) as base,
+                              sum(retained_arr) as retained
+                       from main.fct_nrr_account_month group by month_end) as n
+                using (month_end)
+            order by 1
+            """
+        ).fetchall()
+    return {
+        m: {"arr": str(arr), "arr_reported": str(rep), "base": str(base), "retained": str(ret)}
+        for m, arr, rep, base, ret in rows
+    }
+
+
+def closed_months(baseline_db: Path, landed_db: Path, month: str = MONTH) -> dict:
+    """Hold every month that had closed before ``month`` landed to the baseline, to the cent.
+
+    Month M closes at the end of day ``USAGE_CLOSE_DAY`` of M+1, so when ``month`` lands (its
+    first day) the month before it is still open: it may take its own on-time late rows. Every
+    earlier month is closed and must read exactly as the baseline warehouse does.
+    """
+    from datetime import date, timedelta
+
+    landed_on = date.fromisoformat(f"{month}-01")
+    before, after = _monthly(baseline_db), _monthly(landed_db)
+
+    def closes(label: str) -> date:
+        y, m = (int(p) for p in label.split("-"))
+        return date(y + (m == 12), m % 12 + 1, 1) + timedelta(days=USAGE_CLOSE_DAY)
+
+    closed = [m for m in before if closes(m) <= landed_on]
+    still_open = [m for m in before if closes(m) > landed_on]
+    moved = [m for m in closed if before[m] != after.get(m)]
+    return {
+        "closed": [closed[0], closed[-1]] if closed else [],
+        "moved": moved,
+        "unchanged": not moved,
+        "open_at_landing": {
+            m: {"baseline": before[m], "reviewed": after.get(m)} for m in still_open
+        },
+    }
+
+
+# The reviewed seeds finance's review of a drift month writes (generator.drift.apply_reviews).
+REVIEWED_SEEDS = ("plan_catalog", "reviewed_parent_companies", "reviewed_acquisitions")
+
+
+def resolve(
+    root: Path,
+    tree: Path,
+    nov_db: Path,
+    work: Path,
+    month: str = MONTH,
+    acquired_at: str | None = None,
+) -> dict:
+    """Close the escalated decisions (#13) on a landed month, as the worked example tells it.
+
+    1. **As landed**: the project builds the month before anyone reviews it. The locked rules
+       (#19) already apply: a closed month is frozen, so September's re-delivery moves nothing.
+       The unreviewed re-parents keep the locked spine rule and restate history, and both
+       coverage contracts warn.
+    2. **Reviewed**: finance's review lands in the seeds (``apply_reviews``): the Agent-seat
+       prices catalogued as seats, the re-parents reviewed as acquisitions dated
+       ``acquired_at`` (default 1 November 2026). The project builds again.
+
+    Each build runs in its own workspace pointed at ``nov_db`` (``work/landed``,
+    ``work/reviewed``): Dex refuses a build whose config and profile disagree.
+    """
+    from choam_nrr.build import build, workspace
+    from choam_nrr.generator.drift import ACQUIRED_AT, apply_reviews
+
+    root, tree, work = Path(root).resolve(), Path(tree).resolve(), Path(work).resolve()
+    landed = build(workspace(root, work / "landed", nov_db), str(nov_db), load_raw=False)
+    reviews = apply_reviews(tree, month, acquired_at or ACQUIRED_AT)
+    reviewed_ws = workspace(root, work / "reviewed", nov_db)
+    for name in REVIEWED_SEEDS:
+        shutil.copy2(tree / "seeds" / f"{name}.csv", reviewed_ws / "seeds" / f"{name}.csv")
+    reviewed = build(reviewed_ws, str(nov_db), load_raw=False)
+    return {
+        "landed": landed,
+        "reviews": reviews,
+        "reviewed": reviewed,
+        "workspace": reviewed_ws,
+    }
+
+
 def run(
-    root: Path, month: str = MONTH, tree: Path | str | None = None, warehouse: str | None = None
+    root: Path,
+    month: str = MONTH,
+    tree: Path | str | None = None,
+    warehouse: str | None = None,
+    resolve_decisions: bool = False,
 ) -> dict:
     """``choam-nrr drift``: land ``month`` over a copy of the built warehouse, hold
     ``dex maintain check`` to the committed baseline and store ``dex maintain reconcile``'s
     proposals. ``summary.held`` is true when every planted drift was reported and every
-    finding has a cause."""
+    finding has a cause. With ``resolve_decisions`` (``--resolve``), it then builds the month
+    as landed and again after finance's review (``resolve``): held also needs the reviewed build
+    to warn on nothing but the Standing Violation and the closed headline month to read exactly
+    as the baseline warehouse does."""
     from choam_nrr.lifecycle import now, write_record
     from choam_nrr.load import warehouse_path
 
@@ -301,5 +416,31 @@ def run(
         "classified": classified,
         "summary": summary,
     }
+    if resolve_decisions:
+        from choam_nrr.build import headline
+
+        resolved = resolve(root, tree, db, tree / "workspaces", month)
+
+        def brief(built: dict) -> dict:
+            return {
+                "success": built["success"],
+                "coverage_warnings": built["other_warnings"],
+                "headline": built.get("headline"),
+            }
+
+        closed = closed_months(base_db, db, month)
+        summary["resolution"] = {
+            "reviews": resolved["reviews"],
+            "landed": brief(resolved["landed"]),
+            "reviewed": brief(resolved["reviewed"]),
+            "baseline_headline": headline(base_db),
+            "closed_months": closed,
+        }
+        summary["held"] = (
+            summary["held"]
+            and resolved["reviewed"]["success"]
+            and not resolved["reviewed"]["other_warnings"]
+            and closed["unchanged"]
+        )
     write_record(root, "drift", record)
     return record

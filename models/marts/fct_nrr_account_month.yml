@@ -27,6 +27,16 @@ models:
               evidence: request
               detail: '#4 BR-5: grain parent_account_id, month_end with base at M-12; a parent leaves the base 12 months after it churns.'
               column: parent_account_id
+            - decision: Acquisitions
+              chosen: the base of month M is ARR(M-12) grouped as the parents stand at M, so a company counts under its M-12 parent on both sides
+              evidence: request
+              detail: '#19, locked on #1 (Acquisitions: effective-dated hierarchy). M&A is never NRR expansion. October 2026 has no reviewed acquisition, so every month in the calendar is unchanged.'
+              column: base_arr
+            - decision: Summing month-end balances in the base
+              chosen: SUM(arr_reported) and SUM(arr_committed_reported) add balances of different parent accounts at one month-end (grouped by parent and month), never one parent across months
+              evidence: contract
+              detail: 'fct_arr_monthly declares both semi_additive: they add across entities, not across time. With no reviewed acquisition each group holds one row.'
+              column: arr_committed_reported
     columns:
       - name: parent_account_id
         description: Parent account.

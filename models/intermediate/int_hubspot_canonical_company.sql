@@ -1,10 +1,17 @@
 -- One row per HubSpot company record. A `hubspot_company` override folds a duplicate record into
 -- its canonical company (following chains of folds); the parent account is the top of the
--- canonical `Parent Company ID` chain, each step canonicalized again.
+-- canonical `Parent Company ID` chain, each step canonicalized again. The chain stops at a
+-- company finance reviewed as acquired (seeds/reviewed_acquisitions.csv, #19): it is its own
+-- parent account, and int_parent_acquisitions rolls it into its acquirer 12 months after the
+-- acquisition. An unreviewed re-parent is followed, as the locked spine rule says.
 with recursive
 
 companies as (
     select * from {{ ref('stg_hubspot__companies') }}
+),
+
+acquired as (
+    select hubspot_company_id from {{ ref('reviewed_acquisitions') }}
 ),
 
 folds as (
@@ -35,7 +42,9 @@ parent_walk(start_id, current_id, depth) as (
     from parent_walk
     join companies on companies.hubspot_company_id = parent_walk.current_id
     join canonical as up on up.hubspot_company_id = companies.parent_company_id
+    left join acquired on acquired.hubspot_company_id = parent_walk.current_id
     where parent_walk.depth < 20
+        and acquired.hubspot_company_id is null
 ),
 
 parents as (

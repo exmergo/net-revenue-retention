@@ -87,7 +87,7 @@ def test_a_hand_edit_breaks_the_trail(copy):
     model.write_text(model.read_text() + "\n-- tweaked by hand\n")
     problems = trail.trace(copy)["problems"]
     assert problems == [
-        "models/marts/fct_nrr_account_month.sql differs from what its last plan p188c041c06 applied"
+        "models/marts/fct_nrr_account_month.sql differs from what its last plan p5e441c872f applied"
     ]
 
 

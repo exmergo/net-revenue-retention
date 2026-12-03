@@ -42,9 +42,9 @@ non-additive over `month_end`, so a query without a month reads the latest balan
 
 | Component | Rule | Why |
 |---|---|---|
-| **Committed** | Every active subscription item at the month-end instant: unit amount × quantity, monthly × 12 or annual × 1, net of any coupon active at that instant. Platform tier (Sietch / Landsraad / Imperium) plus seats | Subscription *state* is what the customer has committed to. Invoice lines would double-count prorations and miss annual plans between renewals |
+| **Committed** | Every active subscription item at the month-end instant: unit amount × quantity, monthly × 12 or annual × 1, net of any coupon active at that instant. Platform tier (Sietch / Landsraad / Imperium) plus seats, Agent seats included (catalogued as `seat`) | Subscription *state* is what the customer has committed to. Invoice lines would double-count prorations and miss annual plans between renewals |
 | **Sales-led manual invoices** | Invoice lines with no subscription and no price, on `paid` or `open` invoices: (amount − discount) ÷ months in the line period × 12, at each month-end in the period. `void` excluded | Enterprise contracts are invoiced by hand outside Stripe subscriptions. A billing-only view never sees them (bridge step 5, +5.1 pts). The HubSpot deal amount is a cross-check only |
-| **Usage** | Rated from **metering**: billable credits above the tier's included credits × the tier's overage price, by service month. **Usage ARR at M = 4 × (usage of M−2 + M−1 + M)**. Promo credits excluded | Overage is invoiced a month in arrears, so invoices lag; metering is the source. Three months smooth a spiky meter without lagging a real trend for a year (bridge step 6, +12.7 pts) |
+| **Usage** | Rated from **metering**: billable credits above the tier's included credits × the tier's overage price, by usage month. **Usage ARR at M = 4 × (usage of M−2 + M−1 + M)**. Promo credits excluded. A usage month **closes at the end of day 7 of the next month**: credits that arrive later count in the month they arrive, so a closed month never moves | Overage is invoiced a month in arrears, so invoices lag; metering is the source. Three months smooth a spiky meter without lagging a real trend for a year (bridge step 6, +12.7 pts) |
 | **Reseller** | Statement lines at the end customer, **net of the reseller's margin**. Platform and seat lines are committed (net × 12), credit lines usage (T3M × 4) | The company keeps only the net; counting gross would overstate ARR by the margin (20% Fremen, 25% Guild) |
 
 `nrr` includes usage; `nrr_committed` excludes it. Both are published because an investor will
@@ -62,6 +62,7 @@ invoices at 0.07%–0.13% of the amount paid.
 | Each non-test Stripe customer resolves to a HubSpot company: (1) the HubSpot id in Stripe `metadata` (`hubspot_id`, `hs_company` or `crm_id`, digits only); else (2) the normalized email domain, when it matches exactly one HubSpot company; else (3) a reviewed override in `seeds/account_overrides.csv` | Each source is right most of the time and none is right all the time. The order puts the explicit key first and the reviewed exception last. Leftovers are counted by a data test (0 today) |
 | Duplicate HubSpot records fold into their canonical record (a reviewed override) | Two records for one company would split its ARR into a churn and a new logo |
 | The **parent account** is the top of the canonical `Parent Company ID` chain | NRR is a statement about customers, not billing accounts. Three self-serve Stripe customers consolidating into one enterprise contract is expansion, not churn (bridge step 3, +4.1 pts) |
+| An **acquisition** finance reviewed (`seeds/reviewed_acquisitions.csv`) is effective-dated. The chain stops at the acquired company, so it stays its own parent account. In the NRR of month M each company counts under the parent it had at M−12. The acquired ARR therefore reaches the acquirer only once the acquisition is 12 months old. A re-parent nobody reviewed follows HubSpot's current parent and warns | Buying a company is not your customers spending more. Counting it from the day of the deal would turn M&A into expansion: +2.9 pts on November's two acquisitions |
 | Test and internal customers (`@choam.ai`, `test+…`) are excluded from every governed model | They are not revenue. Kept in the naive calculation, because billing exports keep them (bridge step 1, −0.9 pts) |
 
 ## Free months: design partners and trials
@@ -169,17 +170,16 @@ paid**, at first-paid rates, labelled `not_in_headline`.
   when current = 0. Outside the base, with ARR > 0 at M: **new** if its first paid month is
   after M−12, **reactivation** if it paid before M−12 but had 0 ARR then.
 
-## What is not decided yet
+## Decided after the November drift
 
-The November 2026 drift raised three decisions no locked row settles, escalated as
-[#13](https://github.com/exmergo/net-revenue-retention/issues/13) and told in
-[drift-story.md](drift-story.md):
+The November 2026 drift raised three decisions no locked row settled. They were escalated as
+[#13](https://github.com/exmergo/net-revenue-retention/issues/13), decided on the
+[master plan](https://github.com/exmergo/net-revenue-retention/issues/1), and applied by
+[#19](https://github.com/exmergo/net-revenue-retention/issues/19). The worked example is in
+[drift-story.md](drift-story.md#6-decided):
 
-| Decision | What it would move (Oct 2026) |
-|---|---|
-| An "Agent seat" price: committed ARR, usage, or something else? | nothing yet; from November on, up to $8,208 + €1,428 + £3,240 a year |
-| Acquisitions: restate history under the new parent, or count from the acquisition date? | NRR 117.0% → 119.9% if restated |
-| A closed month re-delivered by the metering vendor: restate or freeze? | NRR 117.0% → 117.1% |
-
-Until they are decided, the published October numbers stand and the coverage contracts that
-caught them warn in every build.
+| Decision | Rule | Why |
+|---|---|---|
+| An "Agent seat" price | Committed ARR, counted as a seat | It is a recurring per-seat price on a live subscription, so it is billed and committed like one |
+| Acquisitions | Effective-dated: a company counts under the parent it had at M−12 (see the parent account, above) | Investors exclude M&A from NRR. Restating history would have read 119.9% for 117.0% |
+| A closed usage month re-delivered | Frozen at close (end of day 7 of the next month); late credits count in the month they arrive | A published month should not move. The dropped days are still counted, in November |

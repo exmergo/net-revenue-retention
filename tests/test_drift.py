@@ -5,6 +5,10 @@ built through ``dex transform build --verify``, measured and pinned with ``dex m
 snapshot``; then November lands (``generate --drift 2026-11``) over a copy of that warehouse and
 ``dex maintain check`` / ``reconcile`` are held to the four planted drifts. The project is the
 reconciled one (docs/requests/012-november-reconcile.md), so the November build succeeds.
+
+Then the decisions escalated as #13 are closed (#19, docs/requests/014-november-decisions.md):
+the month builds as landed, finance's review lands in the seeds, and it builds again. Every month
+that had closed before November landed must read exactly as the October baseline does.
 """
 
 from __future__ import annotations
@@ -17,7 +21,7 @@ import pytest
 
 from choam_nrr import drift
 from choam_nrr.build import build, workspace
-from choam_nrr.generator.drift import apply_drift
+from choam_nrr.generator.drift import apply_drift, apply_reviews
 from choam_nrr.lifecycle import check as lifecycle_check
 
 from .conftest import REPO
@@ -37,12 +41,12 @@ def story(generated, tmp_path_factory) -> dict:
     manifest, nov_db = drift.land(generated, ws / "nov", db)
     envelope, classified = drift.check(ws, nov_db)
     proposals = drift.reconcile(ws, nov_db)
-    # The November build runs where the warehouse is: a workspace whose Dex config and dbt
-    # profile both point at it (dex refuses a build where they disagree).
-    nov_ws = tmp_path_factory.mktemp("drift-nov-ws")
-    workspace(REPO, nov_ws, nov_db)
-    november = build(nov_ws, str(nov_db), load_raw=False)
-    accepted = drift.baseline(nov_ws, nov_db) if november["success"] else None
+    # The November builds run where the warehouse is: workspaces whose Dex config and dbt
+    # profile both point at it (dex refuses a build where they disagree). First as landed, then
+    # after finance's review of the decided findings (#13).
+    resolved = drift.resolve(REPO, ws / "nov", nov_db, tmp_path_factory.mktemp("drift-nov-ws"))
+    november, reviewed = resolved["landed"], resolved["reviewed"]
+    accepted = drift.baseline(resolved["workspace"], nov_db) if reviewed["success"] else None
     return {
         "workspace": ws,
         "october": october,
@@ -54,6 +58,9 @@ def story(generated, tmp_path_factory) -> dict:
         "classified": classified,
         "reconcile": proposals,
         "november": november,
+        "reviews": resolved["reviews"],
+        "reviewed": reviewed,
+        "closed_months": drift.closed_months(db, nov_db),
         "accepted": accepted,
     }
 
@@ -165,20 +172,49 @@ def test_reconciled_project_builds_november_and_warns_on_both_contracts(story):
     assert nov["standing_violations"] == {"assert_unmapped_reseller_names": 4}
 
 
+def test_review_closes_both_coverage_contracts(story):
+    reviewed = story["reviewed"]
+    assert reviewed["success"], reviewed
+    assert reviewed["other_warnings"] == {}
+    assert reviewed["standing_violations"] == {"assert_unmapped_reseller_names": 4}
+    manifest = story["manifest"]
+    assert sorted(story["reviews"]["catalogued_prices"]) == sorted(
+        manifest["semantic"]["agent_seat_prices"].values()
+    )
+    assert {a["hubspot_company_id"] for a in story["reviews"]["acquisitions"]} == {
+        m["hubspot_company_id"] for m in manifest["spine"]["reparented"]
+    }
+
+
+def test_review_keeps_every_closed_month_to_the_cent(story):
+    closed = story["closed_months"]
+    assert closed["unchanged"], closed["moved"]
+    assert closed["closed"] == ["2024-06", "2026-09"]
+    # October was still open when November landed (it closes at the end of 7 November): it
+    # takes its own late rows, delivered on time, and nothing else. Its base is unchanged.
+    october = closed["open_at_landing"]["2026-10"]
+    assert october["reviewed"]["base"] == october["baseline"]["base"]
+    oct_head, rev_head = story["october"]["headline"], story["reviewed"]["headline"]
+    for key in ("nrr_committed", "grr", "eligible_parents", "parent_accounts", "nrr_naive"):
+        assert rev_head[key] == oct_head[key], key
+    assert round(rev_head["nrr"], 3) == round(oct_head["nrr"], 3)
+
+
 def test_new_baseline_accepted_after_review_checks_clean(story):
     accepted = story["accepted"]
     assert accepted is not None
     found = drift.classify(accepted["check"]["data"]["findings"])
     assert found["unexplained"] == [] and not found["planted"] and not found["recurring"]
-    assert len(found["standing"]) == len(drift.STANDING)
+    # Two acquisitions are reviewed now, so their seed and model are no longer empty.
+    assert len(found["standing"]) == len(drift.STANDING) - len(drift.STANDING_UNTIL_ACQUISITION)
     rels = accepted["relationships"]["data"]["relationships"]
     orphaned = {
         r["from_dataset"].split(".", 1)[1]: r["orphan_fraction"]
         for r in rels
         if r.get("kind") == "declared" and (r.get("orphan_fraction") or 0) > 0
     }
-    # The accepted baseline carries the two open decisions as measured orphans.
-    assert set(orphaned) == {"main.stg_stripe__subscription_items", "main.stg_hubspot__companies"}
+    # The decisions are made and the review is in: no coverage contract carries an orphan.
+    assert orphaned == {}
 
 
 @pytest.fixture(scope="module")
@@ -205,32 +241,51 @@ def test_fremen_november_statement_parses_like_october(nov):
     assert (gross_nov, net_nov) == (gross_oct, net_oct)
 
 
-def test_usage_redelivery_keeps_one_row_per_grain(nov, story):
+def test_closed_september_is_frozen_and_its_backfill_booked_in_november(nov, story):
     dupes = nov.execute(
         """
         select count(*) from (
-            select workspace_id, event_date, credit_type from main.stg_usage_daily
+            select workspace_id, event_date, credit_type, booked_month from main.stg_usage_daily
             group by all having count(*) > 1)
         """
     ).fetchone()[0]
     assert dupes == 0
-    raw_sep, stg_sep = nov.execute(
-        """
-        select (select count(*) from raw.usage_daily where event_date like '2026-09-%'),
-               (select count(*) from main.stg_usage_daily
-                where event_date between date '2026-09-01' and date '2026-09-30')
-        """
-    ).fetchone()
     volume = story["manifest"]["volume"]
-    assert raw_sep - stg_sep == volume["september_redelivered_rows"]
+    rows = {
+        str(booked): (n, credits)
+        for booked, n, credits in nov.execute(
+            """
+            select booked_month, count(*), sum(credits) from main.stg_usage_daily
+            where event_date between date '2026-09-01' and date '2026-09-30'
+            group by 1
+            """
+        ).fetchall()
+    }
+    # The identical re-delivery leaves no row; the days the pipeline dropped land after
+    # September closed (7 October), so they count in November, the month they arrived.
+    raw_sep = nov.execute(
+        "select count(*) from raw.usage_daily where event_date like '2026-09-%'"
+    ).fetchone()[0]
+    assert (
+        rows["2026-09-01"][0]
+        == raw_sep
+        - volume["september_redelivered_rows"]
+        - (volume["september_dropped_days_backfilled"])
+    )
+    assert rows["2026-11-01"] == (
+        volume["september_dropped_days_backfilled"],
+        volume["september_backfilled_credits"],
+    )
 
 
-def test_planted_restatements_move_the_closed_october_headline(story, truth):
+def test_unreviewed_reparents_restate_october_until_reviewed(story, truth):
     oct_head, nov_head = story["october"]["headline"], story["november"]["headline"]
     assert oct_head["month"] == nov_head["month"] == "2026-10"
     assert oct_head["nrr"] == truth["series"]["2026-10"]["nrr"]
-    # Two new logos folded into base parents, and September's backfilled usage, both raise it.
+    # As landed, the two re-parents are not reviewed, so the locked spine rule folds two new
+    # logos into base parents: expansion. September's backfill no longer moves anything.
     assert nov_head["nrr"] > oct_head["nrr"]
+    assert nov_head["nrr_committed"] > oct_head["nrr_committed"]
     assert nov_head["eligible_parents"] == oct_head["eligible_parents"]
     assert nov_head["parent_accounts"] == oct_head["parent_accounts"] - len(
         story["manifest"]["spine"]["reparented"]
@@ -254,6 +309,22 @@ def test_drift_overlay_is_deterministic(generated, tmp_path):
         assert (trees[0] / rel).read_bytes() == (trees[1] / rel).read_bytes(), rel
 
 
+def test_acquisitions_older_than_a_year_count_like_a_restatement(story, generated, tmp_path):
+    """The rollup itself, which no month of the calendar reaches: dated 1 June 2025, the same two
+    acquisitions are over 12 months old in October 2026, so each company counts under its
+    acquirer on both sides of that month's NRR, exactly as the unreviewed restatement does."""
+    tree = tmp_path / "tree"
+    _, db = drift.land(generated, tree, story["workspace"] / "warehouse" / "analytics.duckdb")
+    apply_reviews(tree, acquired_at="2025-06-01")
+    ws = workspace(REPO, tmp_path / "ws", db)
+    for name in drift.REVIEWED_SEEDS:
+        shutil.copy2(tree / "seeds" / f"{name}.csv", ws / "seeds" / f"{name}.csv")
+    what_if = build(ws, str(db), load_raw=False)
+    assert what_if["success"], what_if
+    assert what_if["other_warnings"] == {}
+    assert what_if["headline"] == story["november"]["headline"]
+
+
 def test_drift_overlay_refuses_twice_and_unknown_months(generated, tmp_path):
     tree = tmp_path / "t"
     for rel in ("raw", "seeds", "tests/fixtures"):
@@ -263,6 +334,9 @@ def test_drift_overlay_refuses_twice_and_unknown_months(generated, tmp_path):
     apply_drift(tree)
     with pytest.raises(FileExistsError):
         apply_drift(tree)
+    apply_reviews(tree)
+    with pytest.raises(FileExistsError):
+        apply_reviews(tree)
 
 
 # --- the committed baseline ----------------------------------------------------------------

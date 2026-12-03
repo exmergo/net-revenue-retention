@@ -1,0 +1,937 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p8eb386fab7",
+    "intent": "BR-10 (#19): closed usage months are frozen. Usage month M closes at the end of day 7 of M+1; credits that arrive later are booked and rated in the month they arrive",
+    "edit_count": 5,
+    "paths": [
+      "models/staging/other/stg_usage_daily.sql",
+      "models/intermediate/int_usage_rated_monthly.sql",
+      "data_tests/assert_usage_daily_grain_unique.sql",
+      "models/staging/other/stg_usage_daily.yml",
+      "models/intermediate/int_usage_rated_monthly.yml"
+    ],
+    "plan_path": ".dex/plans/p8eb386fab7.json",
+    "refactor_comparison_offer": {
+      "plan_id": "p8eb386fab7",
+      "recommended_before_apply": true,
+      "baseline_ready": true,
+      "why": "static row attribution did not establish that these rewrites keep the model's results; if the change is meant to keep them, compare before `transform apply`",
+      "per_model": [
+        {
+          "model": "int_usage_rated_monthly",
+          "static_attribution": "none",
+          "command": "transform compare p8eb386fab7 --model int_usage_rated_monthly"
+        },
+        {
+          "model": "stg_usage_daily",
+          "static_attribution": "unattributed",
+          "command": "transform compare p8eb386fab7 --model stg_usage_daily"
+        }
+      ],
+      "models": [
+        "int_usage_rated_monthly",
+        "stg_usage_daily"
+      ],
+      "command": "transform compare p8eb386fab7 --model int_usage_rated_monthly [--map old=new] [--key column] [--expect-file <expected-change.json>]",
+      "intended_change": "if the plan is meant to change rows, compare with --expect, stating which rows may be added and removed, which columns may change, and \"key\": \"unchanged\" (or \"any\" when the key may stop being unique): {\"added\": \"none\" | \"any\" | {\"where\": \"<predicate>\"}, \"removed\": \"none\" | \"any\" | {\"where\": \"<predicate>\"}, \"changed_columns\": [\"<column>\", ...], \"key\": \"unchanged\" | \"any\"}"
+    },
+    "identifier_conversions": [
+      {
+        "model": "stg_usage_daily",
+        "scope": "deliveries",
+        "site": "projection",
+        "column": "ingested_at",
+        "output_column": "booked_month",
+        "steps": [],
+        "authored": "CASE WHEN ingested_at < TIMESTAMP_TRUNC(event_date, MONTH) + INTERVAL '1' MONTH + INTERVAL '7' DAY THEN CAST(TIMESTAMP_TRUNC(event_date, MONTH) AS DATE) ELSE CAST(TIMESTAMP_TRUNC(ingested_at, MONTH) AS DATE) END",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      },
+      {
+        "model": "stg_usage_daily",
+        "scope": "deliveries",
+        "site": "projection",
+        "column": "event_date",
+        "output_column": "booked_month",
+        "steps": [],
+        "authored": "CASE WHEN ingested_at < TIMESTAMP_TRUNC(event_date, MONTH) + INTERVAL '1' MONTH + INTERVAL '7' DAY THEN CAST(TIMESTAMP_TRUNC(event_date, MONTH) AS DATE) ELSE CAST(TIMESTAMP_TRUNC(ingested_at, MONTH) AS DATE) END",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      }
+    ],
+    "change_scope": {
+      "models": [
+        {
+          "model": "int_usage_rated_monthly",
+          "path": "models/intermediate/int_usage_rated_monthly.sql",
+          "population": "kept",
+          "outputs": "changed",
+          "changes": [
+            {
+              "axis": "output",
+              "kind": "expression_changed",
+              "scope": "billable",
+              "detail": "`month_start` in `billable` is computed differently",
+              "column": "month_start",
+              "prior": "CAST(TIMESTAMP_TRUNC(usage.event_date, MONTH) AS DATE)",
+              "authored": "CAST(usage.booked_month AS DATE)"
+            }
+          ],
+          "undeclared": 0,
+          "elided": 0,
+          "against": "applied"
+        },
+        {
+          "model": "stg_usage_daily",
+          "path": "models/staging/other/stg_usage_daily.sql",
+          "population": "changed",
+          "outputs": "unchecked",
+          "changes": [
+            {
+              "axis": "population",
+              "kind": "group_by_changed",
+              "scope": "(final select)",
+              "detail": "the GROUP BY changed from (none) to (workspace_id, event_date, credit_type, booked_month)",
+              "columns": [],
+              "authored": "workspace_id, event_date, credit_type, booked_month",
+              "status": "declared",
+              "assumption": {
+                "decision": "Usage grain",
+                "chosen": "workspace x event_date x credit_type (now x booked_month), not Dex's ingested_at x workspace_id",
+                "evidence": "data"
+              }
+            },
+            {
+              "axis": "population",
+              "kind": "predicate_added",
+              "scope": "(final select)",
+              "detail": "the HAVING predicate `booked_month = CAST(TIMESTAMP_TRUNC(event_date, MONTH) AS DATE) OR SUM(credits_change) <> 0` was added",
+              "columns": [
+                "booked_month",
+                "credits_change",
+                "event_date"
+              ],
+              "authored": "booked_month = CAST(TIMESTAMP_TRUNC(event_date, MONTH) AS DATE) OR SUM(credits_change) <> 0",
+              "status": "declared",
+              "assumption": {
+                "decision": "A usage row delivered again",
+                "chosen": "a closed month never moves: a delivery after the close books the change it makes in the month it arrives; before the close the latest delivery wins",
+                "evidence": "request",
+                "column": "booked_month"
+              }
+            },
+            {
+              "axis": "population",
+              "kind": "predicate_removed",
+              "scope": "(final select)",
+              "detail": "the QUALIFY predicate `ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, source_file DESC) = 1` was removed",
+              "columns": [
+                "credit_type",
+                "event_date",
+                "ingested_at",
+                "source_file",
+                "workspace_id"
+              ],
+              "prior": "ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, source_file DESC) = 1",
+              "status": "declared",
+              "assumption": {
+                "decision": "Close day",
+                "chosen": "end of day 7 of the following month, written in the model",
+                "evidence": "request",
+                "column": "ingested_at"
+              }
+            }
+          ],
+          "undeclared": 0,
+          "reason": "the final select projects a star or a set operation, so which output columns were removed or added could not be read",
+          "outputs_unread": true,
+          "elided": 0,
+          "against": "applied"
+        }
+      ],
+      "population": {
+        "changed": [
+          "stg_usage_daily"
+        ],
+        "kept": [
+          "int_usage_rated_monthly"
+        ],
+        "unchecked": []
+      },
+      "undeclared": 0,
+      "elided": {
+        "models": 0
+      },
+      "downstream": {
+        "models": {
+          "int_usage_rated_monthly": {
+            "count": 15,
+            "models": [
+              "assert_arr_non_negative",
+              "assert_bridge_sums_naive_to_governed",
+              "assert_capped_le_base",
+              "assert_every_parent_has_a_source",
+              "assert_grr_le_nrr",
+              "assert_movements_tie_to_nrr",
+              "assert_no_test_accounts_in_governed_models",
+              "dim_parent_account",
+              "fct_arr_monthly",
+              "fct_arr_movements"
+            ]
+          },
+          "stg_usage_daily": {
+            "count": 15,
+            "models": [
+              "assert_arr_non_negative",
+              "assert_bridge_sums_naive_to_governed",
+              "assert_capped_le_base",
+              "assert_every_parent_has_a_source",
+              "assert_grr_le_nrr",
+              "assert_movements_tie_to_nrr",
+              "assert_no_test_accounts_in_governed_models",
+              "dim_parent_account",
+              "fct_arr_monthly",
+              "fct_arr_movements"
+            ]
+          }
+        },
+        "count": 15,
+        "measured_by": "transform build --target dev --verify --for-plan <plan-id>"
+      }
+    },
+    "decisions": [
+      {
+        "model": "int_usage_rated_monthly",
+        "decision": "Population",
+        "chosen": "spine customer x usage month with metered usage rated above 0, from metering; not every subscription month (int_subscription_arr_monthly is not its parent), and usage can be metered in a month without a subscription balance",
+        "evidence": "contract",
+        "column": "stripe_customer_id",
+        "detail": "Clarification on #1 (Usage ARR source: rated from usage metering, by service month); docs/requests/005-revenue-and-arr.md."
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "decision": "Usage source",
+        "chosen": "rated from metering, not from overage invoices",
+        "evidence": "contract",
+        "column": "usage_amount_minor",
+        "detail": "Clarification on #1 (Usage ARR source); reconciles to Stripe overage invoices through Sep 2026."
+      },
+      {
+        "model": "int_usage_rated_monthly",
+        "decision": "Which month late credits are rated in",
+        "chosen": "the booked month: credits arriving after a month's close are rated with the month they arrive in, against that month's included credits",
+        "evidence": "request",
+        "column": "month_index",
+        "detail": "#19, locked on #1: late usage is booked in the month it arrives. The service month stays as closed."
+      },
+      {
+        "model": "stg_usage_daily",
+        "decision": "Usage grain",
+        "chosen": "workspace x event_date x credit_type (now x booked_month), not Dex's ingested_at x workspace_id",
+        "evidence": "data",
+        "detail": "Scope Report #3: Dex's proposal is unique by accident."
+      },
+      {
+        "model": "stg_usage_daily",
+        "decision": "A usage row delivered again",
+        "chosen": "a closed month never moves: a delivery after the close books the change it makes in the month it arrives; before the close the latest delivery wins",
+        "evidence": "request",
+        "column": "booked_month",
+        "detail": "#19, locked on #1 (Closed months: freeze at close, end of day 7 of M+1). Replaces BR-9's latest-delivery-wins for usage; reseller restatements keep their precedent rule."
+      },
+      {
+        "model": "stg_usage_daily",
+        "decision": "Close day",
+        "chosen": "end of day 7 of the following month, written in the model",
+        "evidence": "request",
+        "column": "ingested_at",
+        "detail": "Locked on #1. Normal metering lag is under 6 days, so no on-time row is ever late; profiled on October: 0 rows arrive after the close."
+      }
+    ],
+    "declarations": {
+      "int_usage_rated_monthly": {
+        "drafted": {
+          "grain": {
+            "value": null,
+            "withheld": "the inner join to plan_catalog on overage.component = 'overage' AND overage.tier = tiered.tier AND overage.currency = spine.currency is not an equality on a key proven unique on its joined side, so it can fan rows out"
+          },
+          "columns": {
+            "stripe_customer_id": {
+              "from": "int_stripe_workspace_map.stripe_customer_id",
+              "role": {
+                "value": "foreign_key",
+                "evidence": "the join analytics.main.int_stripe_workspace_map.stripe_customer_id -> analytics.main.int_stripe_customer_spine.stripe_customer_id was verified, no orphans (also clean: stripe_customers)"
+              },
+              "references": {
+                "value": "int_stripe_customer_spine.stripe_customer_id",
+                "evidence": "the join analytics.main.int_stripe_workspace_map.stripe_customer_id -> analytics.main.int_stripe_customer_spine.stripe_customer_id was verified, no orphans (also clean: stripe_customers)"
+              },
+              "nullable": {
+                "value": false,
+                "evidence": "int_stripe_workspace_map.stripe_customer_id held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "month_index": {
+              "from": "int_month_ends.month_index",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_index held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "month_end": {
+              "from": "int_month_ends.month_end",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_end held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "currency": {
+              "from": "int_stripe_customer_spine.currency",
+              "nullable": {
+                "value": false,
+                "evidence": "int_stripe_customer_spine.currency held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "plan_catalog.component",
+              "used_in": [
+                "join"
+              ],
+              "values": [
+                "platform",
+                "seat",
+                "overage"
+              ],
+              "elided": 0,
+              "complete": true
+            },
+            {
+              "column": "stg_usage_daily.credit_type",
+              "used_in": [
+                "where"
+              ],
+              "values": [
+                "billable",
+                "promo"
+              ],
+              "elided": 0,
+              "complete": true
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "stg_usage_daily",
+              "profiled": true,
+              "identifier": "analytics.main.stg_usage_daily"
+            },
+            {
+              "relation": "int_stripe_workspace_map",
+              "profiled": true,
+              "identifier": "analytics.main.int_stripe_workspace_map"
+            },
+            {
+              "relation": "stg_stripe__subscription_items",
+              "profiled": true,
+              "identifier": "analytics.main.stg_stripe__subscription_items"
+            },
+            {
+              "relation": "stg_stripe__subscriptions",
+              "profiled": true,
+              "identifier": "analytics.main.stg_stripe__subscriptions"
+            },
+            {
+              "relation": "plan_catalog",
+              "profiled": true,
+              "identifier": "analytics.main.plan_catalog",
+              "evidence": "resolved through the compiled manifest's relation for target `dev`"
+            },
+            {
+              "relation": "int_month_ends",
+              "profiled": true,
+              "identifier": "analytics.main.int_month_ends"
+            },
+            {
+              "relation": "int_stripe_customer_spine",
+              "profiled": true,
+              "identifier": "analytics.main.int_stripe_customer_spine"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "plan_catalog.component",
+              "this_model": [
+                {
+                  "usage": "join",
+                  "expression": "component = 'platform'"
+                },
+                {
+                  "usage": "join",
+                  "expression": "component = 'overage'"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "stg_plan_catalog"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "plan_catalog.included_credits_per_month",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(included_credits_per_month, (created_at, subscription_item_id))"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "stg_plan_catalog"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "plan_catalog.tier",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "stg_plan_catalog"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_stripe__subscription_items.created_at",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(included_credits_per_month, (created_at, subscription_item_id))"
+                }
+              ],
+              "readers": 2,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 2,
+                  "models": [
+                    "int_dunning_carries",
+                    "int_subscription_arr_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_stripe__subscription_items.subscription_item_id",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))"
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(included_credits_per_month, (created_at, subscription_item_id))"
+                }
+              ],
+              "readers": 2,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 2,
+                  "models": [
+                    "int_dunning_carries",
+                    "int_subscription_arr_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_usage_daily.credit_type",
+              "this_model": [
+                {
+                  "usage": "where",
+                  "expression": "credit_type = 'billable'"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_usage_daily.credits",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(credits)"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": {
+              "model": "int_subscription_arr_monthly",
+              "key": {
+                "stripe_customer_id": "stripe_customer_id",
+                "month_index": "month_index"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key"
+            ],
+            "detail": "stripe_customer_id, month_index is a proven unique key of analytics.main.int_subscription_arr_monthly in the exploration cache (grain: declared)",
+            "drafted": true,
+            "alternatives": [
+              {
+                "model": "fct_arr_naive_monthly",
+                "evidence": "unique_key"
+              }
+            ],
+            "driving_relation": "stg_usage_daily",
+            "drives_from_parent": false
+          }
+        },
+        "declared": {
+          "description": "One row per spine Stripe customer x usage month with rated usage > 0, rated from metering: billable credits by booked month (the event month while open; credits arriving after its close count in the month they arrive, #19; promo excluded) less the included credits of the latest platform item overlapping the month, priced per 1,000 credits at the tier's overage price in the customer currency, rounded half up.",
+          "grain": [
+            "stripe_customer_id",
+            "month_index"
+          ],
+          "population": {
+            "rule": "Customer service months with a rated overage above 0."
+          },
+          "assumptions": [
+            {
+              "decision": "Population",
+              "chosen": "spine customer x usage month with metered usage rated above 0, from metering; not every subscription month (int_subscription_arr_monthly is not its parent), and usage can be metered in a month without a subscription balance",
+              "evidence": "contract",
+              "detail": "Clarification on #1 (Usage ARR source: rated from usage metering, by service month); docs/requests/005-revenue-and-arr.md.",
+              "column": "stripe_customer_id"
+            },
+            {
+              "decision": "Usage source",
+              "chosen": "rated from metering, not from overage invoices",
+              "evidence": "contract",
+              "detail": "Clarification on #1 (Usage ARR source); reconciles to Stripe overage invoices through Sep 2026.",
+              "column": "usage_amount_minor"
+            },
+            {
+              "decision": "Which month late credits are rated in",
+              "chosen": "the booked month: credits arriving after a month's close are rated with the month they arrive in, against that month's included credits",
+              "evidence": "request",
+              "detail": "#19, locked on #1: late usage is booked in the month it arrives. The service month stays as closed.",
+              "column": "month_index"
+            }
+          ],
+          "columns": {
+            "stripe_customer_id": {
+              "description": "Spine Stripe customer.",
+              "role": "key",
+              "references": "int_stripe_customer_spine.stripe_customer_id"
+            },
+            "month_index": {
+              "description": "Service month index.",
+              "role": "key"
+            },
+            "month_end": {
+              "description": "Last day of the month; balances are measured at its last second (UTC).",
+              "role": "time"
+            },
+            "currency": {
+              "description": "Currency code (usd, eur, gbp).",
+              "role": "dimension"
+            },
+            "tier": {
+              "description": "sietch, landsraad or imperium.",
+              "role": "dimension"
+            },
+            "billable_credits": {
+              "description": "Billable agent-compute credits of the customer's workspaces in the service month.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "count"
+            },
+            "included_credits": {
+              "description": "Included credits of the tier that rated the month.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "non_additive",
+              "unit": "count"
+            },
+            "overage_credits": {
+              "description": "Billable credits above the included credits.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "count"
+            },
+            "usage_amount_minor": {
+              "description": "Rated usage of the service month, minor units of `currency` (ARR applies T3M x 4).",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "minor units of currency"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      },
+      "stg_usage_daily": {
+        "drafted": {
+          "grain": {
+            "value": [
+              "workspace_id",
+              "event_date",
+              "credit_type",
+              "booked_month"
+            ],
+            "evidence": "the model groups by workspace_id, event_date, credit_type, booked_month, so each combination is one row"
+          },
+          "inputs": [
+            {
+              "relation": "usage_daily",
+              "profiled": true,
+              "identifier": "analytics.raw.usage_daily"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "usage_daily._source_file",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(_source_file, (ingested_at, _source_file))"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": null,
+            "withheld": "no model, seed or snapshot outside this model's own lineage is keyed by workspace_id, event_date, credit_type, booked_month (declared), and its driving relation is not one ref() reaches"
+          }
+        },
+        "declared": {
+          "description": "One row per workspace x event date x credit type x booked month: the credits of a usage day, booked in the month they count in. A closed usage month is frozen: credits that arrive after its close are booked in the month they arrive (#19).",
+          "grain": [
+            "workspace_id",
+            "event_date",
+            "credit_type",
+            "booked_month"
+          ],
+          "population": {
+            "rule": "Every workspace x event date x credit type delivered, once in its event month (the delivery as of the close), plus one row in each later month where a delivery after the close changed its credits. A re-delivery identical to what was already counted leaves no row."
+          },
+          "assumptions": [
+            {
+              "decision": "Usage grain",
+              "chosen": "workspace x event_date x credit_type (now x booked_month), not Dex's ingested_at x workspace_id",
+              "evidence": "data",
+              "detail": "Scope Report #3: Dex's proposal is unique by accident."
+            },
+            {
+              "decision": "A usage row delivered again",
+              "chosen": "a closed month never moves: a delivery after the close books the change it makes in the month it arrives; before the close the latest delivery wins",
+              "evidence": "request",
+              "detail": "#19, locked on #1 (Closed months: freeze at close, end of day 7 of M+1). Replaces BR-9's latest-delivery-wins for usage; reseller restatements keep their precedent rule.",
+              "column": "booked_month"
+            },
+            {
+              "decision": "Close day",
+              "chosen": "end of day 7 of the following month, written in the model",
+              "evidence": "request",
+              "detail": "Locked on #1. Normal metering lag is under 6 days, so no on-time row is ever late; profiled on October: 0 rows arrive after the close.",
+              "column": "ingested_at"
+            }
+          ],
+          "columns": {
+            "workspace_id": {
+              "description": "Workspace, lowercased, '-' -> '_'.",
+              "role": "key"
+            },
+            "event_date": {
+              "description": "Service day.",
+              "role": "time"
+            },
+            "credit_type": {
+              "description": "billable or promo; promo credits never count.",
+              "role": "key"
+            },
+            "credits": {
+              "description": "Agent compute credits booked in booked_month: the credits as of the close in the event month; afterwards, the change a later delivery made.",
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "count"
+            },
+            "ingested_at": {
+              "description": "Ingestion instant of the latest delivery counted in this row.",
+              "role": "attribute"
+            },
+            "source_file": {
+              "description": "Raw file of the latest delivery counted in this row.",
+              "role": "attribute"
+            },
+            "booked_month": {
+              "description": "First day of the month the credits count in: the event month when delivered before its close (the end of day 7 of the next month, by ingested_at), otherwise the month the delivery arrived.",
+              "role": "time"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      }
+    },
+    "pii_metadata": {
+      "models": {
+        "int_usage_rated_monthly": {
+          "created": false,
+          "columns": {
+            "billable_credits": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "stg_usage_daily.credits"
+            },
+            "overage_credits": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "stg_usage_daily.credits"
+            },
+            "usage_amount_minor": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "stg_usage_daily.credits"
+            }
+          }
+        }
+      }
+    },
+    "generated_tests": {
+      "render_tests": false,
+      "counts": {
+        "not_rendered": 3
+      },
+      "tests": [
+        {
+          "model": "stg_usage_daily",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "1105c3f6a5800082",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "int_usage_rated_monthly",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "4434eda0dc0ca81e",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        },
+        {
+          "model": "int_stripe_customer_spine",
+          "column": "stripe_customer_id",
+          "test": "dex_referenced_key",
+          "cadence": "dex_every_run",
+          "claim": "f018eef64bccde2b",
+          "status": "not_rendered",
+          "reason": "covered_by_builtin",
+          "referenced_by": [
+            "int_usage_rated_monthly.stripe_customer_id"
+          ]
+        }
+      ]
+    },
+    "row_attribution": [
+      {
+        "path": "models/staging/other/stg_usage_daily.sql",
+        "changes": [
+          {
+            "scope": "deliveries",
+            "kind": "unattributable",
+            "detail": "the CTE `deliveries` is new in this edit",
+            "prior": null,
+            "authored": null,
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "there is no matching scope in the prior model to compare it against, so any row-population effect it has is folded into the whole-model net rather than attributed"
+          },
+          {
+            "scope": "(final select)",
+            "kind": "group_by_changed",
+            "detail": "the GROUP BY changed from (none) to (workspace_id, event_date, credit_type, booked_month)",
+            "prior": null,
+            "authored": "workspace_id, event_date, credit_type, booked_month",
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "this change cannot be measured on its own because the prior model does not provide everything it references (WarehouseQueryError; the warehouse's message is withheld because it can quote a value)"
+          },
+          {
+            "scope": "(final select)",
+            "kind": "predicate_added",
+            "detail": "the HAVING predicate `booked_month = CAST(TIMESTAMP_TRUNC(event_date, MONTH) AS DATE) OR SUM(credits_change) <> 0` was added",
+            "prior": null,
+            "authored": "booked_month = CAST(TIMESTAMP_TRUNC(event_date, MONTH) AS DATE) OR SUM(credits_change) <> 0",
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "this change cannot be measured on its own because the prior model does not provide everything it references (WarehouseQueryError; the warehouse's message is withheld because it can quote a value)"
+          },
+          {
+            "scope": "(final select)",
+            "kind": "predicate_removed",
+            "detail": "the QUALIFY predicate `ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, source_file DESC) = 1` was removed",
+            "prior": "ROW_NUMBER() OVER (PARTITION BY workspace_id, event_date, credit_type ORDER BY ingested_at DESC, source_file DESC) = 1",
+            "authored": null,
+            "rows": 121170,
+            "delta": 0,
+            "attributed": true,
+            "reason": null
+          }
+        ],
+        "baseline_rows": 121170,
+        "authored_rows": 121170,
+        "net_delta": 0,
+        "interacts": false
+      }
+    ],
+    "next": "if this change should keep the existing results, run `transform compare p8eb386fab7 --model int_usage_rated_monthly` and `transform compare p8eb386fab7 --model stg_usage_daily` before applying; review the diffs, then `transform apply p8eb386fab7`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "'int_usage_rated_monthly' declares no population.parent; dex drafts int_subscription_arr_monthly (stripe_customer_id -> int_subscription_arr_monthly.stripe_customer_id, month_index -> int_subscription_arr_monthly.month_index) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption. Its rows are driven from stg_usage_daily, outside int_subscription_arr_monthly's lineage, so its keys are whatever that relation holds",
+    "3 column(s) of 'int_usage_rated_monthly' read inputs that no profile and no stamp covers (stg_usage_daily), so whether they are PII was not checked and they were not stamped: profile those inputs (`explore profile`, with `--target dev` for a model built on dev), then plan again"
+  ],
+  "diffs": [
+    {
+      "path": "models/staging/other/stg_usage_daily.sql",
+      "op": "update",
+      "unified": "--- a/models/staging/other/stg_usage_daily.sql\n+++ b/models/staging/other/stg_usage_daily.sql\n@@ -1,8 +1,11 @@\n--- One row per workspace x event date x credit type: the business grain of usage metering. Rows\n--- are kept whichever monthly file they were ingested into (late rows land in the next file).\n--- A row delivered again replaces the earlier delivery: the latest `ingested_at` wins, as a\n--- reseller's restatement replaces its period (#6: the metering vendor re-delivered September\n--- 2026 in November).\n+-- One row per workspace x event date x credit type x booked month: the credits of a usage day,\n+-- booked in the month they count in. Closed usage months are frozen (#19, locked on #1): usage\n+-- month M closes at the end of day 7 of M+1, by `ingested_at`. Each delivery of\n+-- a row counts as the change it makes to the delivery before it (the first counts in full):\n+-- in its event month while that month is open, in the month it arrives once the month has\n+-- closed. A re-delivery identical to the row already counted changes nothing and leaves no row;\n+-- a day the vendor never delivered on time is booked when it lands (#6: September 2026 was\n+-- re-delivered in November with the days the pipeline had dropped).\n with source as (\n     select * from {{ source('raw', 'usage_daily') }}\n ),\n@@ -16,11 +19,37 @@\n         strptime(trim(ingested_at), '%Y-%m-%dT%H:%M:%SZ') as ingested_at,\n         _source_file as source_file\n     from source\n+),\n+\n+deliveries as (\n+    select\n+        workspace_id,\n+        event_date,\n+        credit_type,\n+        ingested_at,\n+        source_file,\n+        credits - coalesce(lag(credits) over delivery_order, 0) as credits_change,\n+        case\n+            when ingested_at < date_trunc('month', event_date) + interval 1 month\n+                + interval 7 day  -- the close: end of day 7 of M+1\n+                then cast(date_trunc('month', event_date) as date)\n+            else cast(date_trunc('month', ingested_at) as date)\n+        end as booked_month\n+    from typed\n+    window delivery_order as (\n+        partition by workspace_id, event_date, credit_type\n+        order by ingested_at, source_file\n+    )\n )\n \n-select *\n-from typed\n-qualify row_number() over (\n-    partition by workspace_id, event_date, credit_type\n-    order by ingested_at desc, source_file desc\n-) = 1\n+select\n+    workspace_id,\n+    event_date,\n+    credit_type,\n+    booked_month,\n+    cast(sum(credits_change) as bigint) as credits,\n+    max(ingested_at) as ingested_at,\n+    arg_max(source_file, (ingested_at, source_file)) as source_file\n+from deliveries\n+group by workspace_id, event_date, credit_type, booked_month\n+having booked_month = cast(date_trunc('month', event_date) as date) or sum(credits_change) <> 0\n",
+      "additions": 40,
+      "deletions": 6
+    },
+    {
+      "path": "models/intermediate/int_usage_rated_monthly.sql",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_usage_rated_monthly.sql\n+++ b/models/intermediate/int_usage_rated_monthly.sql\n@@ -1,12 +1,13 @@\n--- One row per spine Stripe customer x service month with rated usage (minor units of the\n+-- One row per spine Stripe customer x usage month with rated usage (minor units of the\n -- customer's currency), rated from metering, not from invoices: billable credits of the\n--- customer's workspaces by event date (all ingested rows; promo credits excluded), less the\n+-- customer's workspaces by booked month (the event month while it is open; credits that arrive\n+-- after its close count in the month they arrive, #19; promo credits excluded), less the\n -- included credits of the latest platform item overlapping the month (by creation, then id),\n -- priced per 1,000 credits at that tier's overage price, rounded half up. Rows with 0 are dropped.\n with billable as (\n     select\n         workspaces.stripe_customer_id,\n-        cast(date_trunc('month', usage.event_date) as date) as month_start,\n+        cast(usage.booked_month as date) as month_start,\n         sum(usage.credits) as billable_credits\n     from {{ ref('stg_usage_daily') }} as usage\n     join {{ ref('int_stripe_workspace_map') }} as workspaces using (workspace_id)\n",
+      "additions": 4,
+      "deletions": 1
+    },
+    {
+      "path": "data_tests/assert_usage_daily_grain_unique.sql",
+      "op": "update",
+      "unified": "--- a/data_tests/assert_usage_daily_grain_unique.sql\n+++ b/data_tests/assert_usage_daily_grain_unique.sql\n@@ -1,5 +1,6 @@\n--- stg_usage_daily is unique on its business grain: workspace x event date x credit type.\n-select workspace_id, event_date, credit_type, count(*) as row_count\n+-- stg_usage_daily is unique on its grain: workspace x event date x credit type x booked month\n+-- (a closed month's late credits are a second row, booked in the month they arrived; #19).\n+select workspace_id, event_date, credit_type, booked_month, count(*) as row_count\n from {{ ref('stg_usage_daily') }}\n group by all\n having count(*) > 1\n",
+      "additions": 3,
+      "deletions": 1
+    },
+    {
+      "path": "models/staging/other/stg_usage_daily.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/other/stg_usage_daily.yml\n+++ b/models/staging/other/stg_usage_daily.yml\n@@ -2,7 +2,7 @@\n \n models:\n   - name: stg_usage_daily\n-    description: One row per workspace x event date x credit type (the business grain of usage metering), whichever monthly file the row was ingested into.\n+    description: 'One row per workspace x event date x credit type x booked month: the credits of a usage day, booked in the month they count in. A closed usage month is frozen: credits that arrive after its close are booked in the month they arrive (#19).'\n     config:\n       meta:\n         dex:\n@@ -10,17 +10,23 @@\n             - workspace_id\n             - event_date\n             - credit_type\n+            - booked_month\n           population:\n-            rule: 'One row per workspace x event date x credit type: when a row is delivered more than once, the latest delivery (ingested_at) replaces the earlier ones.'\n+            rule: Every workspace x event date x credit type delivered, once in its event month (the delivery as of the close), plus one row in each later month where a delivery after the close changed its credits. A re-delivery identical to what was already counted leaves no row.\n           assumptions:\n             - decision: Usage grain\n-              chosen: workspace x event_date x credit_type, not Dex's ingested_at x workspace_id\n+              chosen: workspace x event_date x credit_type (now x booked_month), not Dex's ingested_at x workspace_id\n               evidence: data\n               detail: 'Scope Report #3: Dex''s proposal is unique by accident.'\n-            - decision: A usage row delivered twice\n-              chosen: the latest delivery (ingested_at) replaces the earlier one\n-              evidence: precedent\n-              detail: stg_reseller__spacing keeps the latest statement_version of a period; the declared grain (workspace x event_date x credit_type) and assert_usage_daily_grain_unique hold it. Whether a closed month may be restated at all is a business decision, raised as its own issue (#6)\n+            - decision: A usage row delivered again\n+              chosen: 'a closed month never moves: a delivery after the close books the change it makes in the month it arrives; before the close the latest delivery wins'\n+              evidence: request\n+              detail: '#19, locked on #1 (Closed months: freeze at close, end of day 7 of M+1). Replaces BR-9''s latest-delivery-wins for usage; reseller restatements keep their precedent rule.'\n+              column: booked_month\n+            - decision: Close day\n+              chosen: end of day 7 of the following month, written in the model\n+              evidence: request\n+              detail: 'Locked on #1. Normal metering lag is under 6 days, so no on-time row is ever late; profiled on October: 0 rows arrive after the close.'\n               column: ingested_at\n     columns:\n       - name: workspace_id\n@@ -42,7 +48,7 @@\n             dex:\n               role: key\n       - name: credits\n-        description: Agent compute credits.\n+        description: 'Agent compute credits booked in booked_month: the credits as of the close in the event month; afterwards, the change a later delivery made.'\n         config:\n           meta:\n             dex:\n@@ -51,14 +57,20 @@\n               additivity: additive\n               unit: count\n       - name: ingested_at\n-        description: Ingestion instant (late rows land in the next month's file).\n+        description: Ingestion instant of the latest delivery counted in this row.\n         config:\n           meta:\n             dex:\n               role: attribute\n       - name: source_file\n-        description: Raw file the row came from.\n+        description: Raw file of the latest delivery counted in this row.\n         config:\n           meta:\n             dex:\n               role: attribute\n+      - name: booked_month\n+        description: 'First day of the month the credits count in: the event month when delivered before its close (the end of day 7 of the next month, by ingested_at), otherwise the month the delivery arrived.'\n+        config:\n+          meta:\n+            dex:\n+              role: time\n",
+      "additions": 22,
+      "deletions": 10
+    },
+    {
+      "path": "models/intermediate/int_usage_rated_monthly.yml",
+      "op": "update",
+      "unified": "--- a/models/intermediate/int_usage_rated_monthly.yml\n+++ b/models/intermediate/int_usage_rated_monthly.yml\n@@ -2,7 +2,7 @@\n \n models:\n   - name: int_usage_rated_monthly\n-    description: 'One row per spine Stripe customer x service month with rated usage > 0, rated from metering: billable credits (all ingested rows, by event date; promo excluded) less the included credits of the latest platform item overlapping the month, priced per 1,000 credits at the tier''s overage price in the customer currency, rounded half up.'\n+    description: 'One row per spine Stripe customer x usage month with rated usage > 0, rated from metering: billable credits by booked month (the event month while open; credits arriving after its close count in the month they arrive, #19; promo excluded) less the included credits of the latest platform item overlapping the month, priced per 1,000 credits at the tier''s overage price in the customer currency, rounded half up.'\n     config:\n       meta:\n         dex:\n@@ -13,7 +13,7 @@\n             rule: Customer service months with a rated overage above 0.\n           assumptions:\n             - decision: Population\n-              chosen: 'spine customer x service month with metered usage rated above 0, from metering; not every subscription month (int_subscription_arr_monthly is not its parent), and usage can be metered in a month without a subscription balance'\n+              chosen: spine customer x usage month with metered usage rated above 0, from metering; not every subscription month (int_subscription_arr_monthly is not its parent), and usage can be metered in a month without a subscription balance\n               evidence: contract\n               detail: 'Clarification on #1 (Usage ARR source: rated from usage metering, by service month); docs/requests/005-revenue-and-arr.md.'\n               column: stripe_customer_id\n@@ -22,6 +22,11 @@\n               evidence: contract\n               detail: 'Clarification on #1 (Usage ARR source); reconciles to Stripe overage invoices through Sep 2026.'\n               column: usage_amount_minor\n+            - decision: Which month late credits are rated in\n+              chosen: 'the booked month: credits arriving after a month''s close are rated with the month they arrive in, against that month''s included credits'\n+              evidence: request\n+              detail: '#19, locked on #1: late usage is booked in the month it arrives. The service month stays as closed.'\n+              column: month_index\n     columns:\n       - name: stripe_customer_id\n         description: Spine Stripe customer.\n",
+      "additions": 7,
+      "deletions": 2
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

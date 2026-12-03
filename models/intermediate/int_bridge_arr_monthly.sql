@@ -12,6 +12,8 @@
 --   6 usage      + rated usage, T3M x 4
 --   7 reseller   + reseller statements, net of margin
 --   8 governed   same amounts as 7; NRR reads it at constant currency (arr_constant)
+-- From view 3 on, a parent account a reviewed acquisition took over counts under its acquirer
+-- from 12 months after the month of the acquisition (int_parent_acquisitions, #19).
 with months as (
     select * from {{ ref('int_month_ends') }}
 ),
@@ -73,12 +75,26 @@ spread as (
     where atoms.usage_amount_minor <> 0
 ),
 
+rolled_up as (
+    -- parent views (3 on): the parent account as it stands at the month
+    select
+        spread.* replace (
+            coalesce(acquisitions.acquirer_parent_account_id, spread.bridge_key) as bridge_key
+        )
+    from spread
+    join months using (month_index)
+    left join {{ ref('int_parent_acquisitions') }} as acquisitions
+        on spread.bridge_step >= 3
+        and acquisitions.parent_account_id = spread.bridge_key
+        and months.month_start >= acquisitions.rollup_month_start
+),
+
 local_amounts as (
     select
         bridge_step, bridge_view, bridge_key, currency, month_index,
         sum(committed_arr_micro) as committed_arr_micro,
         4 * sum(usage_amount_minor) as usage_arr_minor
-    from spread
+    from rolled_up
     group by all
 ),
 

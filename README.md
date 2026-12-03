@@ -82,7 +82,8 @@ uv run --frozen choam-nrr question headline    # 117%
 Then ask it other things. `bridge` shows the table above. `accounts` ranks who grew and who
 left. `account Ixian Robotics` tells one customer's story. `motions`, `resellers`, `cohorts`
 and `sensitivity` slice it other ways. `status` tells you what it knows is still imperfect.
-And `uv run --frozen choam-nrr drift` replays November (more on that below).
+And `uv run --frozen choam-nrr drift --resolve` replays November, before and after the
+decisions it forced (more on that below).
 
 Got a question the recipes don't answer? Point your coding agent at the repo. There are 34
 metrics defined once in [`models/semantic.yml`](models/semantic.yml), and
@@ -103,21 +104,43 @@ ratios declared as fractions with values up to 9.13. ([lifecycle](docs/lifecycle
 
 **Maintain.** Then November showed up with four changes nobody announced: a renamed column, a
 price nobody had seen, a company moved under a new parent, and a closed month delivered again.
-Dex caught all four, and every finding had a real cause. ([drift story](docs/drift-story.md))
+Dex caught all four, and every finding had a real cause. Three needed a person to decide,
+and [the decisions](#drift-worked-through) went back through Dex.
+([drift story](docs/drift-story.md))
 
 You can trace every file back to the plan that wrote it, the issue that asked for it, the pull
 request that shipped it, and the evidence behind it. CI checks that the chain is unbroken.
 ([request trail](docs/requests/README.md), [audit trail](.dex/review/README.md))
 
-## What it won't pretend
+## Drift, worked through
 
-Three decisions are still open
-([#13](https://github.com/exmergo/net-revenue-retention/issues/13)): how to count an agent
-seat, whether an acquisition rewrites history (+2.9 points if it does), and whether a closed
-month can be reopened. Until someone decides, October's 117% stands.
+October was published at 117%. Then November's exports arrived with four changes nobody
+announced. Dex caught all four ([drift story](docs/drift-story.md)). One was mechanical and was
+fixed through Dex. Three were business decisions, and Dex doesn't guess those. They became
+[#13](https://github.com/exmergo/net-revenue-retention/issues/13), for a person to decide.
 
-Four reseller customer names aren't mapped to anyone yet. Their revenue still counts, and the
-build warns about them every time until a person maps them.
+| What Dex found | What was decided | What it would have done to October |
+|---|---|---|
+| A new "Agent seat" price nobody had catalogued | It's a seat: committed ARR | nothing yet; from November, about $14k a year at list price |
+| Two companies moved under existing customers in HubSpot | They're acquisitions. They count toward the buyer's NRR only once the deal is a year old | 117.0% → 119.9%, from M&A dressed up as expansion |
+| The metering vendor re-sent September, including days it had dropped | Closed months are frozen. Late usage counts in the month it arrives | +$3,009 of ARR in a month already published |
+
+Each decision went on the [master plan](https://github.com/exmergo/net-revenue-retention/issues/1),
+then into one Build Request ([#19](https://github.com/exmergo/net-revenue-retention/issues/19)).
+It went through Dex like every other change, and October was checked row for row before
+anything landed. Replay it yourself:
+
+```bash
+uv run --frozen choam-nrr drift --resolve
+```
+
+Before anyone reviews November, October reads 119.9% and the build warns twice. Once finance has
+reviewed the price and the two acquisitions, it reads 117.0%. Every month that had already closed
+matches what was published, to the cent.
+
+One thing is still open, and the build says so: four reseller customer names aren't mapped to
+anyone yet. Their revenue still counts, and the build warns about them every time until a person
+maps them.
 
 ## Want this on your own data?
 

@@ -96,7 +96,11 @@ The November story is [drift-story.md](drift-story.md): 13 findings, every one h
 cause; 4 planted drifts, 3 of their consequences, 3 recurring by design, 3 standing.
 `maintain reconcile` proposed 0 mechanical and 13 advisory edits. The mechanical part went
 through `dex transform` (BR-9); the three business decisions went to a person, as
-[#13](https://github.com/exmergo/net-revenue-retention/issues/13).
+[#13](https://github.com/exmergo/net-revenue-retention/issues/13). Once they were decided on the
+master plan, one Build Request ([#19](https://github.com/exmergo/net-revenue-retention/issues/19),
+BR-10) applied them through `dex transform`. Every rewrite was held to October row for row, and
+`choam-nrr drift --resolve` replays November before and after finance's review: 119.9%, then
+117.0% with every closed month unchanged to the cent.
 
 `dex transform test --mutate` measured the tests (`86`): of 264 defects planted in 24 models, 54
 are caught. That number is the honest starting point for test coverage, not a claim of it.

@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: int_usage_rated_monthly
-    description: 'One row per spine Stripe customer x service month with rated usage > 0, rated from metering: billable credits (all ingested rows, by event date; promo excluded) less the included credits of the latest platform item overlapping the month, priced per 1,000 credits at the tier''s overage price in the customer currency, rounded half up.'
+    description: 'One row per spine Stripe customer x usage month with rated usage > 0, rated from metering: billable credits by booked month (the event month while open; credits arriving after its close count in the month they arrive, #19; promo excluded) less the included credits of the latest platform item overlapping the month, priced per 1,000 credits at the tier''s overage price in the customer currency, rounded half up.'
     config:
       meta:
         dex:
@@ -13,7 +13,7 @@ models:
             rule: Customer service months with a rated overage above 0.
           assumptions:
             - decision: Population
-              chosen: 'spine customer x service month with metered usage rated above 0, from metering; not every subscription month (int_subscription_arr_monthly is not its parent), and usage can be metered in a month without a subscription balance'
+              chosen: spine customer x usage month with metered usage rated above 0, from metering; not every subscription month (int_subscription_arr_monthly is not its parent), and usage can be metered in a month without a subscription balance
               evidence: contract
               detail: 'Clarification on #1 (Usage ARR source: rated from usage metering, by service month); docs/requests/005-revenue-and-arr.md.'
               column: stripe_customer_id
@@ -22,6 +22,11 @@ models:
               evidence: contract
               detail: 'Clarification on #1 (Usage ARR source); reconciles to Stripe overage invoices through Sep 2026.'
               column: usage_amount_minor
+            - decision: Which month late credits are rated in
+              chosen: 'the booked month: credits arriving after a month''s close are rated with the month they arrive in, against that month''s included credits'
+              evidence: request
+              detail: '#19, locked on #1: late usage is booked in the month it arrives. The service month stays as closed.'
+              column: month_index
     columns:
       - name: stripe_customer_id
         description: Spine Stripe customer.

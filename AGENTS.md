@@ -64,4 +64,5 @@ uv run --frozen pytest -q
 | `src/choam_nrr/recipes.py`, `recipe_sql.py` | the recipes, and every ad-hoc read with its reason |
 | `src/choam_nrr/drift.py`, `.dex/snapshot.json` | the drift classification and the accepted baseline |
 | `src/choam_nrr/trail.py` | the request-trail check and the Enterprise request shape |
+| `src/choam_nrr/lineage.py`, `docs/lineage.md`, `docs/lineage.html` | the lineage from dbt's manifest: diagrams by question, a table of every node, and the interactive page (graph data embedded as JSON). After a model, test or metric change, `choam-nrr build` then `choam-nrr lineage --write` |
 | `.dex/plans/`, `.dex/review/`, `docs/requests/` | every Dex plan, the saved envelopes, and one doc per request |

@@ -124,6 +124,12 @@ def _scope(args) -> int:
     return 1 if failed or summary["refused_statements"] else 0
 
 
+def _lineage(args) -> int:
+    from choam_nrr.lineage import run
+
+    return run(Path(args.root).resolve(), args.manifest, write=args.write)
+
+
 def _trail(args) -> int:
     from choam_nrr.trail import INDEX, render, trace
 
@@ -242,6 +248,17 @@ def main(argv: list[str] | None = None) -> int:
         "--format", choices=("summary", "json"), default="summary", help="summary or full trail"
     )
     tr.set_defaults(func=_trail)
+    ln = sub.add_parser(
+        "lineage",
+        help="check that docs/lineage.md and docs/lineage.html match the dbt manifest; "
+        "--write regenerates them",
+    )
+    ln.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
+    ln.add_argument(
+        "--manifest", type=Path, default=None, help="dbt manifest (default: the last build's)"
+    )
+    ln.add_argument("--write", action="store_true", help="rewrite docs/lineage.md and .html")
+    ln.set_defaults(func=_lineage)
     args = parser.parse_args(argv)
     if not getattr(args, "func", None):
         parser.print_help()

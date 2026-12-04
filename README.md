@@ -66,6 +66,11 @@ dashed path is the billing-only calculation, the 94%. It skips almost all of it.
 Every box and arrow comes from dbt's own manifest. The two calendar helpers that feed almost
 every model are left out.
 
+To dig in, open the [interactive lineage](https://exmergo.github.io/net-revenue-retention/).
+Click any model, source or metric to see only what feeds it and what it feeds, along with its
+grain, tests, columns and the rule it implements. Or read
+[the same lineage as diagrams, one per question](docs/lineage.md).
+
 ## Who grows, and who leaves
 
 Of the 208 customers that were around a year ago, 149 spend more now. 28 left. One of them,
@@ -173,6 +178,7 @@ work:
 - [AGENTS.md](AGENTS.md): how an agent answers questions and changes the project
 - [docs/definition.md](docs/definition.md): every policy, and why
 - [models/semantic.yml](models/semantic.yml): the 34 governed metrics
+- [docs/lineage.md](docs/lineage.md): the lineage, one diagram per question, and every node in a table ([interactive](https://exmergo.github.io/net-revenue-retention/))
 - [docs/breakdowns.md](docs/breakdowns.md): customers, design partners, trials, resellers, cohorts
 - [docs/data-quality.md](docs/data-quality.md): every problem in the raw data, measured
 - [docs/lifecycle.md](docs/lifecycle.md): explore, transform, maintain, as it happened here

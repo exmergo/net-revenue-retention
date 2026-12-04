@@ -56,6 +56,8 @@ jobs:
         run: uv run --frozen pytest -q tests/test_drift.py
       - name: request trail and issue forms (expect holds through Dex)
         run: uv run --frozen pytest -q tests/test_trail.py
+      - name: lineage (docs/lineage.md and .html are the manifest, current)
+        run: uv run --frozen pytest -q tests/test_lineage.py
       - name: every test file is in a step above
         run: |
           listed=$(grep -o 'tests/test_[a-z_]*\.py' .github/workflows/ci.yml | sort -u)

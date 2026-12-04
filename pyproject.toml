@@ -36,3 +36,6 @@ extend-exclude = [".venv", "target", "dbt_packages", "warehouse", ".agents"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+choam_nrr = ["lineage_page.html"]

@@ -134,7 +134,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "exmergo-dex-core", extras = ["duckdb", "semantic"], specifier = "==1.19.2" },
+    { name = "exmergo-dex-core", extras = ["duckdb", "semantic"], specifier = "==1.19.3" },
     { name = "pyyaml", specifier = ">=6,<7" },
 ]
 
@@ -343,7 +343,7 @@ wheels = [
 
 [[package]]
 name = "exmergo-dex-core"
-version = "1.19.2"
+version = "1.19.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -351,9 +351,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/73/f4/13c4402a22037f69b76ffa21073633758a646bc45cf78b5309e446cca6b3/exmergo_dex_core-1.19.2.tar.gz", hash = "sha256:16957acd772a6616c9521553abb785c6f009cbe50420c7702e3eb59abfb1dba9", size = 4955273, upload-time = "2026-11-28T04:25:15.087Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/78/eb/55099757af6ec4a6c29bddf265e8675bbca348aa5797d04ec2cb92656625/exmergo_dex_core-1.19.3.tar.gz", hash = "sha256:0d499d98138859de7b2df8a6a76cacba11d9edd4528db1434e837c46d3aad0ec", size = 5006954, upload-time = "2026-12-03T17:06:22.817Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/87/a1/4e877f0dec7ee21fc45144fa14ff2fd8a479281641c4afb4ac0f06cf4e9d/exmergo_dex_core-1.19.2-py3-none-any.whl", hash = "sha256:4be8db2e36e5396d4e6485f90c020a9fd4b6675cc26a056f3059c3a06a29a2f9", size = 2821452, upload-time = "2026-11-28T04:25:13.117Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/08/5b0f54f9e956c9a8aaabc4f89ee881e1f8f97c5b8cf58402646f606d6501/exmergo_dex_core-1.19.3-py3-none-any.whl", hash = "sha256:22c1558ef44b7ae9e6631d8467d4d6942e02898f647f84b482fbc4cce0085252", size = 2848164, upload-time = "2026-12-03T17:06:20.929Z" },
 ]
 
 [package.optional-dependencies]

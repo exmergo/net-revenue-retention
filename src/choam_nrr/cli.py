@@ -69,7 +69,7 @@ def _check(args) -> int:
 
 
 def _drift(args) -> int:
-    from choam_nrr.drift import run
+    from choam_nrr.drift import render_summary, run
 
     record = run(
         args.root,
@@ -78,7 +78,10 @@ def _drift(args) -> int:
         warehouse=args.warehouse,
         resolve_decisions=args.resolve,
     )
-    print(json.dumps(record["summary"], indent=2))
+    if args.format == "json":
+        print(json.dumps(record["summary"], indent=2))
+    else:
+        print(render_summary(record["summary"]))
     return 0 if record["summary"]["held"] else 1
 
 
@@ -209,6 +212,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="then build the month as landed and again after finance's review of the decided "
         "findings (#13): every month closed before it must read exactly as before",
+    )
+    dr.add_argument(
+        "--format", choices=("table", "json"), default="table", help="table view or JSON summary"
     )
     dr.set_defaults(func=_drift)
     qs = sub.add_parser("questions", help="list the question recipes")

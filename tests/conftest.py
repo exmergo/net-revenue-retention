@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 from choam_nrr.generator import generate
+from tests import ci_groups
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -44,3 +46,67 @@ def checked(built) -> dict:
 
     assert built["summary"]["success"], built["summary"]
     return check(built["workspace"], str(built["warehouse"]))
+
+
+# --- CI groups (tests/ci_groups.py) ---------------------------------------------------------
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    group = parser.getgroup("ci groups")
+    group.addoption(
+        "--ci-group",
+        choices=sorted(ci_groups.GROUPS),
+        help="run only the tests tests/ci_groups.py assigns to this group",
+    )
+    group.addoption(
+        "--ci-group-report",
+        metavar="PATH",
+        help="write what was collected, selected and run as JSON, for "
+        "scripts/check_test_groups.py to prove the groups cover the suite",
+    )
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    config.stash[_COLLECTED] = [item.nodeid for item in items]
+    group = config.getoption("--ci-group")
+    if group is None:
+        return
+    keep, drop = [], []
+    for item in items:
+        path = item.path.relative_to(config.rootpath).as_posix()
+        _, sep, rest = item.nodeid.partition("::")
+        (keep if ci_groups.group_of(path + sep + rest) == group else drop).append(item)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+    items[:] = keep
+    config.stash[_SELECTED] = [item.nodeid for item in keep]
+
+
+def pytest_runtest_logfinish(nodeid: str) -> None:
+    _RAN.append(nodeid)
+
+
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    config = session.config
+    report = config.getoption("--ci-group-report")
+    if not report:
+        return
+    collected = config.stash.get(_COLLECTED, [])
+    Path(report).write_text(
+        json.dumps(
+            {
+                "group": config.getoption("--ci-group"),
+                "python": "{}.{}".format(*sys.version_info[:2]),
+                "collected": collected,
+                "selected": config.stash.get(_SELECTED, collected),
+                "ran": _RAN,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+_COLLECTED = pytest.StashKey[list[str]]()
+_SELECTED = pytest.StashKey[list[str]]()
+_RAN: list[str] = []

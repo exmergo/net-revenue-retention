@@ -12,14 +12,55 @@ concurrency:
 env:
   DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
 jobs:
-  tests:
-    name: tests (Python ${{ matrix.python }})
+  lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.5"
+          enable-cache: true
+      - name: uv sync (locked)
+        run: uv sync --locked --python 3.12
+      - name: ruff
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+      # Every model, test, macro and metric traces to an applied Dex plan, a request doc, an
+      # issue, a PR and evidence, and is byte-equal to what its plan applied.
+      - name: request trail
+        run: uv run --frozen choam-nrr trail
+
+  # The test groups, read from tests/ci_groups.py rather than listed here, so a group added
+  # there cannot be missing from the matrix below.
+  test-groups:
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: groups
+        run: echo "groups=$(python3 scripts/check_test_groups.py matrix)" >> "$GITHUB_OUTPUT"
+
+  # Each group regenerates the raw sources in an isolated directory and builds them into a
+  # fresh DuckDB through `dex transform build --verify`, then runs its share of the suite
+  # (tests/ci_groups.py says which group holds what, and why). The `tests` job below is the
+  # merge gate, and it proves the groups ran the whole suite between them.
+  test:
+    name: test (Python ${{ matrix.python }}, ${{ matrix.group }})
+    needs: test-groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12"]
+        group: ${{ fromJSON(needs.test-groups.outputs.groups) }}
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
@@ -32,36 +73,41 @@ jobs:
           enable-cache: true
       - name: uv sync (locked)
         run: uv sync --locked --python '${{ matrix.python }}'
-      - name: ruff
+      # The report lists what this group collected, selected and ran, for the `tests` gate to
+      # check against every other group's.
+      - name: tests (${{ matrix.group }})
+        run: >-
+          uv run --frozen pytest -q --durations=10
+          --ci-group '${{ matrix.group }}'
+          --ci-group-report "$RUNNER_TEMP/ci-group-${{ matrix.python }}-${{ matrix.group }}.json"
+      - name: Upload the group report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-group-${{ matrix.python }}-${{ matrix.group }}
+          path: ${{ runner.temp }}/ci-group-${{ matrix.python }}-${{ matrix.group }}.json
+          if-no-files-found: error
+          retention-days: 3
+
+  # The merge gate: green only when every group passed and, between them, they ran every test
+  # a single `pytest` would have, once each. always() so a failed or cancelled group fails this
+  # rather than skipping it, since a skipped check reads as passing.
+  tests:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ci-group-*
+          path: ci-group-reports
+      - name: Every group ran, and together they ran the whole suite
+        run: python3 scripts/check_test_groups.py verify ci-group-reports
+      - name: Every group passed
+        if: needs.test.result != 'success'
         run: |
-          uv run --frozen ruff check .
-          uv run --frozen ruff format --check .
-      # Every model, test, macro and metric traces to an applied Dex plan, a request doc, an
-      # issue, a PR and evidence, and is byte-equal to what its plan applied.
-      - name: request trail
-        run: uv run --frozen choam-nrr trail
-      # Each step below regenerates the raw sources in an isolated directory and, from the build
-      # step on, builds them into a fresh DuckDB through `dex transform build --verify`.
-      - name: generator truth (raw/ reproduces byte for byte; planted findings hold)
-        run: uv run --frozen pytest -q tests/test_generator_truth.py tests/test_load_duckdb.py
-      - name: exploration replay (Scope Report evidence, no PII committed)
-        run: uv run --frozen pytest -q tests/test_scope.py
-      - name: build (dbt models equal truth.json to the cent)
-        run: uv run --frozen pytest -q tests/test_models.py
-      - name: metrics = truth (MetricFlow through Dex)
-        run: uv run --frozen pytest -q tests/test_metrics.py
-      - name: revenue export
-        run: uv run --frozen pytest -q tests/test_export.py
-      - name: recipes (choam-nrr question …)
-        run: uv run --frozen pytest -q tests/test_recipes.py
-      - name: drift caught (November lands; maintain check + reconcile)
-        run: uv run --frozen pytest -q tests/test_drift.py
-      - name: request trail and issue forms (expect holds through Dex)
-        run: uv run --frozen pytest -q tests/test_trail.py
-      - name: lineage (docs/lineage.md and .html are the manifest, current)
-        run: uv run --frozen pytest -q tests/test_lineage.py
-      - name: every test file is in a step above
-        run: |
-          listed=$(grep -o 'tests/test_[a-z_]*\.py' .github/workflows/ci.yml | sort -u)
-          present=$(ls tests/test_*.py | sort -u)
-          diff <(echo "$listed") <(echo "$present")
+          echo "test groups finished with: ${{ needs.test.result }}"
+          exit 1

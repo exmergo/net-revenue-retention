@@ -155,6 +155,21 @@ def _trail(args) -> int:
     return 0 if record["complete"] and not stale else 1
 
 
+def _export(args) -> int:
+    from choam_nrr.dex import DexError
+    from choam_nrr.export import ExportError, export_cost_to_serve
+
+    try:
+        summary = export_cost_to_serve(
+            args.root, args.out, warehouse=args.warehouse, allow_dirty=args.allow_dirty
+        )
+    except (ExportError, DexError) as exc:
+        print(f"choam-nrr export {args.target}: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="choam-nrr", description=__doc__)
     parser.add_argument("--version", action="version", version=f"choam-nrr {__version__}")
@@ -248,6 +263,21 @@ def main(argv: list[str] | None = None) -> int:
         "--format", choices=("summary", "json"), default="summary", help="summary or full trail"
     )
     tr.set_defaults(func=_trail)
+    ex = sub.add_parser(
+        "export",
+        help="write the governed revenue another repository reads (cost-to-serve: monthly billed "
+        "revenue per parent, the workspace map and the naive Stripe basis)",
+    )
+    ex.add_argument("target", choices=("cost-to-serve",), help="what to export")
+    ex.add_argument("--out", type=Path, required=True, help="directory to write the CSV files to")
+    ex.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
+    ex.add_argument("--warehouse", default=None, help="DuckDB file (default: as for load)")
+    ex.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="export from a tree with uncommitted changes (the rows still name HEAD)",
+    )
+    ex.set_defaults(func=_export)
     ln = sub.add_parser(
         "lineage",
         help="check that docs/lineage.md and docs/lineage.html match the dbt manifest; "

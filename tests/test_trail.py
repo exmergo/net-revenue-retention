@@ -122,7 +122,7 @@ def test_the_cli_reports_the_trail(tmp_path):
     summary = json.loads(proc.stdout)
     assert proc.returncode == 0, summary
     assert summary["complete"] and summary["index_current"]
-    assert summary["metrics"] == 34 and summary["requests"] >= 13
+    assert summary["metrics"] == 37 and summary["requests"] >= 13
 
 
 # --- issue templates ---------------------------------------------------------------------------

@@ -1,0 +1,825 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pc5d59ca8a6",
+    "intent": "BR-11: fct_revenue_monthly gains tier, the plan tier at the month (the ai-cost-to-serve export)",
+    "edit_count": 2,
+    "paths": [
+      "models/marts/fct_revenue_monthly.sql",
+      "models/marts/fct_revenue_monthly.yml"
+    ],
+    "plan_path": ".dex/plans/pc5d59ca8a6.json",
+    "refactor_comparison_offer": {
+      "plan_id": "pc5d59ca8a6",
+      "recommended_before_apply": true,
+      "baseline_ready": true,
+      "why": "static row attribution did not establish that this rewrite keeps the model's results; if the change is meant to keep them, compare before `transform apply`",
+      "per_model": [
+        {
+          "model": "fct_revenue_monthly",
+          "static_attribution": "unattributed",
+          "command": "transform compare pc5d59ca8a6 --model fct_revenue_monthly"
+        }
+      ],
+      "models": [
+        "fct_revenue_monthly"
+      ],
+      "command": "transform compare pc5d59ca8a6 --model fct_revenue_monthly [--map old=new] [--key column] [--expect-file <expected-change.json>]",
+      "intended_change": "if the plan is meant to change rows, compare with --expect, stating which rows may be added and removed, which columns may change, and \"key\": \"unchanged\" (or \"any\" when the key may stop being unique): {\"added\": \"none\" | \"any\" | {\"where\": \"<predicate>\"}, \"removed\": \"none\" | \"any\" | {\"where\": \"<predicate>\"}, \"changed_columns\": [\"<column>\", ...], \"key\": \"unchanged\" | \"any\"}"
+    },
+    "identifier_conversions": [
+      {
+        "model": "fct_revenue_monthly",
+        "scope": "platform_tiers",
+        "site": "projection",
+        "column": "acquirer_parent_account_id",
+        "output_column": "parent_account_id",
+        "steps": [],
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, spine.parent_account_id)",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "scope": "platform_tiers",
+        "site": "projection",
+        "column": "parent_account_id",
+        "output_column": "parent_account_id",
+        "steps": [],
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, spine.parent_account_id)",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "scope": "reseller_tiers",
+        "site": "projection",
+        "column": "acquirer_parent_account_id",
+        "output_column": "parent_account_id",
+        "steps": [],
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, name_map.parent_account_id)",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "scope": "reseller_tiers",
+        "site": "projection",
+        "column": "parent_account_id",
+        "output_column": "parent_account_id",
+        "steps": [],
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, name_map.parent_account_id)",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      }
+    ],
+    "change_scope": {
+      "models": [
+        {
+          "model": "fct_revenue_monthly",
+          "path": "models/marts/fct_revenue_monthly.sql",
+          "population": "unchecked",
+          "outputs": "changed",
+          "changes": [
+            {
+              "axis": "output",
+              "kind": "column_added",
+              "scope": "(final select)",
+              "detail": "the output column `tier` is new",
+              "column": "tier",
+              "authored": "COALESCE(platform_tiers.tier, reseller_tiers.tier)"
+            }
+          ],
+          "undeclared": 0,
+          "reason": "the CTE `platform_tiers` is new in this edit; the CTE `reseller_tiers` is new in this edit",
+          "elided": 0,
+          "against": "applied"
+        }
+      ],
+      "population": {
+        "changed": [],
+        "kept": [],
+        "unchecked": [
+          "fct_revenue_monthly"
+        ]
+      },
+      "undeclared": 0,
+      "elided": {
+        "models": 0
+      }
+    },
+    "decisions": [
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "FX rate for a monthly flow",
+        "chosen": "the month's average of the forward-filled daily rate, in millionths, rounded half up",
+        "evidence": "request",
+        "detail": "Build Request: converted to USD at the month's average FX rate (reported currency); ARR balances keep month-end rates"
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "Committed revenue of a month",
+        "chosen": "committed ARR at the month-end / 12",
+        "evidence": "request",
+        "detail": "committed MRR at the month (platform + seats, net of discounts, annual / 12)"
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "Parent rollup",
+        "chosen": "same spine, dunning carries and reviewed acquisitions as fct_arr_monthly",
+        "evidence": "request",
+        "detail": "the same parent spine, dunning continuity and acquisitions rules as fct_arr_monthly"
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "Which parents get rows",
+        "chosen": "parents with non-zero revenue in some month, every calendar month, 0 elsewhere",
+        "evidence": "precedent",
+        "detail": "fct_arr_monthly grids its paying parents over every month the same way"
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "Tier of a parent in a month",
+        "chosen": "latest live platform item (by creation, then id) across the parent's Stripe customers; else the highest tier on its reseller lines of the month; else NULL",
+        "evidence": "precedent",
+        "detail": "int_usage_rated_monthly picks the tier it rates the same way; reseller-only parents carry the tier on their statement lines"
+      }
+    ],
+    "declarations": {
+      "fct_revenue_monthly": {
+        "drafted": {
+          "grain": {
+            "value": null,
+            "withheld": "the cross join to months is not an equality on a key proven unique on its joined side, so it can fan rows out"
+          },
+          "columns": {
+            "month_start": {
+              "from": "int_month_ends.month_start",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_start held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "month_index": {
+              "from": "int_month_ends.month_index",
+              "nullable": {
+                "value": false,
+                "evidence": "int_month_ends.month_index held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "plan_catalog.component",
+              "used_in": [
+                "join"
+              ],
+              "values": [
+                "platform",
+                "seat",
+                "overage"
+              ],
+              "elided": 0,
+              "complete": true
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "int_month_ends",
+              "profiled": true,
+              "identifier": "analytics.main.int_month_ends"
+            },
+            {
+              "relation": "stg_fx_daily",
+              "profiled": true,
+              "identifier": "analytics.main.stg_fx_daily"
+            },
+            {
+              "relation": "int_revenue_lines",
+              "profiled": true,
+              "identifier": "analytics.main.int_revenue_lines"
+            },
+            {
+              "relation": "int_parent_acquisitions",
+              "profiled": true,
+              "identifier": "analytics.main.int_parent_acquisitions"
+            },
+            {
+              "relation": "stg_stripe__subscription_items",
+              "profiled": true,
+              "identifier": "analytics.main.stg_stripe__subscription_items"
+            },
+            {
+              "relation": "stg_stripe__subscriptions",
+              "profiled": true,
+              "identifier": "analytics.main.stg_stripe__subscriptions"
+            },
+            {
+              "relation": "int_stripe_customer_spine",
+              "profiled": true,
+              "identifier": "analytics.main.int_stripe_customer_spine"
+            },
+            {
+              "relation": "plan_catalog",
+              "profiled": true,
+              "identifier": "analytics.main.plan_catalog",
+              "evidence": "resolved through the compiled manifest's relation for target `dev`"
+            },
+            {
+              "relation": "int_reseller_lines",
+              "profiled": true,
+              "identifier": "analytics.main.int_reseller_lines"
+            },
+            {
+              "relation": "int_reseller_customer_map",
+              "profiled": true,
+              "identifier": "analytics.main.int_reseller_customer_map"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "int_reseller_lines.tier",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, CASE tier WHEN 'imperium' THEN 3 WHEN 'landsraad' THEN 2 WHEN 'sietch' THEN 1 END)"
+                }
+              ],
+              "readers": 1,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "int_revenue_lines"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "incomplete",
+              "limits": [
+                "'int_reseller_customer_map' reads int_reseller_lines, but dex could not tell what it does with tier: the SQL was not read statically: the model calls {{ normalize_company_name('end_customer_name') }}, which only dbt can render; dex cannot isolate a change against it"
+              ]
+            },
+            {
+              "column": "int_revenue_lines.committed_arr_micro",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro)"
+                }
+              ],
+              "readers": 3,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro)",
+                  "count": 2,
+                  "models": [
+                    "int_bridge_arr_monthly",
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "where",
+                  "expression": "committed_arr_micro <> 0",
+                  "count": 1,
+                  "models": [
+                    "dim_parent_account"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(CASE WHEN revenue_source = 'reseller' THEN committed_arr_micro ELSE 0 END)",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "int_revenue_lines.usage_amount_minor",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_amount_minor)"
+                }
+              ],
+              "readers": 3,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_amount_minor)",
+                  "count": 2,
+                  "models": [
+                    "int_bridge_arr_monthly",
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(CASE WHEN revenue_source = 'reseller' THEN usage_amount_minor ELSE 0 END)",
+                  "count": 1,
+                  "models": [
+                    "int_parent_arr_local_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "dim_parent_account"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "plan_catalog.component",
+              "this_model": [
+                {
+                  "usage": "join",
+                  "expression": "component = 'platform'"
+                }
+              ],
+              "readers": 2,
+              "groups": [
+                {
+                  "usage": "join",
+                  "expression": "component = 'overage'",
+                  "count": 1,
+                  "models": [
+                    "int_usage_rated_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "join",
+                  "expression": "component = 'platform'",
+                  "count": 1,
+                  "models": [
+                    "int_usage_rated_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "stg_plan_catalog"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "plan_catalog.tier",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))"
+                }
+              ],
+              "readers": 2,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))",
+                  "count": 1,
+                  "models": [
+                    "int_usage_rated_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "none",
+                  "count": 1,
+                  "models": [
+                    "stg_plan_catalog"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_fx_daily.usd_per_unit",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(CAST(usd_per_unit * 1000000 AS BIGINT))"
+                }
+              ],
+              "readers": 4,
+              "groups": [
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 3,
+                  "models": [
+                    "fct_arr_monthly",
+                    "fct_nrr_account_month",
+                    "int_bridge_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 3,
+                  "models": [
+                    "fct_arr_monthly",
+                    "fct_nrr_account_month",
+                    "int_bridge_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ANY_VALUE(usd_per_unit)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_naive_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_committed_arr_micro * usd_per_unit * 0.0001)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "SUM(reseller_usage_arr_minor * usd_per_unit * 0.01)",
+                  "count": 1,
+                  "models": [
+                    "fct_arr_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_stripe__subscription_items.created_at",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))"
+                }
+              ],
+              "readers": 3,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 2,
+                  "models": [
+                    "int_dunning_carries",
+                    "int_subscription_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(included_credits_per_month, (created_at, subscription_item_id))",
+                  "count": 1,
+                  "models": [
+                    "int_usage_rated_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))",
+                  "count": 1,
+                  "models": [
+                    "int_usage_rated_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            },
+            {
+              "column": "stg_stripe__subscription_items.subscription_item_id",
+              "this_model": [
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))"
+                }
+              ],
+              "readers": 3,
+              "groups": [
+                {
+                  "usage": "none",
+                  "count": 2,
+                  "models": [
+                    "int_dunning_carries",
+                    "int_subscription_arr_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(included_credits_per_month, (created_at, subscription_item_id))",
+                  "count": 1,
+                  "models": [
+                    "int_usage_rated_monthly"
+                  ],
+                  "elided_models": 0
+                },
+                {
+                  "usage": "aggregation",
+                  "expression": "ARG_MAX(tier, (created_at, subscription_item_id))",
+                  "count": 1,
+                  "models": [
+                    "int_usage_rated_monthly"
+                  ],
+                  "elided_models": 0
+                }
+              ],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": null,
+            "withheld": "no model, seed or snapshot outside this model's own lineage is keyed by parent_account_id, month_start (declared), and its driving relation is not one ref() reaches"
+          }
+        },
+        "declared": {
+          "description": "Monthly billed revenue per parent account and month, in USD: committed MRR (governed committed ARR / 12) plus usage billed for the month, at the month's average FX rate. Same parents, sources and rules as fct_arr_monthly. The revenue export to ai-cost-to-serve.",
+          "grain": [
+            "parent_account_id",
+            "month_start"
+          ],
+          "population": {
+            "rule": "Every parent account with non-zero billed revenue in some month of the calendar, crossed with every month; months with no revenue are 0. Test and internal customers never appear (the spine drops them)."
+          },
+          "assumptions": [
+            {
+              "decision": "FX rate for a monthly flow",
+              "chosen": "the month's average of the forward-filled daily rate, in millionths, rounded half up",
+              "evidence": "request",
+              "detail": "Build Request: converted to USD at the month's average FX rate (reported currency); ARR balances keep month-end rates"
+            },
+            {
+              "decision": "Committed revenue of a month",
+              "chosen": "committed ARR at the month-end / 12",
+              "evidence": "request",
+              "detail": "committed MRR at the month (platform + seats, net of discounts, annual / 12)"
+            },
+            {
+              "decision": "Parent rollup",
+              "chosen": "same spine, dunning carries and reviewed acquisitions as fct_arr_monthly",
+              "evidence": "request",
+              "detail": "the same parent spine, dunning continuity and acquisitions rules as fct_arr_monthly"
+            },
+            {
+              "decision": "Which parents get rows",
+              "chosen": "parents with non-zero revenue in some month, every calendar month, 0 elsewhere",
+              "evidence": "precedent",
+              "detail": "fct_arr_monthly grids its paying parents over every month the same way"
+            },
+            {
+              "decision": "Tier of a parent in a month",
+              "chosen": "latest live platform item (by creation, then id) across the parent's Stripe customers; else the highest tier on its reseller lines of the month; else NULL",
+              "evidence": "precedent",
+              "detail": "int_usage_rated_monthly picks the tier it rates the same way; reseller-only parents carry the tier on their statement lines"
+            }
+          ],
+          "columns": {
+            "parent_account_id": {
+              "role": "key"
+            },
+            "month_start": {
+              "role": "time"
+            },
+            "month_index": {
+              "role": "attribute"
+            },
+            "is_unmapped_placeholder": {
+              "role": "dimension"
+            },
+            "revenue_committed_usd": {
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:USD"
+            },
+            "revenue_usage_usd": {
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:USD"
+            },
+            "revenue_usd": {
+              "role": "measure",
+              "aggregation": "sum",
+              "additivity": "additive",
+              "unit": "currency:USD"
+            },
+            "tier": {
+              "role": "dimension"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose",
+        "contradictions": []
+      }
+    },
+    "semantic_proposal": {
+      "vendor": "dbt",
+      "mode": "included",
+      "time_spine": "present",
+      "definitions": [],
+      "models": {
+        "fct_revenue_monthly": {
+          "status": "skipped",
+          "semantic_model": "fct_revenue_monthly",
+          "path": null,
+          "content": "name: fct_revenue_monthly\ndescription: 'Monthly billed revenue per parent account and month, in USD: committed MRR (governed committed ARR / 12) plus usage billed for the month, at the month''s average FX rate. Same parents, sources and rules as fct_arr_monthly. The revenue export to ai-cost-to-serve. Population: Every parent account with non-zero billed revenue in some month of the calendar, crossed with every month; months with no revenue are 0. Test and internal customers never appear (the spine drops them).'\nmodel: ref('fct_revenue_monthly')\ndefaults:\n  agg_time_dimension: month_start\ndimensions:\n  - name: month_start\n    type: time\n    type_params:\n      time_granularity: day\n  - name: is_unmapped_placeholder\n    type: categorical\n  - name: tier\n    type: categorical\nmeasures:\n  - name: revenue_committed_usd\n    agg: sum\n    expr: revenue_committed_usd\n    config:\n      meta:\n        dex:\n          unit: currency:USD\n  - name: revenue_usage_usd\n    agg: sum\n    expr: revenue_usage_usd\n    config:\n      meta:\n        dex:\n          unit: currency:USD\n  - name: revenue_usd\n    agg: sum\n    expr: revenue_usd\n    config:\n      meta:\n        dex:\n          unit: currency:USD\nconfig:\n  meta:\n    dex:\n      population:\n        rule: Every parent account with non-zero billed revenue in some month of the calendar, crossed with every month; months with no revenue are 0. Test and internal customers never appear (the spine drops them).\n      assumptions:\n        - decision: FX rate for a monthly flow\n          chosen: the month's average of the forward-filled daily rate, in millionths, rounded half up\n          evidence: request\n          detail: 'Build Request: converted to USD at the month''s average FX rate (reported currency); ARR balances keep month-end rates'\n        - decision: Committed revenue of a month\n          chosen: committed ARR at the month-end / 12\n          evidence: request\n          detail: committed MRR at the month (platform + seats, net of discounts, annual / 12)\n        - decision: Parent rollup\n          chosen: same spine, dunning carries and reviewed acquisitions as fct_arr_monthly\n          evidence: request\n          detail: the same parent spine, dunning continuity and acquisitions rules as fct_arr_monthly\n        - decision: Which parents get rows\n          chosen: parents with non-zero revenue in some month, every calendar month, 0 elsewhere\n          evidence: precedent\n          detail: fct_arr_monthly grids its paying parents over every month the same way\n        - decision: Tier of a parent in a month\n          chosen: latest live platform item (by creation, then id) across the parent's Stripe customers; else the highest tier on its reseller lines of the month; else NULL\n          evidence: precedent\n          detail: int_usage_rated_monthly picks the tier it rates the same way; reseller-only parents carry the tier on their statement lines\n",
+          "reason": "fct_revenue_monthly already has a semantic model ('revenue_monthly' in models/semantic.yml); an authored definition is not overwritten or duplicated",
+          "notes": [
+            "not derived (role key or attribute, which a semantic model has no element for): month_index",
+            "metrics are not derived: a measure is what a column holds, a metric is a business definition, and that stays the author's"
+          ],
+          "limitations": [
+            "the grain is composite (parent_account_id, month_start), so no single column is the primary entity and none was guessed. MetricFlow needs one for any dimension or measure: add `primary_entity: <name>` naming what one row is, then pass the definition to `semantic plan --definitions-file`"
+          ],
+          "carried": [
+            "description",
+            "population",
+            "assumptions",
+            "columns.month_start.role",
+            "columns.is_unmapped_placeholder.role",
+            "columns.revenue_committed_usd.role",
+            "columns.revenue_committed_usd.aggregation",
+            "columns.revenue_committed_usd.additivity",
+            "columns.revenue_committed_usd.unit",
+            "columns.revenue_usage_usd.role",
+            "columns.revenue_usage_usd.aggregation",
+            "columns.revenue_usage_usd.additivity",
+            "columns.revenue_usage_usd.unit",
+            "columns.revenue_usd.role",
+            "columns.revenue_usd.aggregation",
+            "columns.revenue_usd.additivity",
+            "columns.revenue_usd.unit",
+            "columns.tier.role"
+          ],
+          "not_carried": {
+            "grain": "composite: MetricFlow's primary entity is one column, and none was guessed",
+            "columns.parent_account_id.role": "not derived; the notes and limitations say why",
+            "columns.month_index.role": "role key or attribute, which a semantic model has no element for"
+          }
+        }
+      },
+      "notes": []
+    },
+    "generated_tests": {
+      "render_tests": false,
+      "counts": {
+        "not_rendered": 1
+      },
+      "tests": [
+        {
+          "model": "fct_revenue_monthly",
+          "column": null,
+          "test": "dex_unique_combination",
+          "cadence": "dex_every_run",
+          "claim": "60006aeccc6ed868",
+          "status": "not_rendered",
+          "reason": "render_tests_off"
+        }
+      ]
+    },
+    "row_attribution": [
+      {
+        "path": "models/marts/fct_revenue_monthly.sql",
+        "changes": [
+          {
+            "scope": "platform_tiers",
+            "kind": "unattributable",
+            "detail": "the CTE `platform_tiers` is new in this edit",
+            "prior": null,
+            "authored": null,
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "there is no matching scope in the prior model to compare it against, so any row-population effect it has is folded into the whole-model net rather than attributed"
+          },
+          {
+            "scope": "reseller_tiers",
+            "kind": "unattributable",
+            "detail": "the CTE `reseller_tiers` is new in this edit",
+            "prior": null,
+            "authored": null,
+            "rows": null,
+            "delta": null,
+            "attributed": false,
+            "reason": "there is no matching scope in the prior model to compare it against, so any row-population effect it has is folded into the whole-model net rather than attributed"
+          }
+        ],
+        "baseline_rows": null,
+        "authored_rows": null,
+        "net_delta": null,
+        "interacts": false
+      }
+    ],
+    "next": "if this change should keep the existing results, run `transform compare pc5d59ca8a6 --model fct_revenue_monthly` before applying; review the diffs, then `transform apply pc5d59ca8a6`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "models/marts/fct_revenue_monthly.sql",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_revenue_monthly.sql\n+++ b/models/marts/fct_revenue_monthly.sql\n@@ -7,6 +7,10 @@\n --   revenue_usage_usd       usage billed for the month: rated overage by usage month (closed at\n --                           the end of day 7 of the next month) and reseller credit lines\n --   revenue_usd             their sum\n+--   tier                    the plan tier at the month: the latest platform item (by creation, then\n+--                           id) live at the month-end on a live subscription of the parent's Stripe\n+--                           customers, as int_usage_rated_monthly picks the tier it rates; else the\n+--                           highest tier on the parent's reseller lines of the month; else NULL\n -- Same parents, sources and rules as fct_arr_monthly: the spine (test customers never appear),\n -- dunning continuity, reviewed acquisitions. A flow, so it converts at the month's average rate\n -- (the mean of the forward-filled daily rate, in millionths, rounded half up), each component\n@@ -57,6 +61,46 @@\n     group by all\n ),\n \n+platform_tiers as (\n+    select\n+        coalesce(acquisitions.acquirer_parent_account_id, spine.parent_account_id)\n+            as parent_account_id,\n+        months.month_index,\n+        arg_max(catalog.tier, (items.created_at, items.subscription_item_id)) as tier\n+    from {{ ref('stg_stripe__subscription_items') }} as items\n+    join {{ ref('stg_stripe__subscriptions') }} as subs using (subscription_id)\n+    join {{ ref('int_stripe_customer_spine') }} as spine using (stripe_customer_id)\n+    join {{ ref('plan_catalog') }} as catalog\n+        on catalog.price_id = items.price_id and catalog.component = 'platform'\n+    join months\n+        on subs.created_at <= months.month_end_at\n+        and (subs.ended_at is null or subs.ended_at > months.month_end_at)\n+        and items.created_at <= months.month_end_at\n+        and (items.ended_at is null or items.ended_at > months.month_end_at)\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on acquisitions.parent_account_id = spine.parent_account_id\n+        and months.month_start >= acquisitions.rollup_month_start\n+    group by all\n+),\n+\n+reseller_tiers as (\n+    select\n+        coalesce(acquisitions.acquirer_parent_account_id, name_map.parent_account_id)\n+            as parent_account_id,\n+        months.month_index,\n+        arg_max(\n+            lines.tier,\n+            case lines.tier when 'imperium' then 3 when 'landsraad' then 2 when 'sietch' then 1 end\n+        ) as tier\n+    from {{ ref('int_reseller_lines') }} as lines\n+    join {{ ref('int_reseller_customer_map') }} as name_map using (reseller, end_customer_name)\n+    join months on months.month_start = lines.period_month\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on acquisitions.parent_account_id = name_map.parent_account_id\n+        and months.month_start >= acquisitions.rollup_month_start\n+    group by all\n+),\n+\n billed_parents as (\n     select distinct parent_account_id\n     from converted\n@@ -71,9 +115,16 @@\n     cast(coalesce(converted.committed_cents, 0) / 100 as decimal(18, 2)) as revenue_committed_usd,\n     cast(coalesce(converted.usage_cents, 0) / 100 as decimal(18, 2)) as revenue_usage_usd,\n     cast((coalesce(converted.committed_cents, 0) + coalesce(converted.usage_cents, 0)) / 100\n-        as decimal(18, 2)) as revenue_usd\n+        as decimal(18, 2)) as revenue_usd,\n+    coalesce(platform_tiers.tier, reseller_tiers.tier) as tier\n from billed_parents\n cross join months\n left join converted\n     on converted.parent_account_id = billed_parents.parent_account_id\n     and converted.month_index = months.month_index\n+left join platform_tiers\n+    on platform_tiers.parent_account_id = billed_parents.parent_account_id\n+    and platform_tiers.month_index = months.month_index\n+left join reseller_tiers\n+    on reseller_tiers.parent_account_id = billed_parents.parent_account_id\n+    and reseller_tiers.month_index = months.month_index\n",
+      "additions": 52,
+      "deletions": 1
+    },
+    {
+      "path": "models/marts/fct_revenue_monthly.yml",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_revenue_monthly.yml\n+++ b/models/marts/fct_revenue_monthly.yml\n@@ -28,6 +28,10 @@\n               chosen: parents with non-zero revenue in some month, every calendar month, 0 elsewhere\n               evidence: precedent\n               detail: fct_arr_monthly grids its paying parents over every month the same way\n+            - decision: Tier of a parent in a month\n+              chosen: latest live platform item (by creation, then id) across the parent's Stripe customers; else the highest tier on its reseller lines of the month; else NULL\n+              evidence: precedent\n+              detail: int_usage_rated_monthly picks the tier it rates the same way; reseller-only parents carry the tier on their statement lines\n     columns:\n       - name: parent_account_id\n         config:\n@@ -73,3 +77,8 @@\n               aggregation: sum\n               additivity: additive\n               unit: currency:USD\n+      - name: tier\n+        config:\n+          meta:\n+            dex:\n+              role: dimension\n",
+      "additions": 9,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

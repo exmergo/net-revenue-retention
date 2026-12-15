@@ -1,0 +1,66 @@
+{
+  "status": "ok",
+  "data": {
+    "columns": [
+      "metric_time__month",
+      "billed_revenue",
+      "billed_revenue_committed",
+      "billed_revenue_usage"
+    ],
+    "types": [
+      "TIMESTAMP",
+      "DECIMAL(38,2)",
+      "DECIMAL(38,2)",
+      "DECIMAL(38,2)"
+    ],
+    "cells": [
+      [
+        "2026-09-01T00:00:00",
+        256151.33,
+        220015.05,
+        36136.28
+      ],
+      [
+        "2026-10-01T00:00:00",
+        262304.97,
+        221344.13,
+        40960.84
+      ],
+      [
+        "2026-08-01T00:00:00",
+        247018.32,
+        215211.63,
+        31806.69
+      ]
+    ],
+    "row_count": 3,
+    "truncated": false,
+    "backend": "local",
+    "vendor": "dbt",
+    "deployment": "local",
+    "execution": "dex",
+    "notes": [
+      "PII screening used the name heuristic alone for metric_time__month, metric_time: no authoritative source spoke to the columns behind them, so they passed on the shape of their names. Profile the columns behind them, or mark them in the project that declares them, to make the screening evidence-backed.",
+      "PII screening fell back to the name heuristic: the .dex/ cache holds no profile for analytics.main.fct_revenue_monthly. Run `explore profile analytics.main.fct_revenue_monthly` for value-evidence screening."
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

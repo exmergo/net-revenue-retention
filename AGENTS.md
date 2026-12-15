@@ -54,6 +54,13 @@ uv run --frozen choam-nrr trail
 uv run --frozen pytest -q
 ```
 
+## Exporting revenue to ai-cost-to-serve
+
+`uv run --frozen choam-nrr export cost-to-serve --out <dir>` writes monthly billed revenue per
+parent (`fct_revenue_monthly`, metric `billed_revenue`, a flow summed across months), the
+workspace map and the naive Stripe basis, every row stamped with the commit. Commit first: an
+export from a dirty tree is refused. See [docs/requests/015](docs/requests/015-revenue-monthly-export.md).
+
 ## Where things are
 
 | Path | What |
@@ -62,6 +69,7 @@ uv run --frozen pytest -q
 | `raw/`, `seeds/`, `tests/fixtures/truth.json` | the committed sources and the answer the models must reproduce |
 | `models/`, `data_tests/`, `macros/` | the dbt project; `models/semantic.yml` is the MetricFlow layer |
 | `src/choam_nrr/recipes.py`, `recipe_sql.py` | the recipes, and every ad-hoc read with its reason |
+| `src/choam_nrr/export.py` | `choam-nrr export cost-to-serve`, and every read behind it with its reason |
 | `src/choam_nrr/drift.py`, `.dex/snapshot.json` | the drift classification and the accepted baseline |
 | `src/choam_nrr/trail.py` | the request-trail check and the Enterprise request shape |
 | `src/choam_nrr/lineage.py`, `docs/lineage.md`, `docs/lineage.html` | the lineage from dbt's manifest: diagrams by question, a table of every node, and the interactive page (graph data embedded as JSON). After a model, test or metric change, `choam-nrr build` then `choam-nrr lineage --write` |

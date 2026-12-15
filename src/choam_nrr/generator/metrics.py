@@ -27,9 +27,11 @@ from .policy import (
     dunning_carries,
     latest_reseller_lines,
     manual_arr_micro,
+    month_average_rates_micro,
     month_end_rates,
     normalize_segment,
     rate_usage,
+    revenue_cents,
     subscription_arr_micro,
     to_usd,
 )
@@ -536,8 +538,12 @@ def build_truth(world: World) -> dict:
         if months:
             naive_customers[key] = months
 
+    revenue_monthly, revenue_totals = _revenue_truth(world, led)
+
     return {
         "parents": dict(sorted(parents_out.items())),
+        "revenue_monthly": revenue_monthly,
+        "revenue_monthly_total": revenue_totals,
         "series": series,
         "by_motion": group("motion"),
         "by_reseller": group("reseller"),
@@ -552,6 +558,79 @@ def build_truth(world: World) -> dict:
             clock.label(i): {c: str(r) for c, r in rates[i].items() if c != "usd"} for i in range(N)
         },
     }
+
+
+def _cents(c: int) -> str:
+    return str((Decimal(c) / 100).quantize(Decimal("0.01")))
+
+
+TIER_RANK = {"sietch": 1, "landsraad": 2, "imperium": 3}
+
+
+def _parent_tiers(world: World, led: Ledger):
+    """The parent's plan tier at month i: the tier of the latest platform item (by creation, then
+    item id) live at the month-end on a live subscription of any of its Stripe customers, as
+    int_usage_rated_monthly picks the tier it rates; failing that, the highest tier on the
+    parent's reseller statement lines of the month; else None."""
+    from .policy import _active
+
+    prices = {p.id: p for p in world.prices}
+    platform = defaultdict(list)
+    for sub in world.subscriptions:
+        parent = led.cust_parent.get(sub.customer_id)
+        if parent is None:
+            continue
+        for it in sub.items:
+            pr = prices[it.price_id]
+            if pr.component == "platform":
+                platform[parent].append((sub, it, pr.tier))
+    reseller = defaultdict(lambda: defaultdict(set))
+    for ln in latest_reseller_lines(world.reseller_lines):
+        parent = led.spine.parent_of_reseller_name(ln.reseller, ln.raw_name)
+        reseller[parent][ln.period].add(ln.tier)
+
+    def tier_of(parent: str, i: int) -> str | None:
+        t = ME[i]
+        live = [
+            (it.created, it.id, tier)
+            for sub, it, tier in platform.get(parent, ())
+            if _active(sub.created, sub.ended, t) and _active(it.created, it.ended, t)
+        ]
+        if live:
+            return max(live)[2]
+        tiers = reseller.get(parent, {}).get(i)
+        return max(tiers, key=TIER_RANK.__getitem__) if tiers else None
+
+    return tier_of
+
+
+def _revenue_truth(world: World, led: Ledger):
+    """Monthly billed revenue per parent account and month (the export to ai-cost-to-serve):
+    committed MRR (governed committed ARR / 12) + usage billed for the month, at the month's
+    average FX rate. Same parents, sources and rules as the governed ARR view. Only months with a
+    non-zero amount are listed; the totals list every month."""
+    view = led.view("governed")
+    avg = month_average_rates_micro(world)
+    tier_of = _parent_tiers(world, led)
+    per_parent: dict[str, dict] = {}
+    totals = {clock.label(i): 0 for i in range(N)}
+    for key in view["keys"]:
+        months = {}
+        for i in range(N):
+            com = {cur: vals[i] for cur, vals in view["committed"].get(key, {}).items() if vals[i]}
+            use = {cur: vals[i] for cur, vals in view["usage"].get(key, {}).items() if vals[i]}
+            c, u = revenue_cents(com, use, avg[i])
+            if c or u:
+                months[clock.label(i)] = {
+                    "committed": _cents(c),
+                    "usage": _cents(u),
+                    "total": _cents(c + u),
+                    "tier": tier_of(key, i),
+                }
+                totals[clock.label(i)] += c + u
+        if months:
+            per_parent[key] = months
+    return dict(sorted(per_parent.items())), {k: _cents(v) for k, v in totals.items()}
 
 
 # ---------------------------------------------------------------- recipe helpers ----------

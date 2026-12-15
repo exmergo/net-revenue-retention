@@ -14,8 +14,8 @@ side panel shows the node's grain, tests, columns and the rule it implements. It
 self-contained file ([docs/lineage.html](lineage.html)) that also works offline.
 
 In all: 20 sources and seeds, 17 staging models,
-12 intermediate models, 6 marts,
-5 semantic models and 34 metrics.
+12 intermediate models, 7 marts,
+6 semantic models and 37 metrics.
 In the diagrams, blue boxes are the subject and pale boxes are their direct neighbours.
 Dashed boxes and arrows are the billing-only calculation. The two calendar helpers
 (`int_month_ends`, `metricflow_time_spine`) feed almost every model and are left out.
@@ -64,17 +64,17 @@ flowchart LR
     end
     subgraph mart_layer["Marts"]
         direction TB
-        mart_governed["dim_parent_account<br/>fct_arr_monthly<br/>fct_arr_movements<br/>fct_nrr_account_month<br/>fct_nrr_bridge"]
+        mart_governed["dim_parent_account<br/>fct_arr_monthly<br/>fct_arr_movements<br/>fct_nrr_account_month<br/>fct_nrr_bridge<br/>fct_revenue_monthly"]
         mart_naive["fct_arr_naive_monthly"]
     end
     subgraph sem_layer["Semantic layer"]
         direction TB
-        sem_governed["Semantic models<br/>arr_monthly, arr_movements, nrr_account_month, parent_accounts"]
+        sem_governed["Semantic models<br/>arr_monthly, arr_movements, nrr_account_month, parent_accounts, revenue_monthly"]
         sem_naive["naive_customer_month"]
     end
     subgraph met_layer["Metrics"]
         direction TB
-        met_governed["30 governed metrics · NRR 117.0%"]
+        met_governed["33 governed metrics · NRR 117.0%"]
         met_naive["4 billing-only metrics · 94.0%"]
     end
     src_Stripe --> stg_Stripe
@@ -86,6 +86,7 @@ flowchart LR
     src_Reviewed_seeds --> stg_Reviewed_seeds
     src_Reviewed_seeds --> int_identity
     src_Reviewed_seeds --> int_components
+    src_Reviewed_seeds --> mart_governed
     stg_Stripe --> int_identity
     stg_Stripe --> int_components
     stg_Stripe --> int_revenue
@@ -105,6 +106,7 @@ flowchart LR
     int_components --> int_identity
     int_components --> int_revenue
     int_components --> int_arr
+    int_components --> mart_governed
     int_components -.-> mart_naive
     int_revenue --> int_arr
     int_revenue --> mart_governed
@@ -263,15 +265,18 @@ billing-only calculation: `fct_arr_naive_monthly` → `naive_customer_month` →
 
 ```mermaid
 flowchart LR
+    seed_plan_catalog["plan_catalog"]
     model_stg_design_partners["stg_design_partners"]
     model_stg_fx_daily["stg_fx_daily"]
     model_stg_stripe__customers["stg_stripe__customers"]
+    model_stg_stripe__subscription_items["stg_stripe__subscription_items"]
     model_stg_stripe__subscriptions["stg_stripe__subscriptions"]
     model_int_bridge_arr_monthly["int_bridge_arr_monthly"]
     model_int_hubspot_canonical_company["int_hubspot_canonical_company"]
     model_int_parent_acquisitions["int_parent_acquisitions"]
     model_int_parent_arr_local_monthly["int_parent_arr_local_monthly"]
     model_int_reseller_customer_map["int_reseller_customer_map"]
+    model_int_reseller_lines["int_reseller_lines"]
     model_int_revenue_lines["int_revenue_lines"]
     model_int_stripe_customer_spine["int_stripe_customer_spine"]
     model_int_subscription_arr_monthly["int_subscription_arr_monthly"]
@@ -281,11 +286,13 @@ flowchart LR
     model_fct_arr_naive_monthly["fct_arr_naive_monthly"]
     model_fct_nrr_account_month["fct_nrr_account_month"]
     model_fct_nrr_bridge["fct_nrr_bridge"]
+    model_fct_revenue_monthly["fct_revenue_monthly"]
     semantic_model_arr_monthly["<b>arr_monthly</b><br/><small>arr, arr_committed, arr_committed_reported_currency<br/>arr_reported_currency, arr_usage, arr_usage_reported_currency<br/>parent_accounts, reseller_arr_reported_currency, top5_arr_reported_currency<br/>unmapped_reseller_arr_reported_currency</small>"]
     semantic_model_arr_movements["<b>arr_movements</b><br/><small>churned_arr, contraction_arr, expansion_arr<br/>new_arr, reactivation_arr</small>"]
     semantic_model_naive_customer_month["<b>naive_customer_month</b><br/><small>arr_naive, naive_base_arr, naive_retained_arr</small>"]
     semantic_model_nrr_account_month["<b>nrr_account_month</b><br/><small>eligible_parents, grr_capped_arr, nrr_base_arr<br/>nrr_base_arr_committed, nrr_retained_arr, nrr_retained_arr_committed<br/>nrr_retained_arr_reported, retained_parents</small>"]
     semantic_model_parent_accounts["<b>parent_accounts</b>"]
+    semantic_model_revenue_monthly["<b>revenue_monthly</b><br/><small>billed_revenue, billed_revenue_committed, billed_revenue_usage</small>"]
     metric_grr(["grr"])
     metric_logo_retention(["logo_retention"])
     metric_nrr(["nrr"])
@@ -303,23 +310,33 @@ flowchart LR
     model_fct_arr_naive_monthly -.-> semantic_model_naive_customer_month
     model_fct_nrr_account_month --> model_fct_arr_movements
     model_fct_nrr_account_month --> semantic_model_nrr_account_month
+    model_fct_revenue_monthly --> semantic_model_revenue_monthly
     model_int_bridge_arr_monthly --> model_fct_nrr_bridge
     model_int_hubspot_canonical_company --> model_dim_parent_account
     model_int_parent_acquisitions --> model_fct_arr_monthly
     model_int_parent_acquisitions --> model_fct_nrr_account_month
     model_int_parent_acquisitions --> model_fct_nrr_bridge
+    model_int_parent_acquisitions --> model_fct_revenue_monthly
     model_int_parent_arr_local_monthly --> model_fct_arr_monthly
     model_int_parent_arr_local_monthly --> model_fct_nrr_account_month
     model_int_reseller_customer_map --> model_dim_parent_account
+    model_int_reseller_customer_map --> model_fct_revenue_monthly
+    model_int_reseller_lines --> model_fct_revenue_monthly
     model_int_revenue_lines --> model_dim_parent_account
+    model_int_revenue_lines --> model_fct_revenue_monthly
     model_int_stripe_customer_spine --> model_dim_parent_account
+    model_int_stripe_customer_spine --> model_fct_revenue_monthly
     model_int_subscription_arr_monthly -.-> model_fct_arr_naive_monthly
     model_stg_design_partners --> model_dim_parent_account
     model_stg_fx_daily --> model_fct_arr_monthly
     model_stg_fx_daily -.-> model_fct_arr_naive_monthly
     model_stg_fx_daily --> model_fct_nrr_account_month
+    model_stg_fx_daily --> model_fct_revenue_monthly
     model_stg_stripe__customers -.-> model_fct_arr_naive_monthly
+    model_stg_stripe__subscription_items --> model_fct_revenue_monthly
     model_stg_stripe__subscriptions --> model_dim_parent_account
+    model_stg_stripe__subscriptions --> model_fct_revenue_monthly
+    seed_plan_catalog --> model_fct_revenue_monthly
     semantic_model_arr_monthly --> metric_top5_concentration
     semantic_model_arr_monthly --> metric_unmapped_reseller_share
     semantic_model_naive_customer_month -.-> metric_nrr_naive
@@ -332,8 +349,8 @@ flowchart LR
     classDef ctx fill:#f5f4ef,stroke:#93c5fd,color:#4a5468
     classDef naive fill:#f5f4ef,stroke:#8a91a0,color:#4a5468,stroke-dasharray:4 3
     classDef hub fill:#1d4ed8,stroke:#1d4ed8,color:#ffffff
-    class metric_grr,metric_logo_retention,metric_nrr,metric_nrr_committed,metric_nrr_reported_currency,metric_top5_concentration,metric_unmapped_reseller_share,model_dim_parent_account,model_fct_arr_monthly,model_fct_arr_movements,model_fct_nrr_account_month,model_fct_nrr_bridge,semantic_model_arr_monthly,semantic_model_arr_movements,semantic_model_nrr_account_month,semantic_model_parent_accounts core
-    class model_int_bridge_arr_monthly,model_int_hubspot_canonical_company,model_int_parent_acquisitions,model_int_parent_arr_local_monthly,model_int_reseller_customer_map,model_int_revenue_lines,model_int_stripe_customer_spine,model_int_subscription_arr_monthly,model_stg_design_partners,model_stg_fx_daily,model_stg_stripe__customers,model_stg_stripe__subscriptions ctx
+    class metric_grr,metric_logo_retention,metric_nrr,metric_nrr_committed,metric_nrr_reported_currency,metric_top5_concentration,metric_unmapped_reseller_share,model_dim_parent_account,model_fct_arr_monthly,model_fct_arr_movements,model_fct_nrr_account_month,model_fct_nrr_bridge,model_fct_revenue_monthly,semantic_model_arr_monthly,semantic_model_arr_movements,semantic_model_nrr_account_month,semantic_model_parent_accounts,semantic_model_revenue_monthly core
+    class model_int_bridge_arr_monthly,model_int_hubspot_canonical_company,model_int_parent_acquisitions,model_int_parent_arr_local_monthly,model_int_reseller_customer_map,model_int_reseller_lines,model_int_revenue_lines,model_int_stripe_customer_spine,model_int_subscription_arr_monthly,model_stg_design_partners,model_stg_fx_daily,model_stg_stripe__customers,model_stg_stripe__subscription_items,model_stg_stripe__subscriptions,seed_plan_catalog ctx
     class metric_nrr_naive,model_fct_arr_naive_monthly,semantic_model_naive_customer_month naive
 ```
 
@@ -363,7 +380,7 @@ the calendar helpers left out.
 | [`usage_daily`](../models/staging/_sources.yml) | source (Metering) | – | `stg_usage_daily` | 1 | – |
 | [`fx_rates`](../models/staging/_sources.yml) | source (FX rates) | – | `stg_fx_daily` | – | – |
 | [`account_overrides`](../seeds/account_overrides.csv) | seed | – | `int_hubspot_canonical_company`, `int_reseller_customer_map`, `int_stripe_customer_spine` | – | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [Resellers](definition.md#resellers) |
-| [`plan_catalog`](../seeds/plan_catalog.csv) | seed | – | `int_usage_rated_monthly`, `stg_plan_catalog` | – | [ARR](definition.md#arr) |
+| [`plan_catalog`](../seeds/plan_catalog.csv) | seed | – | `fct_revenue_monthly`, `int_usage_rated_monthly`, `stg_plan_catalog` | – | [ARR](definition.md#arr) |
 | [`reviewed_acquisitions`](../seeds/reviewed_acquisitions.csv) | seed | – | `int_hubspot_canonical_company`, `int_parent_acquisitions` | – | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
 | [`reviewed_parent_companies`](../seeds/reviewed_parent_companies.csv) | seed | – | – | – | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account) |
 
@@ -377,8 +394,8 @@ the calendar helpers left out.
 | [`stg_stripe__invoice_lines`](../models/staging/stripe/stg_stripe__invoice_lines.sql) | view | `stripe_invoice_lines` | `int_revenue_lines` | 6 | [ARR](definition.md#arr) |
 | [`stg_stripe__invoices`](../models/staging/stripe/stg_stripe__invoices.sql) | view | `stripe_invoices` | `int_revenue_lines` | 4 | [ARR](definition.md#arr) |
 | [`stg_stripe__prices`](../models/staging/stripe/stg_stripe__prices.sql) | view | `stripe_prices` | `int_dunning_carries`, `int_subscription_arr_monthly` | 2 | [ARR](definition.md#arr), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
-| [`stg_stripe__subscription_items`](../models/staging/stripe/stg_stripe__subscription_items.sql) | view | `stripe_subscription_items` | `int_dunning_carries`, `int_subscription_arr_monthly`, `int_usage_rated_monthly` | 5 | – |
-| [`stg_stripe__subscriptions`](../models/staging/stripe/stg_stripe__subscriptions.sql) | view | `stripe_subscriptions` | `dim_parent_account`, `int_dunning_carries`, `int_subscription_arr_monthly`, `int_usage_rated_monthly` | 3 | – |
+| [`stg_stripe__subscription_items`](../models/staging/stripe/stg_stripe__subscription_items.sql) | view | `stripe_subscription_items` | `fct_revenue_monthly`, `int_dunning_carries`, `int_subscription_arr_monthly`, `int_usage_rated_monthly` | 5 | – |
+| [`stg_stripe__subscriptions`](../models/staging/stripe/stg_stripe__subscriptions.sql) | view | `stripe_subscriptions` | `dim_parent_account`, `fct_revenue_monthly`, `int_dunning_carries`, `int_subscription_arr_monthly`, `int_usage_rated_monthly` | 3 | – |
 | [`stg_hubspot__companies`](../models/staging/hubspot/stg_hubspot__companies.sql) | view | `hubspot_companies` | `int_hubspot_canonical_company` | 3 | – |
 | [`stg_hubspot__deals`](../models/staging/hubspot/stg_hubspot__deals.sql) | view | `hubspot_deals` | – | 2 | – |
 | [`stg_reseller__fremen`](../models/staging/resellers/stg_reseller__fremen.sql) | view | `reseller_fremen` | `int_reseller_lines` | – | [Resellers](definition.md#resellers) |
@@ -386,7 +403,7 @@ the calendar helpers left out.
 | [`stg_reseller__spacing`](../models/staging/resellers/stg_reseller__spacing.sql) | view | `reseller_spacing` | `int_reseller_lines` | – | [Resellers](definition.md#resellers) |
 | [`stg_design_partners`](../models/staging/other/stg_design_partners.sql) | view | `design_partner_agreements` | `dim_parent_account` | 2 | [Free months: design partners and trials](definition.md#free-months-design-partners-and-trials) |
 | [`stg_usage_daily`](../models/staging/other/stg_usage_daily.sql) | view | `usage_daily` | `int_usage_rated_monthly` | 3 | [ARR](definition.md#arr), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
-| [`stg_fx_daily`](../models/staging/other/stg_fx_daily.sql) | view | `fx_rates` | `fct_arr_monthly`, `fct_arr_naive_monthly`, `fct_nrr_account_month`, `int_bridge_arr_monthly` | 1 | [Currency](definition.md#currency) |
+| [`stg_fx_daily`](../models/staging/other/stg_fx_daily.sql) | view | `fx_rates` | `fct_arr_monthly`, `fct_arr_naive_monthly`, `fct_nrr_account_month`, `fct_revenue_monthly`, `int_bridge_arr_monthly` | 1 | [Currency](definition.md#currency) |
 | [`stg_plan_catalog`](../models/staging/other/stg_plan_catalog.sql) | view | `plan_catalog` | – | 2 | – |
 
 ### Intermediate
@@ -397,12 +414,12 @@ the calendar helpers left out.
 | [`int_dunning_carries`](../models/intermediate/int_dunning_carries.sql) | view | `int_stripe_customer_spine`, `stg_stripe__coupons`, `stg_stripe__prices`, `stg_stripe__subscription_items`, `stg_stripe__subscriptions` | `int_revenue_lines` | 3 | [Dunning](definition.md#dunning) |
 | [`int_hubspot_canonical_company`](../models/intermediate/int_hubspot_canonical_company.sql) | view | `account_overrides`, `reviewed_acquisitions`, `stg_hubspot__companies` | `dim_parent_account`, `int_parent_acquisitions`, `int_reseller_customer_map`, `int_stripe_customer_spine` | 2 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account) |
 | [`int_month_ends`](../models/intermediate/int_month_ends.sql) | view, calendar | – | – | 2 | – |
-| [`int_parent_acquisitions`](../models/intermediate/int_parent_acquisitions.sql) | view | `int_hubspot_canonical_company`, `reviewed_acquisitions` | `fct_arr_monthly`, `fct_nrr_account_month`, `fct_nrr_bridge`, `int_bridge_arr_monthly` | 2 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
+| [`int_parent_acquisitions`](../models/intermediate/int_parent_acquisitions.sql) | view | `int_hubspot_canonical_company`, `reviewed_acquisitions` | `fct_arr_monthly`, `fct_nrr_account_month`, `fct_nrr_bridge`, `fct_revenue_monthly`, `int_bridge_arr_monthly` | 2 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
 | [`int_parent_arr_local_monthly`](../models/intermediate/int_parent_arr_local_monthly.sql) | view | `int_revenue_lines` | `fct_arr_monthly`, `fct_nrr_account_month` | – | [ARR](definition.md#arr), [Currency](definition.md#currency) |
-| [`int_reseller_customer_map`](../models/intermediate/int_reseller_customer_map.sql) | view | `account_overrides`, `int_hubspot_canonical_company`, `int_reseller_lines` | `dim_parent_account`, `int_revenue_lines` | 3 | [Resellers](definition.md#resellers) |
-| [`int_reseller_lines`](../models/intermediate/int_reseller_lines.sql) | view | `stg_reseller__fremen`, `stg_reseller__guild`, `stg_reseller__spacing` | `int_reseller_customer_map`, `int_revenue_lines` | 4 | [Resellers](definition.md#resellers) |
-| [`int_revenue_lines`](../models/intermediate/int_revenue_lines.sql) | table | `int_dunning_carries`, `int_reseller_customer_map`, `int_reseller_lines`, `int_stripe_customer_spine`, `int_subscription_arr_monthly`, `int_usage_rated_monthly`, `stg_stripe__invoice_lines`, `stg_stripe__invoices` | `dim_parent_account`, `int_bridge_arr_monthly`, `int_parent_arr_local_monthly` | 6 | [ARR](definition.md#arr) |
-| [`int_stripe_customer_spine`](../models/intermediate/int_stripe_customer_spine.sql) | view | `account_overrides`, `int_hubspot_canonical_company`, `stg_stripe__customers` | `dim_parent_account`, `int_dunning_carries`, `int_revenue_lines`, `int_stripe_workspace_map`, `int_usage_rated_monthly` | 7 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account) |
+| [`int_reseller_customer_map`](../models/intermediate/int_reseller_customer_map.sql) | view | `account_overrides`, `int_hubspot_canonical_company`, `int_reseller_lines` | `dim_parent_account`, `fct_revenue_monthly`, `int_revenue_lines` | 3 | [Resellers](definition.md#resellers) |
+| [`int_reseller_lines`](../models/intermediate/int_reseller_lines.sql) | view | `stg_reseller__fremen`, `stg_reseller__guild`, `stg_reseller__spacing` | `fct_revenue_monthly`, `int_reseller_customer_map`, `int_revenue_lines` | 4 | [Resellers](definition.md#resellers) |
+| [`int_revenue_lines`](../models/intermediate/int_revenue_lines.sql) | table | `int_dunning_carries`, `int_reseller_customer_map`, `int_reseller_lines`, `int_stripe_customer_spine`, `int_subscription_arr_monthly`, `int_usage_rated_monthly`, `stg_stripe__invoice_lines`, `stg_stripe__invoices` | `dim_parent_account`, `fct_revenue_monthly`, `int_bridge_arr_monthly`, `int_parent_arr_local_monthly` | 6 | [ARR](definition.md#arr) |
+| [`int_stripe_customer_spine`](../models/intermediate/int_stripe_customer_spine.sql) | view | `account_overrides`, `int_hubspot_canonical_company`, `stg_stripe__customers` | `dim_parent_account`, `fct_revenue_monthly`, `int_dunning_carries`, `int_revenue_lines`, `int_stripe_workspace_map`, `int_usage_rated_monthly` | 7 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account) |
 | [`int_stripe_workspace_map`](../models/intermediate/int_stripe_workspace_map.sql) | view | `int_stripe_customer_spine`, `stg_stripe__customers` | `int_usage_rated_monthly` | 6 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [ARR](definition.md#arr) |
 | [`int_subscription_arr_monthly`](../models/intermediate/int_subscription_arr_monthly.sql) | view | `stg_stripe__coupons`, `stg_stripe__customers`, `stg_stripe__prices`, `stg_stripe__subscription_items`, `stg_stripe__subscriptions` | `fct_arr_naive_monthly`, `int_bridge_arr_monthly`, `int_revenue_lines` | 1 | [ARR](definition.md#arr) |
 | [`int_usage_rated_monthly`](../models/intermediate/int_usage_rated_monthly.sql) | view | `int_stripe_customer_spine`, `int_stripe_workspace_map`, `plan_catalog`, `stg_stripe__subscription_items`, `stg_stripe__subscriptions`, `stg_usage_daily` | `int_revenue_lines` | 1 | [ARR](definition.md#arr), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
@@ -417,6 +434,7 @@ the calendar helpers left out.
 | [`fct_arr_naive_monthly`](../models/marts/fct_arr_naive_monthly.sql) | table, billing-only | `int_subscription_arr_monthly`, `stg_fx_daily`, `stg_stripe__customers` | `naive_customer_month` | 3 | [The naive number, and the bridge between them](definition.md#the-naive-number-and-the-bridge-between-them) |
 | [`fct_nrr_account_month`](../models/marts/fct_nrr_account_month.sql) | table | `dim_parent_account`, `fct_arr_monthly`, `int_parent_acquisitions`, `int_parent_arr_local_monthly`, `stg_fx_daily` | `fct_arr_movements`, `nrr_account_month` | 6 | [The headline](definition.md#the-headline), [Account-level NRR](definition.md#account-level-nrr) |
 | [`fct_nrr_bridge`](../models/marts/fct_nrr_bridge.sql) | table | `int_bridge_arr_monthly`, `int_parent_acquisitions` | – | 3 | [The naive number, and the bridge between them](definition.md#the-naive-number-and-the-bridge-between-them) |
+| [`fct_revenue_monthly`](../models/marts/fct_revenue_monthly.sql) | table | `int_parent_acquisitions`, `int_reseller_customer_map`, `int_reseller_lines`, `int_revenue_lines`, `int_stripe_customer_spine`, `plan_catalog`, `stg_fx_daily`, `stg_stripe__subscription_items`, `stg_stripe__subscriptions` | `revenue_monthly` | – | – |
 | [`metricflow_time_spine`](../models/marts/metricflow_time_spine.sql) | table, calendar | – | – | 2 | – |
 
 ### Semantic models
@@ -428,6 +446,7 @@ the calendar helpers left out.
 | [`naive_customer_month`](../models/semantic.yml) | semantic_model, billing-only | `fct_arr_naive_monthly` | `arr_naive`, `naive_base_arr`, `naive_retained_arr` | – | [The naive number, and the bridge between them](definition.md#the-naive-number-and-the-bridge-between-them) |
 | [`nrr_account_month`](../models/semantic.yml) | semantic_model | `fct_nrr_account_month` | `eligible_parents`, `grr_capped_arr`, `nrr_base_arr`, `nrr_base_arr_committed`, `nrr_retained_arr`, `nrr_retained_arr_committed`, `nrr_retained_arr_reported`, `retained_parents` | – | – |
 | [`parent_accounts`](../models/semantic.yml) | semantic_model | `dim_parent_account` | – | – | – |
+| [`revenue_monthly`](../models/semantic.yml) | semantic_model | `fct_revenue_monthly` | `billed_revenue`, `billed_revenue_committed`, `billed_revenue_usage` | – | – |
 
 ### Metrics
 
@@ -440,6 +459,9 @@ the calendar helpers left out.
 | [`arr_reported_currency`](../models/semantic.yml) | simple | `arr_monthly` | `top5_concentration` | – | [ARR](definition.md#arr), [Currency](definition.md#currency) |
 | [`arr_usage`](../models/semantic.yml) | simple | `arr_monthly` | – | – | [ARR](definition.md#arr) |
 | [`arr_usage_reported_currency`](../models/semantic.yml) | simple | `arr_monthly` | – | – | – |
+| [`billed_revenue`](../models/semantic.yml) | simple | `revenue_monthly` | – | – | – |
+| [`billed_revenue_committed`](../models/semantic.yml) | simple | `revenue_monthly` | – | – | – |
+| [`billed_revenue_usage`](../models/semantic.yml) | simple | `revenue_monthly` | – | – | – |
 | [`churned_arr`](../models/semantic.yml) | simple | `arr_movements` | – | – | [Conventions](definition.md#conventions) |
 | [`contraction_arr`](../models/semantic.yml) | simple | `arr_movements` | – | – | [Conventions](definition.md#conventions) |
 | [`eligible_parents`](../models/semantic.yml) | simple | `nrr_account_month` | `logo_retention` | – | – |

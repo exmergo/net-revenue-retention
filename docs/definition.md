@@ -159,6 +159,21 @@ paid**, at first-paid rates, labelled `not_in_headline`.
 | `top5_concentration` | Share of reported-currency ARR held by the month's five largest parents, ranked once over all parents. Sliced by a dimension it reads "share of this slice held by the company-wide top 5" |
 | `unmapped_reseller_share` | ARR of the placeholder parents ÷ ARR from reseller statements |
 
+## Monthly billed revenue (for ai-cost-to-serve)
+
+`billed_revenue` (`fct_revenue_monthly`, BR-11, [015](requests/015-revenue-monthly-export.md)) is
+the revenue a parent account was billed for one month, USD: **committed ARR at the month-end ÷ 12,
+plus the usage billed for the month** (rated overage by usage month, closed at the end of day 7 of
+the next month, and reseller credit lines net of margin). Same parents, sources and rules as ARR.
+It is a **flow**, so it sums across months and accounts. It converts at the **month's average
+rate** (the mean of the forward-filled daily rate), not the month-end rate the balances use.
+October 2026: **$262,304.97**. Each row also carries the parent's plan `tier` at the month.
+
+It is not used by any NRR number here. It exists for
+[exmergo/ai-cost-to-serve](https://github.com/exmergo/ai-cost-to-serve), which computes gross
+margin against it and reads it through `choam-nrr export cost-to-serve`, every row stamped with
+the commit it came from.
+
 ## Conventions
 
 - Balances at the last second of the month, UTC. An object is active at `t` when

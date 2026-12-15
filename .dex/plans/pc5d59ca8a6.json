@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "plan_id": "pc5d59ca8a6",
+  "created_at": "2026-12-15T11:00:14.001224+00:00",
+  "intent": "BR-11: fct_revenue_monthly gains tier, the plan tier at the month (the ai-cost-to-serve export)",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "models/marts/fct_revenue_monthly.sql",
+      "new_content": "-- One row per parent account x month, for every parent with billed revenue in some month, every\n-- month of the calendar (0 before its first and after its last billed month). Monthly billed\n-- revenue in USD, the export ai-cost-to-serve reads as its revenue (#1 there; BR-11 here):\n--   revenue_committed_usd   committed MRR: the governed committed ARR at the month-end / 12\n--                           (subscriptions net of coupons, dunning carries, sales-led manual\n--                           invoices, committed reseller lines net of margin)\n--   revenue_usage_usd       usage billed for the month: rated overage by usage month (closed at\n--                           the end of day 7 of the next month) and reseller credit lines\n--   revenue_usd             their sum\n--   tier                    the plan tier at the month: the latest platform item (by creation, then\n--                           id) live at the month-end on a live subscription of the parent's Stripe\n--                           customers, as int_usage_rated_monthly picks the tier it rates; else the\n--                           highest tier on the parent's reseller lines of the month; else NULL\n-- Same parents, sources and rules as fct_arr_monthly: the spine (test customers never appear),\n-- dunning continuity, reviewed acquisitions. A flow, so it converts at the month's average rate\n-- (the mean of the forward-filled daily rate, in millionths, rounded half up), each component\n-- rounded half up to cents per parent x month after summing currencies. Integer arithmetic, so the\n-- generator's reference implementation is reproduced to the cent.\nwith months as (\n    select * from {{ ref('int_month_ends') }}\n),\n\naverage_rates as (\n    select\n        months.month_index,\n        fx.currency,\n        (2 * sum(cast(fx.usd_per_unit * 1000000 as bigint)) + count(*)) // (2 * count(*))\n            as usd_per_unit_micro\n    from {{ ref('stg_fx_daily') }} as fx\n    join months on fx.date_day between months.month_start and months.month_end\n    group by all\n),\n\nlocal_amounts as (\n    select\n        coalesce(acquisitions.acquirer_parent_account_id, lines.parent_account_id)\n            as parent_account_id,\n        lines.currency,\n        lines.month_index,\n        sum(lines.committed_arr_micro) as committed_arr_micro,\n        sum(lines.usage_amount_minor) as usage_amount_minor\n    from {{ ref('int_revenue_lines') }} as lines\n    join months using (month_index)\n    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n        on acquisitions.parent_account_id = lines.parent_account_id\n        and months.month_start >= acquisitions.rollup_month_start\n    group by all\n),\n\nconverted as (\n    -- committed: micro units (minor x 100) x millionths / 12 -> cents; usage: minor x millionths\n    select\n        local_amounts.parent_account_id,\n        local_amounts.month_index,\n        (sum(cast(local_amounts.committed_arr_micro as hugeint) * rates.usd_per_unit_micro)\n            + 600000000) // 1200000000 as committed_cents,\n        (sum(cast(local_amounts.usage_amount_minor as hugeint) * rates.usd_per_unit_micro)\n            + 500000) // 1000000 as usage_cents\n    from local_amounts\n    join average_rates as rates using (month_index, currency)\n    group by all\n),\n\nplatform_tiers as (\n    select\n        coalesce(acquisitions.acquirer_parent_account_id, spine.parent_account_id)\n            as parent_account_id,\n        months.month_index,\n        arg_max(catalog.tier, (items.created_at, items.subscription_item_id)) as tier\n    from {{ ref('stg_stripe__subscription_items') }} as items\n    join {{ ref('stg_stripe__subscriptions') }} as subs using (subscription_id)\n    join {{ ref('int_stripe_customer_spine') }} as spine using (stripe_customer_id)\n    join {{ ref('plan_catalog') }} as catalog\n        on catalog.price_id = items.price_id and catalog.component = 'platform'\n    join months\n        on subs.created_at <= months.month_end_at\n        and (subs.ended_at is null or subs.ended_at > months.month_end_at)\n        and items.created_at <= months.month_end_at\n        and (items.ended_at is null or items.ended_at > months.month_end_at)\n    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n        on acquisitions.parent_account_id = spine.parent_account_id\n        and months.month_start >= acquisitions.rollup_month_start\n    group by all\n),\n\nreseller_tiers as (\n    select\n        coalesce(acquisitions.acquirer_parent_account_id, name_map.parent_account_id)\n            as parent_account_id,\n        months.month_index,\n        arg_max(\n            lines.tier,\n            case lines.tier when 'imperium' then 3 when 'landsraad' then 2 when 'sietch' then 1 end\n        ) as tier\n    from {{ ref('int_reseller_lines') }} as lines\n    join {{ ref('int_reseller_customer_map') }} as name_map using (reseller, end_customer_name)\n    join months on months.month_start = lines.period_month\n    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n        on acquisitions.parent_account_id = name_map.parent_account_id\n        and months.month_start >= acquisitions.rollup_month_start\n    group by all\n),\n\nbilled_parents as (\n    select distinct parent_account_id\n    from converted\n    where committed_cents + usage_cents <> 0\n)\n\nselect\n    billed_parents.parent_account_id,\n    months.month_start,\n    months.month_index,\n    billed_parents.parent_account_id like 'UNMAPPED-%' as is_unmapped_placeholder,\n    cast(coalesce(converted.committed_cents, 0) / 100 as decimal(18, 2)) as revenue_committed_usd,\n    cast(coalesce(converted.usage_cents, 0) / 100 as decimal(18, 2)) as revenue_usage_usd,\n    cast((coalesce(converted.committed_cents, 0) + coalesce(converted.usage_cents, 0)) / 100\n        as decimal(18, 2)) as revenue_usd,\n    coalesce(platform_tiers.tier, reseller_tiers.tier) as tier\nfrom billed_parents\ncross join months\nleft join converted\n    on converted.parent_account_id = billed_parents.parent_account_id\n    and converted.month_index = months.month_index\nleft join platform_tiers\n    on platform_tiers.parent_account_id = billed_parents.parent_account_id\n    and platform_tiers.month_index = months.month_index\nleft join reseller_tiers\n    on reseller_tiers.parent_account_id = billed_parents.parent_account_id\n    and reseller_tiers.month_index = months.month_index\n",
+      "old_content_hash": "ac4c5769391ad6df15d8c874d8d519f7724fccd61343f8a58c5bdefab8716756",
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/marts/fct_revenue_monthly.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: fct_revenue_monthly\n    description: 'Monthly billed revenue per parent account and month, in USD: committed MRR (governed committed ARR / 12) plus usage billed for the month, at the month''s average FX rate. Same parents, sources and rules as fct_arr_monthly. The revenue export to ai-cost-to-serve.'\n    config:\n      meta:\n        dex:\n          grain:\n            - parent_account_id\n            - month_start\n          population:\n            rule: Every parent account with non-zero billed revenue in some month of the calendar, crossed with every month; months with no revenue are 0. Test and internal customers never appear (the spine drops them).\n          assumptions:\n            - decision: FX rate for a monthly flow\n              chosen: the month's average of the forward-filled daily rate, in millionths, rounded half up\n              evidence: request\n              detail: 'Build Request: converted to USD at the month''s average FX rate (reported currency); ARR balances keep month-end rates'\n            - decision: Committed revenue of a month\n              chosen: committed ARR at the month-end / 12\n              evidence: request\n              detail: committed MRR at the month (platform + seats, net of discounts, annual / 12)\n            - decision: Parent rollup\n              chosen: same spine, dunning carries and reviewed acquisitions as fct_arr_monthly\n              evidence: request\n              detail: the same parent spine, dunning continuity and acquisitions rules as fct_arr_monthly\n            - decision: Which parents get rows\n              chosen: parents with non-zero revenue in some month, every calendar month, 0 elsewhere\n              evidence: precedent\n              detail: fct_arr_monthly grids its paying parents over every month the same way\n            - decision: Tier of a parent in a month\n              chosen: latest live platform item (by creation, then id) across the parent's Stripe customers; else the highest tier on its reseller lines of the month; else NULL\n              evidence: precedent\n              detail: int_usage_rated_monthly picks the tier it rates the same way; reseller-only parents carry the tier on their statement lines\n    columns:\n      - name: parent_account_id\n        config:\n          meta:\n            dex:\n              role: key\n      - name: month_start\n        config:\n          meta:\n            dex:\n              role: time\n      - name: month_index\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: is_unmapped_placeholder\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: revenue_committed_usd\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n      - name: revenue_usage_usd\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n      - name: revenue_usd\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n      - name: tier\n        config:\n          meta:\n            dex:\n              role: dimension\n",
+      "old_content_hash": "ca3c9d44f91330b13e4052b2ad3958189ad526a1caace4a8cf335d373942fbc5",
+      "op": "upsert",
+      "kind": "schema_yml"
+    }
+  ],
+  "applied_at": "2026-12-15T11:00:29.737618+00:00",
+  "refactor_models": {
+    "fct_revenue_monthly": "unattributed"
+  },
+  "refactor_baseline_ready": {
+    "fct_revenue_monthly": true
+  },
+  "comparisons": {
+    "fct_revenue_monthly": {
+      "status": "unexpected",
+      "reason_code": "unexpected_change",
+      "compared_at": "2026-12-15T11:00:24.233872+00:00",
+      "input_scope": [
+        "analytics.main.int_month_ends",
+        "analytics.main.int_parent_acquisitions",
+        "analytics.main.int_reseller_customer_map",
+        "analytics.main.int_reseller_lines",
+        "analytics.main.int_revenue_lines",
+        "analytics.main.int_stripe_customer_spine",
+        "analytics.main.plan_catalog",
+        "analytics.main.stg_fx_daily",
+        "analytics.main.stg_stripe__subscription_items",
+        "analytics.main.stg_stripe__subscriptions"
+      ],
+      "baseline_compiled": "56faffd304c1c472",
+      "proposed_compiled": "b63a1cb2a7936023",
+      "inputs_built_by": {
+        "invocation_id": "5760e9e8-d68e-4aaf-b400-404a119d89c0",
+        "generated_at": "2026-12-15T10:58:44.855607Z",
+        "cold": false
+      },
+      "expectation": "b206dc422b884637"
+    }
+  },
+  "identifier_conversions": {
+    "fct_revenue_monthly": [
+      {
+        "column": "acquirer_parent_account_id",
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, spine.parent_account_id)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      },
+      {
+        "column": "parent_account_id",
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, spine.parent_account_id)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      },
+      {
+        "column": "acquirer_parent_account_id",
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, name_map.parent_account_id)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      },
+      {
+        "column": "parent_account_id",
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, name_map.parent_account_id)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      }
+    ]
+  },
+  "change_scope": {
+    "fct_revenue_monthly": [
+      {
+        "kind": "unread",
+        "status": "unchecked"
+      }
+    ]
+  },
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": {
+    "models/marts/fct_revenue_monthly.sql": "-- One row per parent account x month, for every parent with billed revenue in some month, every\n-- month of the calendar (0 before its first and after its last billed month). Monthly billed\n-- revenue in USD, the export ai-cost-to-serve reads as its revenue (#1 there; BR-11 here):\n--   revenue_committed_usd   committed MRR: the governed committed ARR at the month-end / 12\n--                           (subscriptions net of coupons, dunning carries, sales-led manual\n--                           invoices, committed reseller lines net of margin)\n--   revenue_usage_usd       usage billed for the month: rated overage by usage month (closed at\n--                           the end of day 7 of the next month) and reseller credit lines\n--   revenue_usd             their sum\n-- Same parents, sources and rules as fct_arr_monthly: the spine (test customers never appear),\n-- dunning continuity, reviewed acquisitions. A flow, so it converts at the month's average rate\n-- (the mean of the forward-filled daily rate, in millionths, rounded half up), each component\n-- rounded half up to cents per parent x month after summing currencies. Integer arithmetic, so the\n-- generator's reference implementation is reproduced to the cent.\nwith months as (\n    select * from {{ ref('int_month_ends') }}\n),\n\naverage_rates as (\n    select\n        months.month_index,\n        fx.currency,\n        (2 * sum(cast(fx.usd_per_unit * 1000000 as bigint)) + count(*)) // (2 * count(*))\n            as usd_per_unit_micro\n    from {{ ref('stg_fx_daily') }} as fx\n    join months on fx.date_day between months.month_start and months.month_end\n    group by all\n),\n\nlocal_amounts as (\n    select\n        coalesce(acquisitions.acquirer_parent_account_id, lines.parent_account_id)\n            as parent_account_id,\n        lines.currency,\n        lines.month_index,\n        sum(lines.committed_arr_micro) as committed_arr_micro,\n        sum(lines.usage_amount_minor) as usage_amount_minor\n    from {{ ref('int_revenue_lines') }} as lines\n    join months using (month_index)\n    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n        on acquisitions.parent_account_id = lines.parent_account_id\n        and months.month_start >= acquisitions.rollup_month_start\n    group by all\n),\n\nconverted as (\n    -- committed: micro units (minor x 100) x millionths / 12 -> cents; usage: minor x millionths\n    select\n        local_amounts.parent_account_id,\n        local_amounts.month_index,\n        (sum(cast(local_amounts.committed_arr_micro as hugeint) * rates.usd_per_unit_micro)\n            + 600000000) // 1200000000 as committed_cents,\n        (sum(cast(local_amounts.usage_amount_minor as hugeint) * rates.usd_per_unit_micro)\n            + 500000) // 1000000 as usage_cents\n    from local_amounts\n    join average_rates as rates using (month_index, currency)\n    group by all\n),\n\nbilled_parents as (\n    select distinct parent_account_id\n    from converted\n    where committed_cents + usage_cents <> 0\n)\n\nselect\n    billed_parents.parent_account_id,\n    months.month_start,\n    months.month_index,\n    billed_parents.parent_account_id like 'UNMAPPED-%' as is_unmapped_placeholder,\n    cast(coalesce(converted.committed_cents, 0) / 100 as decimal(18, 2)) as revenue_committed_usd,\n    cast(coalesce(converted.usage_cents, 0) / 100 as decimal(18, 2)) as revenue_usage_usd,\n    cast((coalesce(converted.committed_cents, 0) + coalesce(converted.usage_cents, 0)) / 100\n        as decimal(18, 2)) as revenue_usd\nfrom billed_parents\ncross join months\nleft join converted\n    on converted.parent_account_id = billed_parents.parent_account_id\n    and converted.month_index = months.month_index\n"
+  },
+  "retirement": null,
+  "toggle": null
+}

@@ -50,6 +50,8 @@ jobs:
         run: uv run --frozen pytest -q tests/test_models.py
       - name: metrics = truth (MetricFlow through Dex)
         run: uv run --frozen pytest -q tests/test_metrics.py
+      - name: revenue export
+        run: uv run --frozen pytest -q tests/test_export.py
       - name: recipes (choam-nrr question …)
         run: uv run --frozen pytest -q tests/test_recipes.py
       - name: drift caught (November lands; maintain check + reconcile)

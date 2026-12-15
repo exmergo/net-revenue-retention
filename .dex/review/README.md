@@ -163,3 +163,17 @@ record is `docs/requests/014-november-decisions.md`; the narrative is section 6 
 | `136` | `choam-nrr drift --resolve` | four planted findings, nothing unexplained; as landed 119.9%, reviewed 117.0%; every closed month unchanged; `held: true` |
 | `137`, `138` | `transform build --verify` on November, as landed and after the review | as landed the two contracts warn (12, 2); reviewed, nothing but the Standing Violation warns |
 | `139`–`143` | the baseline steps on the reviewed November | the accepted November baseline: three Standing Findings, no orphan on any declared join |
+
+## BR-11 (#26): monthly billed revenue and the cost-to-serve export
+
+Request doc [015](../../docs/requests/015-revenue-monthly-export.md).
+
+| File | Command | What it shows |
+|---|---|---|
+| `144` | `explore profile` on the five inputs | `int_revenue_lines`, `stg_fx_daily`, `int_month_ends`, `int_parent_acquisitions`, `dim_parent_account` profiled before any SQL |
+| `145`–`147` | plan `pe90dd1f353`: plan, apply, `build --verify` | `fct_revenue_monthly` declared with nothing missing; `validated`, 0 introduced findings |
+| `148`–`150` | plan `pf4bb644b51` (`semantic define`): plan, apply, build | `revenue_monthly` and the three `billed_revenue*` metrics; `validated` |
+| `151` | `explore semantic query billed_revenue,...` | Sep 2026 256,151.33, Oct 2026 262,304.97: the `expect` values |
+| `152`–`155` | plan `pc5d59ca8a6` (tier): plan, `transform compare`, apply, build | 0 rows added or removed; `unexpected` only for the new column; 8,062 → 8,062 rows, no existing column changed |
+| `156`–`160` | the baseline steps on October (`choam_nrr.drift.baseline`) | `.dex/snapshot.json` re-pinned and sanitized with the new model and metrics; five Standing Findings, as before |
+

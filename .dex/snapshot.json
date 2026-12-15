@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-03T21:05:08.905772+00:00",
+  "created_at": "2026-12-15T11:09:27.066984+00:00",
   "connector": "duckdb",
   "tool_version": "1.19.2",
   "warehouse": {
@@ -196,7 +196,7 @@
             "detail": "source_key is a candidate key but mixes value shapes: 22% numeric, 78% other; casting to a number or comparing numerically will silently drop the non-numeric group(s)"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:01.707988+00:00",
+        "profiled_at": "2026-12-15T11:04:44.169059+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -871,7 +871,7 @@
             "reason": "parent_account_name is unique and non-null on all 388 rows, proven by an exact distinct count"
           }
         ],
-        "rank_score": 0.771,
+        "rank_score": 0.7983,
         "data_quality": [
           "parent_account_id is declared VARCHAR but 99% of values are numeric-only strings; every value fits an integer"
         ],
@@ -883,7 +883,7 @@
             "detail": "parent_account_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:01.838099+00:00",
+        "profiled_at": "2026-12-15T10:56:37.274429+00:00",
         "semantic_models": [
           "parent_accounts"
         ],
@@ -1239,7 +1239,7 @@
             "detail": "month_end participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:01.865956+00:00",
+        "profiled_at": "2026-12-15T11:04:44.197521+00:00",
         "semantic_models": [
           "arr_monthly"
         ],
@@ -1553,7 +1553,7 @@
             "detail": "month_end participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:01.902034+00:00",
+        "profiled_at": "2026-12-15T11:04:44.242971+00:00",
         "semantic_models": [
           "arr_movements"
         ],
@@ -1854,7 +1854,7 @@
             "detail": "month_end participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:01.937746+00:00",
+        "profiled_at": "2026-12-15T11:04:44.278630+00:00",
         "semantic_models": [
           "naive_customer_month"
         ],
@@ -2493,7 +2493,7 @@
             "detail": "month_end participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.013980+00:00",
+        "profiled_at": "2026-12-15T11:04:44.344606+00:00",
         "semantic_models": [
           "nrr_account_month"
         ],
@@ -2863,8 +2863,261 @@
             "detail": "bridge_row_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.059950+00:00",
+        "profiled_at": "2026-12-15T11:04:44.394400+00:00",
         "semantic_models": [],
+        "values_withheld": false
+      },
+      {
+        "identifier": "analytics.main.fct_revenue_monthly",
+        "object_type": "table",
+        "row_count": 8062,
+        "byte_size": null,
+        "columns": [
+          {
+            "name": "parent_account_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 287,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "pii_overridden": null,
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "month_start",
+            "data_type": "DATE",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 28,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": "2024-06-01",
+            "max_value": "2026-10-01",
+            "pii": null,
+            "pii_overridden": null,
+            "value_domain": null,
+            "temporal_granularity": "month",
+            "temporal_span": 29,
+            "temporal_distinct_periods": 29,
+            "temporal_missing_periods": 0,
+            "temporal_largest_gap": 0
+          },
+          {
+            "name": "month_index",
+            "data_type": "INTEGER",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 29,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0,
+            "max_value": 28,
+            "pii": null,
+            "pii_overridden": null,
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "is_unmapped_placeholder",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": false,
+            "max_value": true,
+            "pii": null,
+            "pii_overridden": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": false,
+                  "count": 7975
+                },
+                {
+                  "value": true,
+                  "count": 87
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "revenue_committed_usd",
+            "data_type": "DECIMAL(18,2)",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 1757,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0.0,
+            "max_value": 10098.0,
+            "pii": null,
+            "pii_overridden": null,
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "revenue_usage_usd",
+            "data_type": "DECIMAL(18,2)",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2941,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0.0,
+            "max_value": 2111.66,
+            "pii": null,
+            "pii_overridden": null,
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "revenue_usd",
+            "data_type": "DECIMAL(18,2)",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3785,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0.0,
+            "max_value": 10464.95,
+            "pii": null,
+            "pii_overridden": null,
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "tier",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.4043661622426197,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "pii_overridden": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "landsraad",
+                  "count": 2196
+                },
+                {
+                  "value": "sietch",
+                  "count": 2129
+                },
+                {
+                  "value": "imperium",
+                  "count": 477
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          }
+        ],
+        "candidate_keys": [
+          [
+            "parent_account_id",
+            "month_start"
+          ],
+          [
+            "parent_account_id",
+            "month_index"
+          ]
+        ],
+        "grain": [
+          "parent_account_id",
+          "month_start"
+        ],
+        "composite_keys": [
+          [
+            "parent_account_id",
+            "month_start"
+          ],
+          [
+            "parent_account_id",
+            "month_index"
+          ]
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "parent_account_id",
+              "month_start"
+            ],
+            "status": "reported",
+            "reason": "parent_account_id, month_start is unique as a combination on all 8062 rows, proven by an exact distinct-combination probe; it is the smallest proven combination, so it is the grain"
+          },
+          {
+            "columns": [
+              "parent_account_id",
+              "month_index"
+            ],
+            "status": "reported",
+            "reason": "parent_account_id, month_index is unique as a combination on all 8062 rows, proven by an exact distinct-combination probe, and ranks behind parent_account_id, month_start, which is proven at a smaller cardinality"
+          }
+        ],
+        "rank_score": 0.6162,
+        "data_quality": [
+          "parent_account_id is declared VARCHAR but 99% of values are numeric-only strings; every value fits an integer"
+        ],
+        "findings": [
+          {
+            "column": "parent_account_id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "parent_account_id participates in the detected grain but the warehouse still allows it to be NULL"
+          },
+          {
+            "column": "month_start",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "month_start participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-12-15T11:02:02.423507+00:00",
+        "semantic_models": [
+          "revenue_monthly"
+        ],
         "values_withheld": false
       },
       {
@@ -3104,7 +3357,7 @@
             "detail": "bridge_key looks like a key but mixes value shapes: 77% numeric, 23% other; casting to a number or comparing numerically will silently drop the non-numeric group(s)"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.108016+00:00",
+        "profiled_at": "2026-12-15T11:04:44.444057+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -3248,7 +3501,7 @@
             "detail": "subscription_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.291408+00:00",
+        "profiled_at": "2026-12-15T11:04:44.658879+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -3620,7 +3873,7 @@
             "detail": "hubspot_company_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T20:44:06.162693+00:00",
+        "profiled_at": "2026-12-15T11:04:44.824617+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -3794,7 +4047,7 @@
             "detail": "month_index participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T20:44:06.189652+00:00",
+        "profiled_at": "2026-12-15T10:56:37.058166+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -3928,7 +4181,7 @@
           "empty table (no rows)"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T21:05:02.393490+00:00",
+        "profiled_at": "2026-12-15T10:56:37.145758+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -4167,7 +4420,7 @@
             "detail": "month_end participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.470971+00:00",
+        "profiled_at": "2026-12-15T11:04:44.902878+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -4366,7 +4619,7 @@
             "detail": "end_customer_name participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.570014+00:00",
+        "profiled_at": "2026-12-15T11:04:45.013597+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -4857,7 +5110,7 @@
             "detail": "reseller_line_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.733782+00:00",
+        "profiled_at": "2026-12-15T11:04:45.166131+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -5221,7 +5474,7 @@
             "detail": "source_id looks like a key but mixes value shapes: 21% 32-character hexadecimal (md5-shaped), 79% other; a join or filter written for one shape will silently miss the other group(s)"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.860492+00:00",
+        "profiled_at": "2026-12-15T10:56:36.922778+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -5410,7 +5663,7 @@
             "detail": "stripe_customer_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:02.977876+00:00",
+        "profiled_at": "2026-12-15T11:04:45.297787+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -5508,7 +5761,7 @@
             "detail": "workspace_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:03.056054+00:00",
+        "profiled_at": "2026-12-15T11:04:45.365820+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -5756,7 +6009,7 @@
             "detail": "month_end participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:03.165299+00:00",
+        "profiled_at": "2026-12-15T11:04:45.477552+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -6058,7 +6311,7 @@
             "detail": "month_end participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:03.820009+00:00",
+        "profiled_at": "2026-12-15T11:04:46.141032+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -6116,7 +6369,7 @@
             "detail": "date_day participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:03.827379+00:00",
+        "profiled_at": "2026-12-15T11:04:46.148998+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -6367,7 +6620,7 @@
             "detail": "price_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:03.907521+00:00",
+        "profiled_at": "2026-12-15T11:04:46.230427+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -6482,7 +6735,7 @@
           "empty table (no rows)"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T20:52:27.818572+00:00",
+        "profiled_at": "2026-12-15T11:04:46.282171+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -6607,7 +6860,7 @@
             "detail": "hubspot_company_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T20:44:06.216901+00:00",
+        "profiled_at": "2026-12-15T11:04:46.312752+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -6769,7 +7022,7 @@
             "detail": "company_name participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:03.946091+00:00",
+        "profiled_at": "2026-12-15T11:04:46.350829+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -6929,7 +7182,7 @@
             "detail": "currency participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:04.047492+00:00",
+        "profiled_at": "2026-12-15T10:56:37.031082+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -7307,7 +7560,7 @@
             "detail": "hubspot_company_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:04.167910+00:00",
+        "profiled_at": "2026-12-15T11:04:46.490152+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -7659,7 +7912,7 @@
             "detail": "deal_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:04.288415+00:00",
+        "profiled_at": "2026-12-15T11:04:46.601807+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -7910,7 +8163,7 @@
             "detail": "price_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:04.353194+00:00",
+        "profiled_at": "2026-12-15T11:04:46.689823+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -8276,7 +8529,7 @@
           "no candidate key detected; grain unknown"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T21:05:04.467398+00:00",
+        "profiled_at": "2026-12-15T11:04:46.795079+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -8746,7 +8999,7 @@
           "no candidate key detected; grain unknown"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T21:05:04.564961+00:00",
+        "profiled_at": "2026-12-15T11:04:46.911781+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -9333,7 +9586,7 @@
             "detail": "margin_minor is 100% NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:04.693050+00:00",
+        "profiled_at": "2026-12-15T11:04:47.028918+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -9486,7 +9739,7 @@
             "detail": "coupon_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:04.727344+00:00",
+        "profiled_at": "2026-12-15T11:04:47.062623+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -9726,7 +9979,7 @@
             "detail": "credit_note_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:04.794706+00:00",
+        "profiled_at": "2026-12-15T11:04:47.145092+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -10064,7 +10317,7 @@
             "detail": "stripe_customer_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:04.907026+00:00",
+        "profiled_at": "2026-12-15T11:04:47.249483+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -10428,7 +10681,7 @@
             "detail": "invoice_line_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:05.039657+00:00",
+        "profiled_at": "2026-12-15T11:04:47.401769+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -10829,7 +11082,7 @@
             "detail": "invoice_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:05.187933+00:00",
+        "profiled_at": "2026-12-15T11:04:47.541455+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -11122,7 +11375,7 @@
             "detail": "price_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:05.277497+00:00",
+        "profiled_at": "2026-12-15T11:04:47.647942+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -11277,7 +11530,7 @@
             "detail": "subscription_item_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:05.338878+00:00",
+        "profiled_at": "2026-12-15T11:04:47.697127+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -11737,7 +11990,7 @@
             "detail": "subscription_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:05.506310+00:00",
+        "profiled_at": "2026-12-15T11:04:47.878790+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -11910,7 +12163,7 @@
           "no candidate key detected; grain unknown; the composite-key probe found combinations that were unique and suppressed every one of them as an artifact of that, and key_evidence carries each with its reason"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T21:05:05.871735+00:00",
+        "profiled_at": "2026-12-15T11:04:48.232613+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -12048,7 +12301,7 @@
           "no candidate key detected; grain unknown"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T21:05:05.924153+00:00",
+        "profiled_at": "2026-12-15T11:04:48.284391+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -12168,7 +12421,7 @@
             "detail": "currency_pair participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:05.957786+00:00",
+        "profiled_at": "2026-12-15T11:04:48.316518+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -12508,7 +12761,7 @@
             "detail": "Record ID participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:06.071918+00:00",
+        "profiled_at": "2026-12-15T11:04:48.432856+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -12857,7 +13110,7 @@
             "detail": "Is design partner is 96.6% NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:06.211728+00:00",
+        "profiled_at": "2026-12-15T11:04:48.587628+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -12999,7 +13252,7 @@
             "detail": "Owner ID participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:06.257730+00:00",
+        "profiled_at": "2026-12-15T11:04:48.620536+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -13182,7 +13435,7 @@
           "no candidate key detected; grain unknown"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T21:05:06.335528+00:00",
+        "profiled_at": "2026-12-15T11:04:48.697348+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -13462,7 +13715,7 @@
           "no candidate key detected; grain unknown"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T21:05:06.412803+00:00",
+        "profiled_at": "2026-12-15T11:04:48.789806+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -13862,7 +14115,7 @@
           "no candidate key detected; grain unknown"
         ],
         "findings": [],
-        "profiled_at": "2026-12-03T21:05:06.508997+00:00",
+        "profiled_at": "2026-12-15T11:04:48.873572+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -14069,7 +14322,7 @@
             "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:06.548148+00:00",
+        "profiled_at": "2026-12-15T11:04:48.914124+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -14335,7 +14588,7 @@
             "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:06.643614+00:00",
+        "profiled_at": "2026-12-15T11:04:49.013112+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -14625,7 +14878,7 @@
             "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:06.708485+00:00",
+        "profiled_at": "2026-12-15T11:04:49.078536+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -14978,7 +15231,7 @@
             "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:06.831870+00:00",
+        "profiled_at": "2026-12-15T11:04:49.216824+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -15426,7 +15679,7 @@
             "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:06.980820+00:00",
+        "profiled_at": "2026-12-15T11:04:49.354109+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -15709,7 +15962,7 @@
             "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:07.063249+00:00",
+        "profiled_at": "2026-12-15T11:04:49.455123+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -15892,7 +16145,7 @@
             "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:07.126004+00:00",
+        "profiled_at": "2026-12-15T11:04:49.505397+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -16268,7 +16521,7 @@
             "detail": "id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:07.213663+00:00",
+        "profiled_at": "2026-12-15T11:04:49.608457+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -16457,7 +16710,7 @@
             "detail": "workspace_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T20:44:05.767866+00:00",
+        "profiled_at": "2026-12-15T11:04:49.845005+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -16653,7 +16906,7 @@
             "detail": "source_key is a candidate key but mixes value shapes: 22% numeric, 78% other; casting to a number or comparing numerically will silently drop the non-numeric group(s)"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:07.290371+00:00",
+        "profiled_at": "2026-12-15T11:04:49.912642+00:00",
         "semantic_models": [],
         "values_withheld": false
       },
@@ -16908,7 +17161,7 @@
             "detail": "price_id participates in the detected grain but the warehouse still allows it to be NULL"
           }
         ],
-        "profiled_at": "2026-12-03T21:05:07.378586+00:00",
+        "profiled_at": "2026-12-15T11:04:50.014721+00:00",
         "semantic_models": [],
         "values_withheld": false
       }
@@ -17426,6 +17679,22 @@
         ]
       },
       {
+        "from_dataset": "analytics.main.fct_revenue_monthly",
+        "from_columns": [
+          "parent_account_id"
+        ],
+        "to_dataset": "analytics.main.dim_parent_account",
+        "to_columns": [
+          "parent_account_id"
+        ],
+        "kind": "declared",
+        "confidence": 1.0,
+        "verified": true,
+        "orphan_fraction": 0.0,
+        "declared_by": "semantic entity 'parent_account'",
+        "declaration_sources": []
+      },
+      {
         "from_dataset": "analytics.main.fct_arr_naive_monthly",
         "from_columns": [
           "stripe_customer_id"
@@ -17812,7 +18081,7 @@
     ]
   },
   "warehouse_from": "cache",
-  "cache_updated_at": "2026-12-03T21:05:07.885755+00:00",
+  "cache_updated_at": "2026-12-15T11:09:26.007010+00:00",
   "transform_layer": {
     "files": {
       "models/intermediate/int_bridge_arr_monthly.sql": "8956302b9826cc133b062af52ddbeeaa0bc28052a3f5d9bf62a6c47e4862e57b",
@@ -17853,9 +18122,11 @@
       "models/marts/fct_nrr_account_month.yml": "191d045816dfde7b26425c40548ec10cc82917bd366818fd3ab79b012abc76da",
       "models/marts/fct_nrr_bridge.sql": "9ea03aac1ece6564a9027b3cfaf8bcee7df13fbb5ec6ad6a241f7c90208f4bd7",
       "models/marts/fct_nrr_bridge.yml": "f1261a0b2ee76de2b5458f31df4a57ed07daf6a2da72ffbf6eab05c3abb3c42c",
+      "models/marts/fct_revenue_monthly.sql": "814141f509d18608f2aba288d5b5ae5fbce965a91346442cb372c1e9f3f644a8",
+      "models/marts/fct_revenue_monthly.yml": "286dbe4feabd120deb0c29a2e5500f6a82d78485083227c2fbc097c9d5a1aa19",
       "models/marts/metricflow_time_spine.sql": "908122b1bcb50dde4a3a26cd97e2484d2d881a3af4c4d0dc464aeea85242f8fa",
       "models/marts/metricflow_time_spine.yml": "b510137f4a080a74e1d1097730c87e4d68b6162051341b8c66942e960543f08a",
-      "models/semantic.yml": "2420235404c58a969a219a6299a634b52eb601de858853cda36123b8b186d8c4",
+      "models/semantic.yml": "18bd24041cab78b5c503d34a282911ff69e0fe11340f8625cd70ee15aaf1b6bc",
       "models/staging/_sources.yml": "b3d4f0e87927356442aa556205ab1d3bcaad797bab4c263903f485c20ee434de",
       "models/staging/hubspot/stg_hubspot__companies.sql": "cb9a0c0e127e6457799cbf13a91e6ca9a5421b283ee5fa241f252cb65149de52",
       "models/staging/hubspot/stg_hubspot__companies.yml": "bf2bde497d96f226791ca04536cb3fd0ab63dd4a72a005674645303ff13e5446",
@@ -17909,9 +18180,11 @@
       "data_tests/assert_no_test_accounts_in_governed_models.sql": "6d7c088916d81c6fcfce8ec560fe05e91db1d2c923bbe38cf1ea7e2e5d7f3ccd",
       "data_tests/assert_reseller_lines_grain_unique.sql": "9dd7527ce524404baedc3ef1e60f9983d09478b03cce55d9077ec8cd8c37c707",
       "data_tests/assert_unmapped_reseller_names.sql": "01e1bf922c77f84e941e47fba1844519016a3e1533ae7f0d7352c0d7f78cd5e3",
+      "data_tests/assert_usage_daily_booked_by_close.sql": "f1c56a85bad3f3970ffef9228b301aa3cc7ba95785ff46a50232c4d6235e5d0f",
       "data_tests/assert_usage_daily_grain_unique.sql": "a84f457656b1b01e190b2898750bbc5fe51d0f432fe25740fb6a3945e67e497c",
-      "profiles.yml": "2c8f0334d057f0fdc84880853f7c325fefb45af56118922603d27d21bae7d456",
-      "dbt_project.yml": "5419d09c5c91e83ea570c56b67e4d3dfd7ca838d2cc9647c242d9797f9026f3a"
+      "data_tests/assert_usage_daily_keeps_every_delivered_day.sql": "a925be3ea882b989cbf8d215a41800c265e965b17815ac2473ad960173d13c80",
+      "dbt_project.yml": "5419d09c5c91e83ea570c56b67e4d3dfd7ca838d2cc9647c242d9797f9026f3a",
+      "profiles.yml": "2c8f0334d057f0fdc84880853f7c325fefb45af56118922603d27d21bae7d456"
     },
     "models": [
       "account_overrides",
@@ -17921,6 +18194,7 @@
       "fct_arr_naive_monthly",
       "fct_nrr_account_month",
       "fct_nrr_bridge",
+      "fct_revenue_monthly",
       "int_bridge_arr_monthly",
       "int_dunning_carries",
       "int_hubspot_canonical_company",
@@ -17976,6 +18250,7 @@
       "fct_arr_naive_monthly": "models/marts/fct_arr_naive_monthly.sql",
       "fct_nrr_account_month": "models/marts/fct_nrr_account_month.sql",
       "fct_nrr_bridge": "models/marts/fct_nrr_bridge.sql",
+      "fct_revenue_monthly": "models/marts/fct_revenue_monthly.sql",
       "metricflow_time_spine": "models/marts/metricflow_time_spine.sql",
       "stg_hubspot__companies": "models/staging/hubspot/stg_hubspot__companies.sql",
       "stg_hubspot__deals": "models/staging/hubspot/stg_hubspot__deals.sql",
@@ -18274,6 +18549,18 @@
         "int_bridge_arr_monthly",
         "int_month_ends",
         "int_parent_acquisitions"
+      ],
+      "fct_revenue_monthly": [
+        "int_month_ends",
+        "int_parent_acquisitions",
+        "int_reseller_customer_map",
+        "int_reseller_lines",
+        "int_revenue_lines",
+        "int_stripe_customer_spine",
+        "plan_catalog",
+        "stg_fx_daily",
+        "stg_stripe__subscription_items",
+        "stg_stripe__subscriptions"
       ],
       "stg_plan_catalog": [
         "plan_catalog"
@@ -19450,6 +19737,50 @@
           }
         }
       },
+      "fct_revenue_monthly": {
+        "path": "models/marts/fct_revenue_monthly.yml",
+        "fields": {
+          "description": "ca304838e2d2173f985618f024f7afc92f295cb94e6d9b3122b4928c66c2b7fc",
+          "grain": "ed39818fb42c5364c81e70523d63cdf648127776dc6b3e67fcf0d41c851c8242",
+          "population": "19c1e8b23482baedd5554b33773f393d54cb15824c58c289b1b5019f19a8ef6e",
+          "assumptions": "833d4de24b5b73a806fb136edb4246019a5cb8a9fc5cab23f08cfb8b6ae2ead5"
+        },
+        "columns": {
+          "parent_account_id": {
+            "role": "c0c1baf2fa65372c83bc5781a31d3ee0bceb37e7917317f33a92825fe5367189"
+          },
+          "month_start": {
+            "role": "c894b67229a62ab939dfc6751a724f15796ea75e507dc495312e6f01a9d44f4e"
+          },
+          "month_index": {
+            "role": "0c06155bfb693d0d17ad3054829fbf80be3ce3c4e7758fa8dbf2514a6b7fec17"
+          },
+          "is_unmapped_placeholder": {
+            "role": "6cd03eb41e12e625c8246ababa17ed4cc69cb3f816c3729f8d0b8a3104bc789a"
+          },
+          "revenue_committed_usd": {
+            "role": "84d112783f0ebd0297725834aa3c55095b3800e24d892f4850c9ab9e2ddee661",
+            "aggregation": "4482ea0ae0ce3742ddbdc1953682872957da22ba1fd100977e444012ed63572c",
+            "additivity": "9b5fa6f9217c165c470d2d6b816f7edd3810e0fb98e0cb451ac2e1b214264b3a",
+            "unit": "f92f42dfec33821ab5ffca03ad64a3439b992b35a7339b405ab86ae06f9c6922"
+          },
+          "revenue_usage_usd": {
+            "role": "84d112783f0ebd0297725834aa3c55095b3800e24d892f4850c9ab9e2ddee661",
+            "aggregation": "4482ea0ae0ce3742ddbdc1953682872957da22ba1fd100977e444012ed63572c",
+            "additivity": "9b5fa6f9217c165c470d2d6b816f7edd3810e0fb98e0cb451ac2e1b214264b3a",
+            "unit": "f92f42dfec33821ab5ffca03ad64a3439b992b35a7339b405ab86ae06f9c6922"
+          },
+          "revenue_usd": {
+            "role": "84d112783f0ebd0297725834aa3c55095b3800e24d892f4850c9ab9e2ddee661",
+            "aggregation": "4482ea0ae0ce3742ddbdc1953682872957da22ba1fd100977e444012ed63572c",
+            "additivity": "9b5fa6f9217c165c470d2d6b816f7edd3810e0fb98e0cb451ac2e1b214264b3a",
+            "unit": "f92f42dfec33821ab5ffca03ad64a3439b992b35a7339b405ab86ae06f9c6922"
+          },
+          "tier": {
+            "role": "6cd03eb41e12e625c8246ababa17ed4cc69cb3f816c3729f8d0b8a3104bc789a"
+          }
+        }
+      },
       "metricflow_time_spine": {
         "path": "models/marts/metricflow_time_spine.yml",
         "fields": {
@@ -20592,6 +20923,28 @@
         },
         "keys": [],
         "key_claims": null
+      },
+      {
+        "name": "revenue_monthly",
+        "path": "models/semantic.yml",
+        "content_sha256": "71fd730862e06aca7bca4b8000313c7fabe3c0ffbfcf6c778f76f19817cf9497",
+        "model_ref": "fct_revenue_monthly",
+        "relation": null,
+        "entities": {
+          "revenue_month": null,
+          "parent_account": "parent_account_id"
+        },
+        "dimensions": {
+          "month_start": "month_start"
+        },
+        "categorical_dimensions": {},
+        "measures": {
+          "revenue_usd": "revenue_usd",
+          "revenue_committed_usd": "revenue_committed_usd",
+          "revenue_usage_usd": "revenue_usage_usd"
+        },
+        "keys": [],
+        "key_claims": null
       }
     ],
     "metrics": [
@@ -20906,6 +21259,33 @@
         "content_sha256": "d7ed42e5ef2d0eeadded9e6b179a2acdfda184c2d79a243726c2dd3e4d1fcadd",
         "input_measures": [
           "unmapped_reseller_arr_reported"
+        ],
+        "input_metrics": []
+      },
+      {
+        "name": "billed_revenue",
+        "path": "models/semantic.yml",
+        "content_sha256": "f99b265328a3299ef193c1752f43891fe6dfa70899b21eaa0591993af931da68",
+        "input_measures": [
+          "revenue_usd"
+        ],
+        "input_metrics": []
+      },
+      {
+        "name": "billed_revenue_committed",
+        "path": "models/semantic.yml",
+        "content_sha256": "3912cf59ee843387b83ac69b738551c4fd6ad4bc94f407bcc6b2fc69ccd8d82d",
+        "input_measures": [
+          "revenue_committed_usd"
+        ],
+        "input_metrics": []
+      },
+      {
+        "name": "billed_revenue_usage",
+        "path": "models/semantic.yml",
+        "content_sha256": "7944f95b4d9ed4d0480fc3d5918942c29bbe76fc4a2ef957deb8e80975a86827",
+        "input_measures": [
+          "revenue_usage_usd"
         ],
         "input_metrics": []
       }

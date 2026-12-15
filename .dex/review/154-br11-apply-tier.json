@@ -1,0 +1,101 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pc5d59ca8a6",
+    "written": [
+      "models/marts/fct_revenue_monthly.sql",
+      "models/marts/fct_revenue_monthly.yml"
+    ],
+    "conflicts_overridden": [],
+    "refactor_comparison": [
+      {
+        "model": "fct_revenue_monthly",
+        "static_attribution": "unattributed",
+        "baseline_ready": true,
+        "status": "unexpected",
+        "reason_code": "unexpected_change",
+        "compared_at": "2026-12-15T11:00:24.233872+00:00",
+        "inputs_built_by": {
+          "invocation_id": "5760e9e8-d68e-4aaf-b400-404a119d89c0",
+          "generated_at": "2026-12-15T10:58:44.855607Z",
+          "cold": false
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "FX rate for a monthly flow",
+        "chosen": "the month's average of the forward-filled daily rate, in millionths, rounded half up",
+        "evidence": "request",
+        "detail": "Build Request: converted to USD at the month's average FX rate (reported currency); ARR balances keep month-end rates"
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "Committed revenue of a month",
+        "chosen": "committed ARR at the month-end / 12",
+        "evidence": "request",
+        "detail": "committed MRR at the month (platform + seats, net of discounts, annual / 12)"
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "Parent rollup",
+        "chosen": "same spine, dunning carries and reviewed acquisitions as fct_arr_monthly",
+        "evidence": "request",
+        "detail": "the same parent spine, dunning continuity and acquisitions rules as fct_arr_monthly"
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "Which parents get rows",
+        "chosen": "parents with non-zero revenue in some month, every calendar month, 0 elsewhere",
+        "evidence": "precedent",
+        "detail": "fct_arr_monthly grids its paying parents over every month the same way"
+      },
+      {
+        "model": "fct_revenue_monthly",
+        "decision": "Tier of a parent in a month",
+        "chosen": "latest live platform item (by creation, then id) across the parent's Stripe customers; else the highest tier on its reseller lines of the month; else NULL",
+        "evidence": "precedent",
+        "detail": "int_usage_rated_monthly picks the tier it rates the same way; reseller-only parents carry the tier on their statement lines"
+      }
+    ],
+    "commit_trailer": "Co-authored-by: Dex <dex@exmergo.com>",
+    "notes": [
+      "the last comparison did not establish the results were kept or changed only as expected for: fct_revenue_monthly (unexpected_change)"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [
+    {
+      "path": "models/marts/fct_revenue_monthly.sql",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_revenue_monthly.sql\n+++ b/models/marts/fct_revenue_monthly.sql\n@@ -7,6 +7,10 @@\n --   revenue_usage_usd       usage billed for the month: rated overage by usage month (closed at\n --                           the end of day 7 of the next month) and reseller credit lines\n --   revenue_usd             their sum\n+--   tier                    the plan tier at the month: the latest platform item (by creation, then\n+--                           id) live at the month-end on a live subscription of the parent's Stripe\n+--                           customers, as int_usage_rated_monthly picks the tier it rates; else the\n+--                           highest tier on the parent's reseller lines of the month; else NULL\n -- Same parents, sources and rules as fct_arr_monthly: the spine (test customers never appear),\n -- dunning continuity, reviewed acquisitions. A flow, so it converts at the month's average rate\n -- (the mean of the forward-filled daily rate, in millionths, rounded half up), each component\n@@ -57,6 +61,46 @@\n     group by all\n ),\n \n+platform_tiers as (\n+    select\n+        coalesce(acquisitions.acquirer_parent_account_id, spine.parent_account_id)\n+            as parent_account_id,\n+        months.month_index,\n+        arg_max(catalog.tier, (items.created_at, items.subscription_item_id)) as tier\n+    from {{ ref('stg_stripe__subscription_items') }} as items\n+    join {{ ref('stg_stripe__subscriptions') }} as subs using (subscription_id)\n+    join {{ ref('int_stripe_customer_spine') }} as spine using (stripe_customer_id)\n+    join {{ ref('plan_catalog') }} as catalog\n+        on catalog.price_id = items.price_id and catalog.component = 'platform'\n+    join months\n+        on subs.created_at <= months.month_end_at\n+        and (subs.ended_at is null or subs.ended_at > months.month_end_at)\n+        and items.created_at <= months.month_end_at\n+        and (items.ended_at is null or items.ended_at > months.month_end_at)\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on acquisitions.parent_account_id = spine.parent_account_id\n+        and months.month_start >= acquisitions.rollup_month_start\n+    group by all\n+),\n+\n+reseller_tiers as (\n+    select\n+        coalesce(acquisitions.acquirer_parent_account_id, name_map.parent_account_id)\n+            as parent_account_id,\n+        months.month_index,\n+        arg_max(\n+            lines.tier,\n+            case lines.tier when 'imperium' then 3 when 'landsraad' then 2 when 'sietch' then 1 end\n+        ) as tier\n+    from {{ ref('int_reseller_lines') }} as lines\n+    join {{ ref('int_reseller_customer_map') }} as name_map using (reseller, end_customer_name)\n+    join months on months.month_start = lines.period_month\n+    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n+        on acquisitions.parent_account_id = name_map.parent_account_id\n+        and months.month_start >= acquisitions.rollup_month_start\n+    group by all\n+),\n+\n billed_parents as (\n     select distinct parent_account_id\n     from converted\n@@ -71,9 +115,16 @@\n     cast(coalesce(converted.committed_cents, 0) / 100 as decimal(18, 2)) as revenue_committed_usd,\n     cast(coalesce(converted.usage_cents, 0) / 100 as decimal(18, 2)) as revenue_usage_usd,\n     cast((coalesce(converted.committed_cents, 0) + coalesce(converted.usage_cents, 0)) / 100\n-        as decimal(18, 2)) as revenue_usd\n+        as decimal(18, 2)) as revenue_usd,\n+    coalesce(platform_tiers.tier, reseller_tiers.tier) as tier\n from billed_parents\n cross join months\n left join converted\n     on converted.parent_account_id = billed_parents.parent_account_id\n     and converted.month_index = months.month_index\n+left join platform_tiers\n+    on platform_tiers.parent_account_id = billed_parents.parent_account_id\n+    and platform_tiers.month_index = months.month_index\n+left join reseller_tiers\n+    on reseller_tiers.parent_account_id = billed_parents.parent_account_id\n+    and reseller_tiers.month_index = months.month_index\n",
+      "additions": 52,
+      "deletions": 1
+    },
+    {
+      "path": "models/marts/fct_revenue_monthly.yml",
+      "op": "update",
+      "unified": "--- a/models/marts/fct_revenue_monthly.yml\n+++ b/models/marts/fct_revenue_monthly.yml\n@@ -28,6 +28,10 @@\n               chosen: parents with non-zero revenue in some month, every calendar month, 0 elsewhere\n               evidence: precedent\n               detail: fct_arr_monthly grids its paying parents over every month the same way\n+            - decision: Tier of a parent in a month\n+              chosen: latest live platform item (by creation, then id) across the parent's Stripe customers; else the highest tier on its reseller lines of the month; else NULL\n+              evidence: precedent\n+              detail: int_usage_rated_monthly picks the tier it rates the same way; reseller-only parents carry the tier on their statement lines\n     columns:\n       - name: parent_account_id\n         config:\n@@ -73,3 +77,8 @@\n               aggregation: sum\n               additivity: additive\n               unit: currency:USD\n+      - name: tier\n+        config:\n+          meta:\n+            dex:\n+              role: dimension\n",
+      "additions": 9,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

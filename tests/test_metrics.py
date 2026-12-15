@@ -22,6 +22,7 @@ ISSUE_METRICS = {
     "new_arr", "expansion_arr", "contraction_arr", "churned_arr",
     "logo_retention", "parent_accounts", "eligible_parents",
     "top5_concentration", "unmapped_reseller_share",
+    "billed_revenue", "billed_revenue_committed", "billed_revenue_usage",
 }  # fmt: skip
 
 
@@ -153,3 +154,32 @@ def test_account_class_counts(dex, truth):
 def test_arr_is_a_balance_never_summed_across_months(dex, truth):
     data = dex("explore", "semantic", "query", "arr")
     assert data["cells"] == [[pytest.approx(float(truth["series"]["2026-10"]["arr"]))]]
+
+
+@pytest.mark.parametrize("month", EXPECT_MONTHS)
+def test_expect_billed_revenue(dex, truth, month):
+    """BR-11: the `expect` of the billed_revenue request, to the cent."""
+    (row,) = query(dex, "billed_revenue,billed_revenue_committed,billed_revenue_usage", month=month)
+    assert Decimal(str(row["billed_revenue"])).quantize(Decimal("0.01")) == Decimal(
+        truth["revenue_monthly_total"][month]
+    )
+    parts = Decimal(str(row["billed_revenue_committed"])) + Decimal(
+        str(row["billed_revenue_usage"])
+    )
+    assert parts.quantize(Decimal("0.01")) == Decimal(truth["revenue_monthly_total"][month])
+
+
+def test_billed_revenue_is_a_flow_summed_across_months(dex, truth):
+    data = dex(
+        "explore", "semantic", "query", "billed_revenue", "--group-by", "metric_time__quarter"
+    )
+    got = {
+        str(quarter)[:7]: Decimal(str(value)).quantize(Decimal("0.01"))
+        for quarter, value in data["cells"]
+    }
+    expected: dict[str, Decimal] = {}
+    for month, total in truth["revenue_monthly_total"].items():
+        y, m = int(month[:4]), int(month[5:])
+        key = f"{y}-{(m - 1) // 3 * 3 + 1:02d}"
+        expected[key] = expected.get(key, Decimal(0)) + Decimal(total)
+    assert got == expected

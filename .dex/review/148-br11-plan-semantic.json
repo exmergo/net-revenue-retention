@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pf4bb644b51",
+    "intent": "BR-11: billed_revenue, monthly billed revenue per parent (the ai-cost-to-serve export)",
+    "edit_count": 1,
+    "paths": [
+      "models/semantic.yml"
+    ],
+    "plan_path": ".dex/plans/pf4bb644b51.json",
+    "decisions": [],
+    "defined": [
+      "billed_revenue",
+      "billed_revenue_committed",
+      "billed_revenue_usage",
+      "revenue_monthly"
+    ],
+    "updated": [],
+    "unchanged": [],
+    "removed": [],
+    "next": "review the diffs, then `transform apply pf4bb644b51`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "semantic_model 'revenue_monthly' placed in models/semantic.yml, the project's only file that declares semantic models",
+    "metric 'billed_revenue' placed in models/semantic.yml, the project's only file that declares metrics",
+    "metric 'billed_revenue_committed' placed in models/semantic.yml, the project's only file that declares metrics",
+    "metric 'billed_revenue_usage' placed in models/semantic.yml, the project's only file that declares metrics"
+  ],
+  "diffs": [
+    {
+      "path": "models/semantic.yml",
+      "op": "update",
+      "unified": "--- a/models/semantic.yml\n+++ b/models/semantic.yml\n@@ -229,6 +229,35 @@\n         expr: naive_retained_arr\n         non_additive_dimension: {name: month_end, window_choice: max}\n \n+  - name: revenue_monthly\n+    description: Monthly billed revenue per parent account and month, USD (fct_revenue_monthly). A flow, additive across months and accounts.\n+    model: ref('fct_revenue_monthly')\n+    defaults:\n+      agg_time_dimension: month_start\n+    entities:\n+      - name: revenue_month\n+        type: primary\n+        expr: parent_account_id || '|' || cast(month_start as varchar)\n+      - name: parent_account\n+        type: foreign\n+        expr: parent_account_id\n+    dimensions:\n+      - name: month_start\n+        type: time\n+        type_params:\n+          time_granularity: month\n+    measures:\n+      - name: revenue_usd\n+        description: Committed MRR (committed ARR / 12) plus usage billed for the month, at the month's average FX rate.\n+        agg: sum\n+        expr: revenue_usd\n+      - name: revenue_committed_usd\n+        agg: sum\n+        expr: revenue_committed_usd\n+      - name: revenue_usage_usd\n+        agg: sum\n+        expr: revenue_usage_usd\n+\n metrics:\n   # ---- balances (a month-end balance: summed across accounts, never across months) ----\n   - name: arr\n@@ -464,3 +493,24 @@\n     type: simple\n     type_params:\n       measure: unmapped_reseller_arr_reported\n+\n+  - name: billed_revenue\n+    label: Billed revenue (monthly, USD)\n+    description: \"Sum of fct_revenue_monthly.revenue_usd: committed MRR (governed committed ARR / 12) plus usage billed for the month (rated overage by usage month, closed at the end of day 7 of the next month; reseller lines net of margin), at the month's average FX rate. Test customers excluded; design-partner and trial months are 0. A monthly flow, additive across months and accounts. Exported to ai-cost-to-serve as its revenue.\"\n+    type: simple\n+    type_params:\n+      measure: revenue_usd\n+\n+  - name: billed_revenue_committed\n+    label: Billed revenue, committed (monthly, USD)\n+    description: \"Committed MRR: governed committed ARR at the month-end / 12, at the month's average FX rate.\"\n+    type: simple\n+    type_params:\n+      measure: revenue_committed_usd\n+\n+  - name: billed_revenue_usage\n+    label: Billed revenue, usage (monthly, USD)\n+    description: Usage billed for the month (rated overage and reseller credit lines), at the month's average FX rate.\n+    type: simple\n+    type_params:\n+      measure: revenue_usage_usd\n",
+      "additions": 50,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

@@ -287,6 +287,39 @@ def month_end_rates(world: World) -> list[dict[str, Decimal]]:
     return out
 
 
+def month_average_rates_micro(world: World) -> list[dict[str, int]]:
+    """USD per unit for each month's flows, in millionths: the mean of the forward-filled daily
+    rate over the days of the month that carry a rate, rounded half up to the millionth.
+
+    Monthly billed revenue (a flow) converts at this rate; ARR (a balance) at the month-end rate.
+    Integers, so the dbt model reproduces it exactly: (2 x sum + n) // (2 x n).
+    """
+    out = []
+    for i in range(clock.N_MONTHS):
+        days = [d.isoformat() for d in clock.daterange(clock.first_day(i), clock.last_day(i))]
+        rates = {"usd": 1_000_000}
+        for cur, series in world.fx.items():
+            published = sorted(series)
+            micro = []
+            for day in days:
+                prior = [d for d in published if d <= day]
+                if prior:
+                    micro.append(int(Decimal(series[prior[-1]]) * 1_000_000))
+            n = len(micro)
+            rates[cur] = (2 * sum(micro) + n) // (2 * n)
+        out.append(rates)
+    return out
+
+
+def revenue_cents(committed_arr_micro: dict[str, int], usage_minor: dict[str, int], rates_micro):
+    """(committed, usage) monthly billed revenue in USD cents, each rounded half up once after
+    summing currencies. Committed revenue is committed ARR / 12."""
+    com = sum(v * rates_micro[cur] for cur, v in committed_arr_micro.items())
+    use = sum(v * rates_micro[cur] for cur, v in usage_minor.items())
+    # committed: micro units (minor x 100) x 1e6 per unit / 12 -> cents: divide by 12 x 100 x 1e6
+    return (com + 600_000_000) // 1_200_000_000, (use + 500_000) // 1_000_000
+
+
 def to_usd(amounts: dict[str, int], rates: dict[str, Decimal], scale: int) -> Decimal:
     """Sum of local amounts (scale: units per currency unit) converted, rounded half up to cents."""
     total = sum((Decimal(v) * rates[cur] / scale for cur, v in amounts.items() if v), Decimal(0))

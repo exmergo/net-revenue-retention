@@ -35,7 +35,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "tests/test_models.py",
         "tests/test_metrics.py",
     ),
-    # Scope evidence, the request trail, lineage, and every file no prefix names (106s).
+    # Scope evidence, the request trail, lineage, the revenue export, and every file no prefix
+    # names (106s before the export joined).
     CATCH_ALL: (),
 }
 

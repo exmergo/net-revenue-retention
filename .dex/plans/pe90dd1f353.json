@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "plan_id": "pe90dd1f353",
+  "created_at": "2026-12-15T10:57:25.686025+00:00",
+  "intent": "BR-11: fct_revenue_monthly, monthly billed revenue per parent account (the ai-cost-to-serve export)",
+  "project_dir": ".",
+  "edit_target": "project",
+  "edits": [
+    {
+      "path": "models/marts/fct_revenue_monthly.sql",
+      "new_content": "-- One row per parent account x month, for every parent with billed revenue in some month, every\n-- month of the calendar (0 before its first and after its last billed month). Monthly billed\n-- revenue in USD, the export ai-cost-to-serve reads as its revenue (#1 there; BR-11 here):\n--   revenue_committed_usd   committed MRR: the governed committed ARR at the month-end / 12\n--                           (subscriptions net of coupons, dunning carries, sales-led manual\n--                           invoices, committed reseller lines net of margin)\n--   revenue_usage_usd       usage billed for the month: rated overage by usage month (closed at\n--                           the end of day 7 of the next month) and reseller credit lines\n--   revenue_usd             their sum\n-- Same parents, sources and rules as fct_arr_monthly: the spine (test customers never appear),\n-- dunning continuity, reviewed acquisitions. A flow, so it converts at the month's average rate\n-- (the mean of the forward-filled daily rate, in millionths, rounded half up), each component\n-- rounded half up to cents per parent x month after summing currencies. Integer arithmetic, so the\n-- generator's reference implementation is reproduced to the cent.\nwith months as (\n    select * from {{ ref('int_month_ends') }}\n),\n\naverage_rates as (\n    select\n        months.month_index,\n        fx.currency,\n        (2 * sum(cast(fx.usd_per_unit * 1000000 as bigint)) + count(*)) // (2 * count(*))\n            as usd_per_unit_micro\n    from {{ ref('stg_fx_daily') }} as fx\n    join months on fx.date_day between months.month_start and months.month_end\n    group by all\n),\n\nlocal_amounts as (\n    select\n        coalesce(acquisitions.acquirer_parent_account_id, lines.parent_account_id)\n            as parent_account_id,\n        lines.currency,\n        lines.month_index,\n        sum(lines.committed_arr_micro) as committed_arr_micro,\n        sum(lines.usage_amount_minor) as usage_amount_minor\n    from {{ ref('int_revenue_lines') }} as lines\n    join months using (month_index)\n    left join {{ ref('int_parent_acquisitions') }} as acquisitions\n        on acquisitions.parent_account_id = lines.parent_account_id\n        and months.month_start >= acquisitions.rollup_month_start\n    group by all\n),\n\nconverted as (\n    -- committed: micro units (minor x 100) x millionths / 12 -> cents; usage: minor x millionths\n    select\n        local_amounts.parent_account_id,\n        local_amounts.month_index,\n        (sum(cast(local_amounts.committed_arr_micro as hugeint) * rates.usd_per_unit_micro)\n            + 600000000) // 1200000000 as committed_cents,\n        (sum(cast(local_amounts.usage_amount_minor as hugeint) * rates.usd_per_unit_micro)\n            + 500000) // 1000000 as usage_cents\n    from local_amounts\n    join average_rates as rates using (month_index, currency)\n    group by all\n),\n\nbilled_parents as (\n    select distinct parent_account_id\n    from converted\n    where committed_cents + usage_cents <> 0\n)\n\nselect\n    billed_parents.parent_account_id,\n    months.month_start,\n    months.month_index,\n    billed_parents.parent_account_id like 'UNMAPPED-%' as is_unmapped_placeholder,\n    cast(coalesce(converted.committed_cents, 0) / 100 as decimal(18, 2)) as revenue_committed_usd,\n    cast(coalesce(converted.usage_cents, 0) / 100 as decimal(18, 2)) as revenue_usage_usd,\n    cast((coalesce(converted.committed_cents, 0) + coalesce(converted.usage_cents, 0)) / 100\n        as decimal(18, 2)) as revenue_usd\nfrom billed_parents\ncross join months\nleft join converted\n    on converted.parent_account_id = billed_parents.parent_account_id\n    and converted.month_index = months.month_index\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "model_sql"
+    },
+    {
+      "path": "models/marts/fct_revenue_monthly.yml",
+      "new_content": "version: 2\n\nmodels:\n  - name: fct_revenue_monthly\n    description: 'Monthly billed revenue per parent account and month, in USD: committed MRR (governed committed ARR / 12) plus usage billed for the month, at the month''s average FX rate. Same parents, sources and rules as fct_arr_monthly. The revenue export to ai-cost-to-serve.'\n    config:\n      meta:\n        dex:\n          grain:\n            - parent_account_id\n            - month_start\n          population:\n            rule: Every parent account with non-zero billed revenue in some month of the calendar, crossed with every month; months with no revenue are 0. Test and internal customers never appear (the spine drops them).\n          assumptions:\n            - decision: FX rate for a monthly flow\n              chosen: the month's average of the forward-filled daily rate, in millionths, rounded half up\n              evidence: request\n              detail: 'Build Request: converted to USD at the month''s average FX rate (reported currency); ARR balances keep month-end rates'\n            - decision: Committed revenue of a month\n              chosen: committed ARR at the month-end / 12\n              evidence: request\n              detail: committed MRR at the month (platform + seats, net of discounts, annual / 12)\n            - decision: Parent rollup\n              chosen: same spine, dunning carries and reviewed acquisitions as fct_arr_monthly\n              evidence: request\n              detail: the same parent spine, dunning continuity and acquisitions rules as fct_arr_monthly\n            - decision: Which parents get rows\n              chosen: parents with non-zero revenue in some month, every calendar month, 0 elsewhere\n              evidence: precedent\n              detail: fct_arr_monthly grids its paying parents over every month the same way\n    columns:\n      - name: parent_account_id\n        config:\n          meta:\n            dex:\n              role: key\n      - name: month_start\n        config:\n          meta:\n            dex:\n              role: time\n      - name: month_index\n        config:\n          meta:\n            dex:\n              role: attribute\n      - name: is_unmapped_placeholder\n        config:\n          meta:\n            dex:\n              role: dimension\n      - name: revenue_committed_usd\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n      - name: revenue_usage_usd\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n      - name: revenue_usd\n        config:\n          meta:\n            dex:\n              role: measure\n              aggregation: sum\n              additivity: additive\n              unit: currency:USD\n",
+      "old_content_hash": null,
+      "op": "upsert",
+      "kind": "schema_yml"
+    }
+  ],
+  "applied_at": "2026-12-15T10:57:31.168582+00:00",
+  "refactor_models": null,
+  "refactor_baseline_ready": null,
+  "comparisons": {},
+  "identifier_conversions": {
+    "fct_revenue_monthly": [
+      {
+        "column": "acquirer_parent_account_id",
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, lines.parent_account_id)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      },
+      {
+        "column": "parent_account_id",
+        "authored": "COALESCE(acquisitions.acquirer_parent_account_id, lines.parent_account_id)",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression"
+      }
+    ]
+  },
+  "change_scope": null,
+  "population_acceptance": null,
+  "repair": null,
+  "baseline_sources": null,
+  "retirement": null,
+  "toggle": null
+}

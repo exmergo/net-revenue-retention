@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: fct_revenue_monthly
+    description: 'Monthly billed revenue per parent account and month, in USD: committed MRR (governed committed ARR / 12) plus usage billed for the month, at the month''s average FX rate. Same parents, sources and rules as fct_arr_monthly. The revenue export to ai-cost-to-serve.'
+    config:
+      meta:
+        dex:
+          grain:
+            - parent_account_id
+            - month_start
+          population:
+            rule: Every parent account with non-zero billed revenue in some month of the calendar, crossed with every month; months with no revenue are 0. Test and internal customers never appear (the spine drops them).
+          assumptions:
+            - decision: FX rate for a monthly flow
+              chosen: the month's average of the forward-filled daily rate, in millionths, rounded half up
+              evidence: request
+              detail: 'Build Request: converted to USD at the month''s average FX rate (reported currency); ARR balances keep month-end rates'
+            - decision: Committed revenue of a month
+              chosen: committed ARR at the month-end / 12
+              evidence: request
+              detail: committed MRR at the month (platform + seats, net of discounts, annual / 12)
+            - decision: Parent rollup
+              chosen: same spine, dunning carries and reviewed acquisitions as fct_arr_monthly
+              evidence: request
+              detail: the same parent spine, dunning continuity and acquisitions rules as fct_arr_monthly
+            - decision: Which parents get rows
+              chosen: parents with non-zero revenue in some month, every calendar month, 0 elsewhere
+              evidence: precedent
+              detail: fct_arr_monthly grids its paying parents over every month the same way
+            - decision: Tier of a parent in a month
+              chosen: latest live platform item (by creation, then id) across the parent's Stripe customers; else the highest tier on its reseller lines of the month; else NULL
+              evidence: precedent
+              detail: int_usage_rated_monthly picks the tier it rates the same way; reseller-only parents carry the tier on their statement lines
+    columns:
+      - name: parent_account_id
+        config:
+          meta:
+            dex:
+              role: key
+      - name: month_start
+        config:
+          meta:
+            dex:
+              role: time
+      - name: month_index
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: is_unmapped_placeholder
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: revenue_committed_usd
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: currency:USD
+      - name: revenue_usage_usd
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: currency:USD
+      - name: revenue_usd
+        config:
+          meta:
+            dex:
+              role: measure
+              aggregation: sum
+              additivity: additive
+              unit: currency:USD
+      - name: tier
+        config:
+          meta:
+            dex:
+              role: dimension

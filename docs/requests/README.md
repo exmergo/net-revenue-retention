@@ -27,6 +27,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | [012](012-november-reconcile.md) | November 2026: drift check, reconcile, new baseline | Fix + `model` | #6 | #14 | `pdcd8e92315`, `p79e81bf2f2` | 18 |
 | [013](013-trail-docs-ci.md) | Request trail, docs, CI and launch | none | #7 | #15 | none | 3 |
 | [014](014-november-decisions.md) | November 2026: the escalated decisions, decided and applied | `model` | #19 | #20 | `p8eb386fab7`, `p423e10ac4b`, `p5e441c872f`, `p3b24d68ce2` | 31 |
+| [015](015-revenue-monthly-export.md) | Monthly billed revenue per parent, and the cost-to-serve export | `model` + `semantic_metric` | #26 | #27 | `pe90dd1f353`, `pf4bb644b51`, `pc5d59ca8a6` | 17 |
 
 ## Models
 
@@ -51,6 +52,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/marts/fct_arr_naive_monthly.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
 | `models/marts/fct_nrr_account_month.sql` | `p188c041c06` → `p5e441c872f` | [006](006-nrr.md), [014](014-november-decisions.md) |
 | `models/marts/fct_nrr_bridge.sql` | `p188c041c06` → `p5e441c872f` | [006](006-nrr.md), [014](014-november-decisions.md) |
+| `models/marts/fct_revenue_monthly.sql` | `pe90dd1f353` → `pc5d59ca8a6` | [015](015-revenue-monthly-export.md) |
 | `models/marts/metricflow_time_spine.sql` | `pf9ceccd861` | [008](008-semantic-arr-nrr.md) |
 | `models/staging/hubspot/stg_hubspot__companies.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/hubspot/stg_hubspot__deals.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
@@ -93,8 +95,9 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/marts/fct_arr_naive_monthly.yml` | `pb0e58c6fe4` → `pe089ee53b6` | [005](005-revenue-and-arr.md), [009](009-cli-recipes.md) |
 | `models/marts/fct_nrr_account_month.yml` | `p188c041c06` → `p15ca517722` → `p5e441c872f` | [006](006-nrr.md), [007](007-mart-data-quality.md), [014](014-november-decisions.md) |
 | `models/marts/fct_nrr_bridge.yml` | `p188c041c06` → `p15ca517722` → `p5e441c872f` | [006](006-nrr.md), [007](007-mart-data-quality.md), [014](014-november-decisions.md) |
+| `models/marts/fct_revenue_monthly.yml` | `pe90dd1f353` → `pc5d59ca8a6` | [015](015-revenue-monthly-export.md) |
 | `models/marts/metricflow_time_spine.yml` | `pf9ceccd861` | [008](008-semantic-arr-nrr.md) |
-| `models/semantic.yml` | `p8efa35646d` | [008](008-semantic-arr-nrr.md) |
+| `models/semantic.yml` | `p8efa35646d` → `pf4bb644b51` | [008](008-semantic-arr-nrr.md), [015](015-revenue-monthly-export.md) |
 | `models/staging/_sources.yml` | `p0c234b0898` | [002](002-staging.md) |
 | `models/staging/hubspot/stg_hubspot__companies.yml` | `p0c234b0898` → `p729f779b14` → `pdcd8e92315` | [002](002-staging.md), [011](011-drift-baseline.md), [012](012-november-reconcile.md) |
 | `models/staging/hubspot/stg_hubspot__deals.yml` | `p0c234b0898` | [002](002-staging.md) |
@@ -175,6 +178,9 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `top5_arr_reported_currency` | simple | `p8efa35646d` | [008](008-semantic-arr-nrr.md) |
 | `reseller_arr_reported_currency` | simple | `p8efa35646d` | [008](008-semantic-arr-nrr.md) |
 | `unmapped_reseller_arr_reported_currency` | simple | `p8efa35646d` | [008](008-semantic-arr-nrr.md) |
+| `billed_revenue` | simple | `pf4bb644b51` | [015](015-revenue-monthly-export.md) |
+| `billed_revenue_committed` | simple | `pf4bb644b51` | [015](015-revenue-monthly-export.md) |
+| `billed_revenue_usage` | simple | `pf4bb644b51` | [015](015-revenue-monthly-export.md) |
 
 ## Plans never applied
 

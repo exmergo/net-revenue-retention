@@ -67,6 +67,40 @@ def test_fct_arr_monthly_equals_truth_to_the_cent(con, truth):
     assert got == {k: p["months"] for k, p in truth["parents"].items()}
 
 
+def test_fct_revenue_monthly_equals_truth_to_the_cent(con, truth):
+    """BR-11: monthly billed revenue per parent account, the export to ai-cost-to-serve."""
+    got: dict[str, dict] = {}
+    zero = Decimal("0.00")
+    for p, m, c, u, t, tier in con.execute(
+        """select parent_account_id, strftime(month_start, '%Y-%m'), revenue_committed_usd,
+                  revenue_usage_usd, revenue_usd, tier
+           from main.fct_revenue_monthly"""
+    ).fetchall():
+        assert c + u == t
+        if c or u:
+            got.setdefault(p, {})[m] = {
+                "committed": str(c),
+                "usage": str(u),
+                "total": str(t),
+                "tier": tier,
+            }
+        else:
+            assert (c, u, t) == (zero, zero, zero)
+    assert got == truth["revenue_monthly"]
+    totals = dict(
+        con.execute(
+            """select strftime(month_start, '%Y-%m'), sum(revenue_usd)
+               from main.fct_revenue_monthly group by 1"""
+        ).fetchall()
+    )
+    assert {m: str(v) for m, v in sorted(totals.items())} == truth["revenue_monthly_total"]
+    grid = con.execute(
+        "select count(*), count(distinct parent_account_id), count(distinct month_start) "
+        "from main.fct_revenue_monthly"
+    ).fetchone()
+    assert grid == (len(truth["revenue_monthly"]) * 29, len(truth["revenue_monthly"]), 29)
+
+
 def test_parent_attributes_equal_truth(con, truth):
     rows = {
         r[0]: r[1:]

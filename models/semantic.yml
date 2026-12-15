@@ -229,6 +229,35 @@ semantic_models:
         expr: naive_retained_arr
         non_additive_dimension: {name: month_end, window_choice: max}
 
+  - name: revenue_monthly
+    description: Monthly billed revenue per parent account and month, USD (fct_revenue_monthly). A flow, additive across months and accounts.
+    model: ref('fct_revenue_monthly')
+    defaults:
+      agg_time_dimension: month_start
+    entities:
+      - name: revenue_month
+        type: primary
+        expr: parent_account_id || '|' || cast(month_start as varchar)
+      - name: parent_account
+        type: foreign
+        expr: parent_account_id
+    dimensions:
+      - name: month_start
+        type: time
+        type_params:
+          time_granularity: month
+    measures:
+      - name: revenue_usd
+        description: Committed MRR (committed ARR / 12) plus usage billed for the month, at the month's average FX rate.
+        agg: sum
+        expr: revenue_usd
+      - name: revenue_committed_usd
+        agg: sum
+        expr: revenue_committed_usd
+      - name: revenue_usage_usd
+        agg: sum
+        expr: revenue_usage_usd
+
 metrics:
   # ---- balances (a month-end balance: summed across accounts, never across months) ----
   - name: arr
@@ -464,3 +493,24 @@ metrics:
     type: simple
     type_params:
       measure: unmapped_reseller_arr_reported
+
+  - name: billed_revenue
+    label: Billed revenue (monthly, USD)
+    description: "Sum of fct_revenue_monthly.revenue_usd: committed MRR (governed committed ARR / 12) plus usage billed for the month (rated overage by usage month, closed at the end of day 7 of the next month; reseller lines net of margin), at the month's average FX rate. Test customers excluded; design-partner and trial months are 0. A monthly flow, additive across months and accounts. Exported to ai-cost-to-serve as its revenue."
+    type: simple
+    type_params:
+      measure: revenue_usd
+
+  - name: billed_revenue_committed
+    label: Billed revenue, committed (monthly, USD)
+    description: "Committed MRR: governed committed ARR at the month-end / 12, at the month's average FX rate."
+    type: simple
+    type_params:
+      measure: revenue_committed_usd
+
+  - name: billed_revenue_usage
+    label: Billed revenue, usage (monthly, USD)
+    description: Usage billed for the month (rated overage and reseller credit lines), at the month's average FX rate.
+    type: simple
+    type_params:
+      measure: revenue_usage_usd

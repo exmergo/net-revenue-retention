@@ -1,0 +1,1230 @@
+{
+  "status": "ok",
+  "data": {
+    "datasets": [
+      {
+        "identifier": "analytics.main.int_revenue_lines",
+        "object_type": "table",
+        "row_count": 9766,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "revenue_line_id"
+          ]
+        ],
+        "grain": [
+          "revenue_line_id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "revenue_line_id"
+            ],
+            "status": "reported",
+            "reason": "revenue_line_id is unique and non-null on all 9766 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.5792,
+        "data_quality": [
+          "source_id looks like a key but mixes value shapes: 21% 32-character hexadecimal (md5-shaped), 79% other; a join or filter written for one shape will silently miss the other group(s)",
+          "hubspot_company_id is declared VARCHAR but 100% of values are numeric-only strings; every value fits an integer",
+          "parent_account_id is declared VARCHAR but 99% of values are numeric-only strings; every value fits an integer"
+        ],
+        "findings": [
+          {
+            "column": "revenue_line_id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "revenue_line_id participates in the detected grain but the warehouse still allows it to be NULL"
+          },
+          {
+            "column": "source_id",
+            "code": "mixed_identifier_shapes",
+            "severity": "low",
+            "detail": "source_id looks like a key but mixes value shapes: 21% 32-character hexadecimal (md5-shaped), 79% other; a join or filter written for one shape will silently miss the other group(s)"
+          }
+        ],
+        "profiled_at": "2026-12-15T10:56:36.922778+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "revenue_line_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 9766,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          },
+          {
+            "name": "revenue_source",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 5,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "subscription",
+                  "count": 4192
+                },
+                {
+                  "value": "usage_metering",
+                  "count": 2836
+                },
+                {
+                  "value": "reseller",
+                  "count": 2093
+                },
+                {
+                  "value": "manual_invoice",
+                  "count": 631
+                },
+                {
+                  "value": "dunning_carry",
+                  "count": 14
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "source_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2656,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "component",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "committed",
+                  "count": 6427
+                },
+                {
+                  "value": "usage",
+                  "count": 3339
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "stripe_customer_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.21431497030514024,
+            "distinct_count": 243,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "hubspot_company_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.21431497030514024,
+            "distinct_count": 250,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "parent_account_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 287,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": null
+          },
+          {
+            "name": "reseller",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.7856850296948596,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "fremen",
+                  "count": 937
+                },
+                {
+                  "value": "guild",
+                  "count": 652
+                },
+                {
+                  "value": "spacing",
+                  "count": 504
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "usd",
+                  "count": 4893
+                },
+                {
+                  "value": "eur",
+                  "count": 2554
+                },
+                {
+                  "value": "gbp",
+                  "count": 2319
+                }
+              ],
+              "elided": 0
+            }
+          }
+        ],
+        "elided_column_count": 4
+      },
+      {
+        "identifier": "analytics.main.stg_fx_daily",
+        "object_type": "view",
+        "row_count": 2643,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "date_day",
+            "currency"
+          ]
+        ],
+        "grain": [
+          "date_day",
+          "currency"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "date_day",
+              "currency"
+            ],
+            "status": "reported",
+            "reason": "date_day, currency is unique as a combination on all 2643 rows, proven by an exact distinct-combination probe; it is the smallest proven combination, so it is the grain"
+          }
+        ],
+        "composite_keys": [
+          [
+            "date_day",
+            "currency"
+          ]
+        ],
+        "rank_score": 0.32,
+        "data_quality": [],
+        "findings": [
+          {
+            "column": "date_day",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "date_day participates in the detected grain but the warehouse still allows it to be NULL"
+          },
+          {
+            "column": "currency",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "currency participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-12-15T10:56:37.031082+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii",
+          "pii_overridden"
+        ],
+        "columns": [
+          {
+            "name": "date_day",
+            "data_type": "DATE",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 853,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": "2024-06-03",
+            "max_value": "2026-10-31",
+            "value_domain": null,
+            "temporal_granularity": "day",
+            "temporal_span": 881,
+            "temporal_distinct_periods": 881,
+            "temporal_missing_periods": 0,
+            "temporal_largest_gap": 0
+          },
+          {
+            "name": "currency",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "is_filled",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": false,
+            "max_value": true,
+            "value_domain": {
+              "values": [
+                {
+                  "value": false,
+                  "count": 2125
+                },
+                {
+                  "value": true,
+                  "count": 518
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          }
+        ],
+        "elided_column_count": 2
+      },
+      {
+        "identifier": "analytics.main.int_month_ends",
+        "object_type": "view",
+        "row_count": 29,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "month_index"
+          ],
+          [
+            "month_start"
+          ],
+          [
+            "month_end"
+          ],
+          [
+            "month_start_at"
+          ],
+          [
+            "month_end_at"
+          ]
+        ],
+        "grain": [
+          "month_index"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "month_index"
+            ],
+            "status": "reported",
+            "reason": "month_index is unique and non-null on all 29 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "month_start"
+            ],
+            "status": "reported",
+            "reason": "month_start is unique and non-null on all 29 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "month_end"
+            ],
+            "status": "reported",
+            "reason": "month_end is unique and non-null on all 29 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "month_start_at"
+            ],
+            "status": "reported",
+            "reason": "month_start_at is unique and non-null on all 29 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "month_end_at"
+            ],
+            "status": "reported",
+            "reason": "month_end_at is unique and non-null on all 29 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.25,
+        "data_quality": [],
+        "findings": [
+          {
+            "column": "month_index",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "month_index participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-12-15T10:56:37.058166+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii",
+          "pii_overridden",
+          "value_domain"
+        ],
+        "columns": [
+          {
+            "name": "month_index",
+            "data_type": "INTEGER",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 29,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": 0,
+            "max_value": 28,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "month_start",
+            "data_type": "DATE",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 29,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": "2024-06-01",
+            "max_value": "2026-10-01",
+            "temporal_granularity": "month",
+            "temporal_span": 29,
+            "temporal_distinct_periods": 29,
+            "temporal_missing_periods": 0,
+            "temporal_largest_gap": 0
+          },
+          {
+            "name": "month_end",
+            "data_type": "DATE",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 29,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": "2024-06-30",
+            "max_value": "2026-10-31",
+            "temporal_granularity": "day",
+            "temporal_span": 854,
+            "temporal_distinct_periods": 29,
+            "temporal_missing_periods": 825,
+            "temporal_largest_gap": 30
+          },
+          {
+            "name": "month_start_at",
+            "data_type": "TIMESTAMP",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 29,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": "2024-06-01T00:00:00",
+            "max_value": "2026-10-01T00:00:00",
+            "temporal_granularity": "month",
+            "temporal_span": 29,
+            "temporal_distinct_periods": 29,
+            "temporal_missing_periods": 0,
+            "temporal_largest_gap": 0
+          },
+          {
+            "name": "month_end_at",
+            "data_type": "TIMESTAMP",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 29,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": "2024-06-30T23:59:59",
+            "max_value": "2026-10-31T23:59:59",
+            "temporal_granularity": "hour",
+            "temporal_span": 20473,
+            "temporal_distinct_periods": 29,
+            "temporal_missing_periods": 20444,
+            "temporal_largest_gap": 743
+          }
+        ],
+        "elided_column_count": 0
+      },
+      {
+        "identifier": "analytics.main.int_parent_acquisitions",
+        "object_type": "view",
+        "row_count": 0,
+        "byte_size": null,
+        "candidate_keys": [],
+        "grain": null,
+        "key_evidence": [],
+        "composite_keys": [],
+        "rank_score": 0.2773,
+        "data_quality": [
+          "empty table (no rows)"
+        ],
+        "findings": [],
+        "profiled_at": "2026-12-15T10:56:37.145758+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [],
+        "columns": [],
+        "elided_column_count": 6
+      },
+      {
+        "identifier": "analytics.main.dim_parent_account",
+        "object_type": "table",
+        "row_count": 388,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "parent_account_id"
+          ],
+          [
+            "parent_account_name"
+          ]
+        ],
+        "grain": [
+          "parent_account_id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "parent_account_id"
+            ],
+            "status": "reported",
+            "reason": "parent_account_id is unique and non-null on all 388 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "parent_account_name"
+            ],
+            "status": "reported",
+            "reason": "parent_account_name is unique and non-null on all 388 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": 0.771,
+        "data_quality": [
+          "parent_account_id is declared VARCHAR but 99% of values are numeric-only strings; every value fits an integer"
+        ],
+        "findings": [
+          {
+            "column": "parent_account_id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "parent_account_id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-12-15T10:56:37.274429+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "pii_overridden"
+        ],
+        "columns": [
+          {
+            "name": "parent_account_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 388,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "parent_account_name",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 388,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "min_value": null,
+            "max_value": null,
+            "pii": {
+              "category": "name",
+              "confidence": 0.3,
+              "refinement": "organization"
+            },
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "is_unmapped_placeholder",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": false,
+            "max_value": true,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": false,
+                  "count": 385
+                },
+                {
+                  "value": true,
+                  "count": 3
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "segment",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 4,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "SMB",
+                  "count": 196
+                },
+                {
+                  "value": "Mid-Market",
+                  "count": 144
+                },
+                {
+                  "value": "Enterprise",
+                  "count": 45
+                },
+                {
+                  "value": "Unknown",
+                  "count": 3
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "country",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0077319587628865705,
+            "distinct_count": 7,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "United States",
+                  "count": 184
+                },
+                {
+                  "value": "United Kingdom",
+                  "count": 85
+                },
+                {
+                  "value": "Germany",
+                  "count": 61
+                },
+                {
+                  "value": "Canada",
+                  "count": 18
+                },
+                {
+                  "value": "France",
+                  "count": 18
+                },
+                {
+                  "value": "Netherlands",
+                  "count": 13
+                },
+                {
+                  "value": "Austria",
+                  "count": 6
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "stripe_customers",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 5,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0,
+            "max_value": 4,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": 1,
+                  "count": 305
+                },
+                {
+                  "value": 0,
+                  "count": 57
+                },
+                {
+                  "value": 2,
+                  "count": 17
+                },
+                {
+                  "value": 3,
+                  "count": 7
+                },
+                {
+                  "value": 4,
+                  "count": 2
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "reseller_end_customer_names",
+            "data_type": "BIGINT",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 8,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": 0,
+            "max_value": 7,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": 0,
+                  "count": 326
+                },
+                {
+                  "value": 5,
+                  "count": 20
+                },
+                {
+                  "value": 6,
+                  "count": 15
+                },
+                {
+                  "value": 4,
+                  "count": 10
+                },
+                {
+                  "value": 3,
+                  "count": 6
+                },
+                {
+                  "value": 2,
+                  "count": 5
+                },
+                {
+                  "value": 1,
+                  "count": 3
+                },
+                {
+                  "value": 7,
+                  "count": 3
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "is_design_partner",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": false,
+            "max_value": true,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": false,
+                  "count": 370
+                },
+                {
+                  "value": true,
+                  "count": 18
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "started_with_free_trial",
+            "data_type": "BOOLEAN",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": false,
+            "max_value": true,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": true,
+                  "count": 202
+                },
+                {
+                  "value": false,
+                  "count": 186
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "first_paid_month",
+            "data_type": "DATE",
+            "nullable": true,
+            "null_fraction": 0.28350515463917525,
+            "distinct_count": 29,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": "2024-06-30",
+            "max_value": "2026-10-31",
+            "pii": null,
+            "value_domain": null,
+            "temporal_granularity": "day",
+            "temporal_span": 854,
+            "temporal_distinct_periods": 29,
+            "temporal_missing_periods": 825,
+            "temporal_largest_gap": 30
+          },
+          {
+            "name": "first_paid_cohort",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.28350515463917525,
+            "distinct_count": 28,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": null,
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "first_paid_quarter",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.28350515463917525,
+            "distinct_count": 11,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "2025-Q1",
+                  "count": 47
+                },
+                {
+                  "value": "2024-Q4",
+                  "count": 46
+                },
+                {
+                  "value": "2024-Q3",
+                  "count": 39
+                },
+                {
+                  "value": "2025-Q3",
+                  "count": 37
+                },
+                {
+                  "value": "2025-Q4",
+                  "count": 37
+                },
+                {
+                  "value": "2025-Q2",
+                  "count": 25
+                },
+                {
+                  "value": "2026-Q2",
+                  "count": 15
+                },
+                {
+                  "value": "2026-Q1",
+                  "count": 14
+                },
+                {
+                  "value": "2024-Q2",
+                  "count": 10
+                },
+                {
+                  "value": "2026-Q3",
+                  "count": 7
+                },
+                {
+                  "value": "2026-Q4",
+                  "count": 1
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "last_paid_month",
+            "data_type": "DATE",
+            "nullable": true,
+            "null_fraction": 0.28350515463917525,
+            "distinct_count": 20,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": "2024-09-30",
+            "max_value": "2026-10-31",
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "2026-10-31",
+                  "count": 236
+                },
+                {
+                  "value": "2026-01-31",
+                  "count": 5
+                },
+                {
+                  "value": "2026-05-31",
+                  "count": 5
+                },
+                {
+                  "value": "2026-07-31",
+                  "count": 4
+                },
+                {
+                  "value": "2025-05-31",
+                  "count": 3
+                },
+                {
+                  "value": "2025-07-31",
+                  "count": 3
+                },
+                {
+                  "value": "2026-06-30",
+                  "count": 3
+                },
+                {
+                  "value": "2026-08-31",
+                  "count": 3
+                },
+                {
+                  "value": "2025-08-31",
+                  "count": 2
+                },
+                {
+                  "value": "2025-12-31",
+                  "count": 2
+                },
+                {
+                  "value": "2026-02-28",
+                  "count": 2
+                },
+                {
+                  "value": "2026-03-31",
+                  "count": 2
+                },
+                {
+                  "value": "2024-09-30",
+                  "count": 1
+                },
+                {
+                  "value": "2024-10-31",
+                  "count": 1
+                },
+                {
+                  "value": "2025-03-31",
+                  "count": 1
+                },
+                {
+                  "value": "2025-04-30",
+                  "count": 1
+                },
+                {
+                  "value": "2025-06-30",
+                  "count": 1
+                },
+                {
+                  "value": "2025-09-30",
+                  "count": 1
+                },
+                {
+                  "value": "2025-10-31",
+                  "count": 1
+                },
+                {
+                  "value": "2026-04-30",
+                  "count": 1
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": "day",
+            "temporal_span": 762,
+            "temporal_distinct_periods": 20,
+            "temporal_missing_periods": 742,
+            "temporal_largest_gap": 150
+          },
+          {
+            "name": "motion",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.28350515463917525,
+            "distinct_count": 4,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "direct",
+                  "count": 110
+                },
+                {
+                  "value": "free_trial",
+                  "count": 92
+                },
+                {
+                  "value": "reseller",
+                  "count": 58
+                },
+                {
+                  "value": "design_partner",
+                  "count": 18
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "channel",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.28350515463917525,
+            "distinct_count": 2,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "direct",
+                  "count": 224
+                },
+                {
+                  "value": "reseller",
+                  "count": 54
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          },
+          {
+            "name": "reseller",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.8402061855670103,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "min_value": null,
+            "max_value": null,
+            "pii": null,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "fremen",
+                  "count": 26
+                },
+                {
+                  "value": "guild",
+                  "count": 19
+                },
+                {
+                  "value": "spacing",
+                  "count": 17
+                }
+              ],
+              "elided": 0
+            },
+            "temporal_granularity": null,
+            "temporal_span": null,
+            "temporal_distinct_periods": null,
+            "temporal_missing_periods": null,
+            "temporal_largest_gap": null
+          }
+        ],
+        "elided_column_count": 0
+      }
+    ],
+    "profiled_count": 0,
+    "cache_hit_count": 5,
+    "cache_path": ".dex/cache.json",
+    "updated_at": "2026-12-15T10:56:40.278983+00:00",
+    "notes": [
+      "merged 0 profiled object(s) into the existing cache (0 refreshed, 0 added); other datasets and relationships preserved",
+      "reused 5 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

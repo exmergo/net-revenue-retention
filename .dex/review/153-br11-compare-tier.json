@@ -1,0 +1,97 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "pc5d59ca8a6",
+    "model": "fct_revenue_monthly",
+    "target": "dev",
+    "status": "unexpected",
+    "reason_code": "unexpected_change",
+    "detail": null,
+    "compared_at": "2026-12-15T11:00:24.233872+00:00",
+    "baseline_compiled": "56faffd304c1c472",
+    "proposed_compiled": "b63a1cb2a7936023",
+    "input_scope": [
+      "analytics.main.int_month_ends",
+      "analytics.main.int_parent_acquisitions",
+      "analytics.main.int_reseller_customer_map",
+      "analytics.main.int_reseller_lines",
+      "analytics.main.int_revenue_lines",
+      "analytics.main.int_stripe_customer_spine",
+      "analytics.main.plan_catalog",
+      "analytics.main.stg_fx_daily",
+      "analytics.main.stg_stripe__subscription_items",
+      "analytics.main.stg_stripe__subscriptions"
+    ],
+    "inputs_built_by": {
+      "invocation_id": "5760e9e8-d68e-4aaf-b400-404a119d89c0",
+      "generated_at": "2026-12-15T10:58:44.855607Z",
+      "cold": false
+    },
+    "schema": {
+      "only_in_left": [],
+      "only_in_right": [
+        {
+          "name": "tier",
+          "type_name": "VARCHAR"
+        }
+      ],
+      "type_mismatches": [],
+      "accepted_type_changes": []
+    },
+    "multiset": null,
+    "key_columns": [
+      "parent_account_id",
+      "month_start"
+    ],
+    "key_source": "request",
+    "keyed": null,
+    "keyed_reason": null,
+    "expectation": {
+      "stated": {
+        "added": "none",
+        "removed": "none",
+        "changed_columns": [],
+        "key": "unchanged"
+      },
+      "verdict": "unexpected",
+      "findings": [
+        "schema_changed"
+      ],
+      "unit": "rows",
+      "added": {
+        "total": 0,
+        "matching": 0,
+        "unexpected": 0
+      },
+      "removed": {
+        "total": 0,
+        "matching": 0,
+        "unexpected": 0
+      },
+      "grain": {},
+      "notes": [
+        "the output columns or their types changed, which no clause of an expectation allows; state a rename with --map or a type change with --accept-type"
+      ]
+    },
+    "profiled_on_demand": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

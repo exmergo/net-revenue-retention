@@ -28,6 +28,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | [013](013-trail-docs-ci.md) | Request trail, docs, CI and launch | none | #7 | #15 | none | 3 |
 | [014](014-november-decisions.md) | November 2026: the escalated decisions, decided and applied | `model` | #19 | #20 | `p8eb386fab7`, `p423e10ac4b`, `p5e441c872f`, `p3b24d68ce2` | 31 |
 | [015](015-revenue-monthly-export.md) | Monthly billed revenue per parent, and the cost-to-serve export | `model` + `semantic_metric` | #26 | #27 | `pe90dd1f353`, `pf4bb644b51`, `pc5d59ca8a6` | 17 |
+| [016](016-reseller-workspace-map.md) | Reseller workspaces in the cost-to-serve workspace map | `model` | #29 | #30 | `p25c7de8ed2` | 11 |
 
 ## Models
 
@@ -41,6 +42,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/intermediate/int_parent_arr_local_monthly.sql` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
 | `models/intermediate/int_reseller_customer_map.sql` | `p443e8b622b` | [003](003-account-spine.md) |
 | `models/intermediate/int_reseller_lines.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
+| `models/intermediate/int_reseller_workspace_map.sql` | `p25c7de8ed2` | [016](016-reseller-workspace-map.md) |
 | `models/intermediate/int_revenue_lines.sql` | `pb0e58c6fe4` → `p188c041c06` | [005](005-revenue-and-arr.md), [006](006-nrr.md) |
 | `models/intermediate/int_stripe_customer_spine.sql` | `p443e8b622b` | [003](003-account-spine.md) |
 | `models/intermediate/int_stripe_workspace_map.sql` | `p443e8b622b` | [003](003-account-spine.md) |
@@ -63,6 +65,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/staging/resellers/stg_reseller__fremen.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` → `pdcd8e92315` | [002](002-staging.md), [012](012-november-reconcile.md) |
 | `models/staging/resellers/stg_reseller__guild.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/resellers/stg_reseller__spacing.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
+| `models/staging/resellers/stg_reseller__workspaces.sql` | `p25c7de8ed2` | [016](016-reseller-workspace-map.md) |
 | `models/staging/stripe/stg_stripe__coupons.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/stripe/stg_stripe__credit_notes.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/stripe/stg_stripe__customers.sql` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
@@ -84,6 +87,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/intermediate/int_parent_arr_local_monthly.yml` | `pb0e58c6fe4` | [005](005-revenue-and-arr.md) |
 | `models/intermediate/int_reseller_customer_map.yml` | `p443e8b622b` → `pe8093ed11b` | [003](003-account-spine.md), [004](004-spine-data-quality.md) |
 | `models/intermediate/int_reseller_lines.yml` | `p0c234b0898` | [002](002-staging.md) |
+| `models/intermediate/int_reseller_workspace_map.yml` | `p25c7de8ed2` | [016](016-reseller-workspace-map.md) |
 | `models/intermediate/int_revenue_lines.yml` | `pb0e58c6fe4` → `p188c041c06` | [005](005-revenue-and-arr.md), [006](006-nrr.md) |
 | `models/intermediate/int_stripe_customer_spine.yml` | `p443e8b622b` → `pe8093ed11b` | [003](003-account-spine.md), [004](004-spine-data-quality.md) |
 | `models/intermediate/int_stripe_workspace_map.yml` | `p443e8b622b` → `pe8093ed11b` | [003](003-account-spine.md), [004](004-spine-data-quality.md) |
@@ -98,7 +102,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/marts/fct_revenue_monthly.yml` | `pe90dd1f353` → `pc5d59ca8a6` | [015](015-revenue-monthly-export.md) |
 | `models/marts/metricflow_time_spine.yml` | `pf9ceccd861` | [008](008-semantic-arr-nrr.md) |
 | `models/semantic.yml` | `p8efa35646d` → `pf4bb644b51` | [008](008-semantic-arr-nrr.md), [015](015-revenue-monthly-export.md) |
-| `models/staging/_sources.yml` | `p0c234b0898` | [002](002-staging.md) |
+| `models/staging/_sources.yml` | `p0c234b0898` → `p25c7de8ed2` | [002](002-staging.md), [016](016-reseller-workspace-map.md) |
 | `models/staging/hubspot/stg_hubspot__companies.yml` | `p0c234b0898` → `p729f779b14` → `pdcd8e92315` | [002](002-staging.md), [011](011-drift-baseline.md), [012](012-november-reconcile.md) |
 | `models/staging/hubspot/stg_hubspot__deals.yml` | `p0c234b0898` | [002](002-staging.md) |
 | `models/staging/other/stg_design_partners.yml` | `p0c234b0898` | [002](002-staging.md) |
@@ -108,6 +112,7 @@ is in [../dex-enterprise.md](../dex-enterprise.md).
 | `models/staging/resellers/stg_reseller__fremen.yml` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` → `pdcd8e92315` → `p79e81bf2f2` | [002](002-staging.md), [012](012-november-reconcile.md) |
 | `models/staging/resellers/stg_reseller__guild.yml` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
 | `models/staging/resellers/stg_reseller__spacing.yml` | `p0c234b0898` → `p23f7134440` → `pe4d3399962` | [002](002-staging.md) |
+| `models/staging/resellers/stg_reseller__workspaces.yml` | `p25c7de8ed2` | [016](016-reseller-workspace-map.md) |
 | `models/staging/stripe/stg_stripe__coupons.yml` | `p0c234b0898` | [002](002-staging.md) |
 | `models/staging/stripe/stg_stripe__credit_notes.yml` | `p0c234b0898` → `pe8093ed11b` | [002](002-staging.md), [004](004-spine-data-quality.md) |
 | `models/staging/stripe/stg_stripe__customers.yml` | `p0c234b0898` | [002](002-staging.md) |

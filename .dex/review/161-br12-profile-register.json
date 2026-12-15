@@ -1,0 +1,140 @@
+{
+  "status": "ok",
+  "data": {
+    "datasets": [
+      {
+        "identifier": "analytics.raw.reseller_workspaces",
+        "object_type": "table",
+        "row_count": 63,
+        "byte_size": null,
+        "candidate_keys": [
+          [
+            "end_customer"
+          ],
+          [
+            "workspace_id"
+          ]
+        ],
+        "grain": [
+          "workspace_id"
+        ],
+        "key_evidence": [
+          {
+            "columns": [
+              "end_customer"
+            ],
+            "status": "reported",
+            "reason": "end_customer is unique and non-null on all 63 rows, proven by an exact distinct count"
+          },
+          {
+            "columns": [
+              "workspace_id"
+            ],
+            "status": "reported",
+            "reason": "workspace_id is unique and non-null on all 63 rows, proven by an exact distinct count"
+          }
+        ],
+        "composite_keys": [],
+        "rank_score": null,
+        "data_quality": [],
+        "findings": [
+          {
+            "column": "workspace_id",
+            "code": "nullable_grain_column",
+            "severity": "medium",
+            "detail": "workspace_id participates in the detected grain but the warehouse still allows it to be NULL"
+          }
+        ],
+        "profiled_at": "2026-12-15T23:08:00.737508+00:00",
+        "semantic_models": [],
+        "suppressed_fields": [
+          "min_value",
+          "max_value",
+          "pii",
+          "pii_overridden",
+          "temporal_granularity",
+          "temporal_span",
+          "temporal_distinct_periods",
+          "temporal_missing_periods",
+          "temporal_largest_gap"
+        ],
+        "columns": [
+          {
+            "name": "reseller",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 3,
+            "distinct_count_exact": false,
+            "is_unique": false,
+            "value_domain": {
+              "values": [
+                {
+                  "value": "fremen",
+                  "count": 27
+                },
+                {
+                  "value": "guild",
+                  "count": 19
+                },
+                {
+                  "value": "spacing",
+                  "count": 17
+                }
+              ],
+              "elided": 0
+            }
+          },
+          {
+            "name": "end_customer",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 63,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          },
+          {
+            "name": "workspace_id",
+            "data_type": "VARCHAR",
+            "nullable": true,
+            "null_fraction": 0.0,
+            "distinct_count": 63,
+            "distinct_count_exact": true,
+            "is_unique": true,
+            "value_domain": null
+          }
+        ],
+        "elided_column_count": 0
+      }
+    ],
+    "profiled_count": 0,
+    "cache_hit_count": 1,
+    "cache_path": ".dex/cache.json",
+    "updated_at": "2026-12-15T23:17:36.688714+00:00",
+    "notes": [
+      "merged 0 profiled object(s) into the existing cache (0 refreshed, 0 added); other datasets and relationships preserved",
+      "reused 1 fresh cached profile(s) (schema unchanged, profiled within 24h); pass --refresh to force re-profiling"
+    ]
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

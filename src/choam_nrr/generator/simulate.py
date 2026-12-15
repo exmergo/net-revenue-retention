@@ -767,6 +767,7 @@ class Builder:
         self.usage: dict[tuple[str, int], list[int]] = {}  # (ws, month) -> [billable, promo]
         self.usage_days: dict[tuple[str, int], list[int]] = {}
         self.workspace_owner: dict[str, str | None] = {}
+        self.reseller_workspaces: list[tuple[str, str, str]] = []
         self.ws_counter = 0
         self.companies: list[Company] = []
         self.overrides: list[dict] = []
@@ -844,6 +845,7 @@ class Builder:
             overrides=self.overrides,
             fx=make_fx(self.seed),
             workspace_owner=self.workspace_owner,
+            reseller_workspaces=sorted(set(self.reseller_workspaces)),
         )
         return world
 
@@ -1289,6 +1291,9 @@ class Builder:
                     )
             else:
                 raw = rng.choice(p.name_variants)
+            if i == start:
+                # The partner's workspace register names the end customer as its first statement did.
+                self.reseller_workspaces.append((reseller, raw, ws))
             lines = [
                 ("platform", 1, C.PLATFORM_PRICE[cur][tier]),
                 ("seats", seats, C.SEAT_PRICE[cur][tier] * seats),

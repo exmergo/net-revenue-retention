@@ -332,3 +332,34 @@ def test_no_test_account_reaches_a_governed_model(con):
             for r in con.execute(f"select distinct stripe_customer_id from main.{model}").fetchall()
         }
         assert not ids & tests, model
+
+
+def test_int_reseller_workspace_map_equals_truth(con, truth):
+    """BR-12: every registered reseller workspace no Stripe customer lists, on its truth parent."""
+    got = {
+        ws: (reseller, parent)
+        for ws, reseller, parent in con.execute(
+            "select workspace_id, reseller, parent_account_id from main.int_reseller_workspace_map"
+        ).fetchall()
+    }
+    expected = {
+        ws: (r["reseller"], r["parent_account_id"])
+        for ws, r in truth["reseller_workspace_map"].items()
+    }
+    assert got == expected
+
+
+def test_every_non_test_usage_workspace_is_mapped(con):
+    """BR-12: Stripe customers' and resellers' workspaces together cover all usage but tests'."""
+    unmapped = con.execute(
+        """select count(distinct u.workspace_id) filter (where t.workspace_id is null),
+                  count(distinct u.workspace_id) filter (where t.workspace_id is not null)
+           from main.stg_usage_daily as u
+           left join (
+               select unnest(workspace_ids) as workspace_id
+               from main.stg_stripe__customers where is_test
+           ) as t using (workspace_id)
+           where u.workspace_id not in (select workspace_id from main.int_stripe_workspace_map)
+             and u.workspace_id not in (select workspace_id from main.int_reseller_workspace_map)"""
+    ).fetchone()
+    assert unmapped == (0, 6)

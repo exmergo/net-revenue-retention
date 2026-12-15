@@ -72,12 +72,14 @@ POLICY: dict[str, tuple[str, ...]] = {
     "model.stg_reseller__fremen": ("resellers",),
     "model.stg_reseller__guild": ("resellers",),
     "model.stg_reseller__spacing": ("resellers",),
+    "model.stg_reseller__workspaces": ("resellers",),
     "model.int_hubspot_canonical_company": ("parent",),
     "model.int_stripe_customer_spine": ("parent",),
     "model.int_stripe_workspace_map": ("parent", "arr"),
     "model.int_parent_acquisitions": ("parent", "november"),
     "model.int_reseller_lines": ("resellers",),
     "model.int_reseller_customer_map": ("resellers",),
+    "model.int_reseller_workspace_map": ("parent", "resellers"),
     "model.int_subscription_arr_monthly": ("arr",),
     "model.int_dunning_carries": ("dunning",),
     "model.int_usage_rated_monthly": ("arr", "november"),
@@ -116,6 +118,7 @@ STAGES: dict[str, str] = {
     "model.int_stripe_customer_spine": "identity",
     "model.int_stripe_workspace_map": "identity",
     "model.int_reseller_customer_map": "identity",
+    "model.int_reseller_workspace_map": "identity",
     "model.int_parent_acquisitions": "identity",
     "model.int_subscription_arr_monthly": "components",
     "model.int_dunning_carries": "components",
@@ -444,7 +447,7 @@ def _overview(g: dict) -> str:
     """Every node collapsed into its group (system, stage, layer), with the edges between groups."""
     by_id = {n["id"]: n for n in g["nodes"]}
     stage_label = {
-        "identity": "Who the customer is (5 models)",
+        "identity": "Who the customer is (6 models)",
         "components": "Revenue components (4 models)",
         "revenue": "int_revenue_lines",
         "arr": "ARR by parent and bridge (2 models)",

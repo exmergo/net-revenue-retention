@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "data": {
+    "shape": "columnar",
+    "columns": [
+      "registered",
+      "name_on_statements",
+      "on_a_stripe_customer",
+      "with_usage"
+    ],
+    "types": [
+      "BIGINT",
+      "BIGINT",
+      "BIGINT",
+      "BIGINT"
+    ],
+    "cells": [
+      [
+        63,
+        63,
+        5,
+        63
+      ]
+    ],
+    "row_count": 1,
+    "truncated": false,
+    "tables": [
+      "analytics.main.int_reseller_customer_map",
+      "analytics.main.int_stripe_workspace_map",
+      "analytics.main.stg_usage_daily",
+      "analytics.raw.reseller_workspaces"
+    ],
+    "profiled_on_demand": [],
+    "notes": []
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

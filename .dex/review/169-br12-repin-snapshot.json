@@ -1,0 +1,46 @@
+{
+  "status": "ok",
+  "data": {
+    "snapshot_path": ".dex/snapshot.json",
+    "baseline": {
+      "from": "cache",
+      "dataset_count": 64,
+      "relationship_count": 51,
+      "grain_baseline_count": 53,
+      "column_detail_count": 64,
+      "cache_updated_at": "2026-12-15T23:17:44.565331+00:00",
+      "carried_forward": false
+    },
+    "transform_layer": {
+      "file_count": 105,
+      "model_count": 44,
+      "source_count": 17,
+      "declared_model_count": 40
+    },
+    "semantic_layer": {
+      "semantic_model_count": 6,
+      "metric_count": 37,
+      "declared_model_count": null
+    },
+    "hint": "commit .dex/snapshot.json like a lockfile, and re-run `maintain snapshot` after each known-good build so drift is measured against a state someone vouched for"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [],
+  "diffs": [],
+  "errors": [],
+  "reason": null
+}

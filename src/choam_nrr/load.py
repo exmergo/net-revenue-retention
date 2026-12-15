@@ -36,6 +36,7 @@ CSV_TABLES = {
     "reseller_fremen": ("resellers/fremen/*.csv", ";", True),
     "reseller_guild": ("resellers/guild/*.csv", ",", True),
     "reseller_spacing": ("resellers/spacing/*.csv", ",", True),
+    "reseller_workspaces": ("resellers/workspaces.csv", ",", False),
     "design_partner_agreements": ("design_partners/agreements.csv", ",", False),
     "usage_daily": ("usage/*.csv", ",", True),
     "fx_rates": ("fx/rates.csv", ",", False),

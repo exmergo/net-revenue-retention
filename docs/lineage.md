@@ -13,8 +13,8 @@ light up what feeds it and what it feeds, or narrow the graph to that one lineag
 side panel shows the node's grain, tests, columns and the rule it implements. It's one
 self-contained file ([docs/lineage.html](lineage.html)) that also works offline.
 
-In all: 20 sources and seeds, 17 staging models,
-12 intermediate models, 7 marts,
+In all: 21 sources and seeds, 18 staging models,
+13 intermediate models, 7 marts,
 6 semantic models and 37 metrics.
 In the diagrams, blue boxes are the subject and pale boxes are their direct neighbours.
 Dashed boxes and arrows are the billing-only calculation. The two calendar helpers
@@ -39,7 +39,7 @@ flowchart LR
         direction TB
         src_Stripe["Stripe<br/>8 tables"]
         src_HubSpot["HubSpot<br/>2 tables"]
-        src_Resellers["Resellers<br/>3 tables"]
+        src_Resellers["Resellers<br/>4 tables"]
         src_Design_partners["Design partners<br/>1 table"]
         src_Metering["Metering<br/>1 table"]
         src_FX_rates["FX rates<br/>1 table"]
@@ -49,7 +49,7 @@ flowchart LR
         direction TB
         stg_Stripe["stg: Stripe<br/>8 models"]
         stg_HubSpot["stg: HubSpot<br/>2 models"]
-        stg_Resellers["stg: Resellers<br/>3 models"]
+        stg_Resellers["stg: Resellers<br/>4 models"]
         stg_Design_partners["stg: Design partners<br/>1 model"]
         stg_Metering["stg: Metering<br/>1 model"]
         stg_FX_rates["stg: FX rates<br/>1 model"]
@@ -57,7 +57,7 @@ flowchart LR
     end
     subgraph int_layer["Intermediate"]
         direction TB
-        int_identity["Who the customer is (5 models)"]
+        int_identity["Who the customer is (6 models)"]
         int_components["Revenue components (4 models)"]
         int_revenue["int_revenue_lines"]
         int_arr["ARR by parent and bridge (2 models)"]
@@ -93,6 +93,7 @@ flowchart LR
     stg_Stripe --> mart_governed
     stg_Stripe -.-> mart_naive
     stg_HubSpot --> int_identity
+    stg_Resellers --> int_identity
     stg_Resellers --> int_components
     stg_Design_partners --> mart_governed
     stg_Metering --> int_components
@@ -140,12 +141,14 @@ flowchart LR
     seed_reviewed_acquisitions["reviewed_acquisitions"]
     model_stg_design_partners["stg_design_partners"]
     model_stg_hubspot__companies["stg_hubspot__companies"]
+    model_stg_reseller__workspaces["stg_reseller__workspaces"]
     model_stg_stripe__customers["stg_stripe__customers"]
     model_stg_stripe__subscriptions["stg_stripe__subscriptions"]
     model_int_hubspot_canonical_company["int_hubspot_canonical_company"]
     model_int_parent_acquisitions["int_parent_acquisitions"]
     model_int_reseller_customer_map["int_reseller_customer_map"]
     model_int_reseller_lines["int_reseller_lines"]
+    model_int_reseller_workspace_map["int_reseller_workspace_map"]
     model_int_revenue_lines["int_revenue_lines"]
     model_int_stripe_customer_spine["int_stripe_customer_spine"]
     model_int_stripe_workspace_map["int_stripe_workspace_map"]
@@ -157,12 +160,15 @@ flowchart LR
     model_int_hubspot_canonical_company --> model_int_reseller_customer_map
     model_int_hubspot_canonical_company --> model_int_stripe_customer_spine
     model_int_reseller_customer_map --> model_dim_parent_account
+    model_int_reseller_customer_map --> model_int_reseller_workspace_map
     model_int_reseller_lines --> model_int_reseller_customer_map
     model_int_revenue_lines --> model_dim_parent_account
     model_int_stripe_customer_spine --> model_dim_parent_account
     model_int_stripe_customer_spine --> model_int_stripe_workspace_map
+    model_int_stripe_workspace_map --> model_int_reseller_workspace_map
     model_stg_design_partners --> model_dim_parent_account
     model_stg_hubspot__companies --> model_int_hubspot_canonical_company
+    model_stg_reseller__workspaces --> model_int_reseller_workspace_map
     model_stg_stripe__customers --> model_int_stripe_customer_spine
     model_stg_stripe__customers --> model_int_stripe_workspace_map
     model_stg_stripe__subscriptions --> model_dim_parent_account
@@ -175,8 +181,8 @@ flowchart LR
     classDef ctx fill:#f5f4ef,stroke:#93c5fd,color:#4a5468
     classDef naive fill:#f5f4ef,stroke:#8a91a0,color:#4a5468,stroke-dasharray:4 3
     classDef hub fill:#1d4ed8,stroke:#1d4ed8,color:#ffffff
-    class model_dim_parent_account,model_int_hubspot_canonical_company,model_int_parent_acquisitions,model_int_reseller_customer_map,model_int_stripe_customer_spine,model_int_stripe_workspace_map core
-    class model_fct_arr_monthly,model_int_reseller_lines,model_int_revenue_lines,model_stg_design_partners,model_stg_hubspot__companies,model_stg_stripe__customers,model_stg_stripe__subscriptions,seed_account_overrides,seed_reviewed_acquisitions ctx
+    class model_dim_parent_account,model_int_hubspot_canonical_company,model_int_parent_acquisitions,model_int_reseller_customer_map,model_int_reseller_workspace_map,model_int_stripe_customer_spine,model_int_stripe_workspace_map core
+    class model_fct_arr_monthly,model_int_reseller_lines,model_int_revenue_lines,model_stg_design_partners,model_stg_hubspot__companies,model_stg_reseller__workspaces,model_stg_stripe__customers,model_stg_stripe__subscriptions,seed_account_overrides,seed_reviewed_acquisitions ctx
 ```
 
 ## 3. How a dollar becomes revenue
@@ -376,6 +382,7 @@ the calendar helpers left out.
 | [`reseller_fremen`](../models/staging/_sources.yml) | source (Resellers) | – | `stg_reseller__fremen` | – | – |
 | [`reseller_guild`](../models/staging/_sources.yml) | source (Resellers) | – | `stg_reseller__guild` | – | – |
 | [`reseller_spacing`](../models/staging/_sources.yml) | source (Resellers) | – | `stg_reseller__spacing` | – | – |
+| [`reseller_workspaces`](../models/staging/_sources.yml) | source (Resellers) | – | `stg_reseller__workspaces` | – | – |
 | [`design_partner_agreements`](../models/staging/_sources.yml) | source (Design partners) | – | `stg_design_partners` | – | – |
 | [`usage_daily`](../models/staging/_sources.yml) | source (Metering) | – | `stg_usage_daily` | 1 | – |
 | [`fx_rates`](../models/staging/_sources.yml) | source (FX rates) | – | `stg_fx_daily` | – | – |
@@ -401,6 +408,7 @@ the calendar helpers left out.
 | [`stg_reseller__fremen`](../models/staging/resellers/stg_reseller__fremen.sql) | view | `reseller_fremen` | `int_reseller_lines` | – | [Resellers](definition.md#resellers) |
 | [`stg_reseller__guild`](../models/staging/resellers/stg_reseller__guild.sql) | view | `reseller_guild` | `int_reseller_lines` | – | [Resellers](definition.md#resellers) |
 | [`stg_reseller__spacing`](../models/staging/resellers/stg_reseller__spacing.sql) | view | `reseller_spacing` | `int_reseller_lines` | – | [Resellers](definition.md#resellers) |
+| [`stg_reseller__workspaces`](../models/staging/resellers/stg_reseller__workspaces.sql) | view | `reseller_workspaces` | `int_reseller_workspace_map` | 5 | [Resellers](definition.md#resellers) |
 | [`stg_design_partners`](../models/staging/other/stg_design_partners.sql) | view | `design_partner_agreements` | `dim_parent_account` | 2 | [Free months: design partners and trials](definition.md#free-months-design-partners-and-trials) |
 | [`stg_usage_daily`](../models/staging/other/stg_usage_daily.sql) | view | `usage_daily` | `int_usage_rated_monthly` | 3 | [ARR](definition.md#arr), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
 | [`stg_fx_daily`](../models/staging/other/stg_fx_daily.sql) | view | `fx_rates` | `fct_arr_monthly`, `fct_arr_naive_monthly`, `fct_nrr_account_month`, `fct_revenue_monthly`, `int_bridge_arr_monthly` | 1 | [Currency](definition.md#currency) |
@@ -416,11 +424,12 @@ the calendar helpers left out.
 | [`int_month_ends`](../models/intermediate/int_month_ends.sql) | view, calendar | – | – | 2 | – |
 | [`int_parent_acquisitions`](../models/intermediate/int_parent_acquisitions.sql) | view | `int_hubspot_canonical_company`, `reviewed_acquisitions` | `fct_arr_monthly`, `fct_nrr_account_month`, `fct_nrr_bridge`, `fct_revenue_monthly`, `int_bridge_arr_monthly` | 2 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
 | [`int_parent_arr_local_monthly`](../models/intermediate/int_parent_arr_local_monthly.sql) | view | `int_revenue_lines` | `fct_arr_monthly`, `fct_nrr_account_month` | – | [ARR](definition.md#arr), [Currency](definition.md#currency) |
-| [`int_reseller_customer_map`](../models/intermediate/int_reseller_customer_map.sql) | view | `account_overrides`, `int_hubspot_canonical_company`, `int_reseller_lines` | `dim_parent_account`, `fct_revenue_monthly`, `int_revenue_lines` | 3 | [Resellers](definition.md#resellers) |
+| [`int_reseller_customer_map`](../models/intermediate/int_reseller_customer_map.sql) | view | `account_overrides`, `int_hubspot_canonical_company`, `int_reseller_lines` | `dim_parent_account`, `fct_revenue_monthly`, `int_reseller_workspace_map`, `int_revenue_lines` | 3 | [Resellers](definition.md#resellers) |
 | [`int_reseller_lines`](../models/intermediate/int_reseller_lines.sql) | view | `stg_reseller__fremen`, `stg_reseller__guild`, `stg_reseller__spacing` | `fct_revenue_monthly`, `int_reseller_customer_map`, `int_revenue_lines` | 4 | [Resellers](definition.md#resellers) |
+| [`int_reseller_workspace_map`](../models/intermediate/int_reseller_workspace_map.sql) | view | `int_reseller_customer_map`, `int_stripe_workspace_map`, `stg_reseller__workspaces` | – | 6 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [Resellers](definition.md#resellers) |
 | [`int_revenue_lines`](../models/intermediate/int_revenue_lines.sql) | table | `int_dunning_carries`, `int_reseller_customer_map`, `int_reseller_lines`, `int_stripe_customer_spine`, `int_subscription_arr_monthly`, `int_usage_rated_monthly`, `stg_stripe__invoice_lines`, `stg_stripe__invoices` | `dim_parent_account`, `fct_revenue_monthly`, `int_bridge_arr_monthly`, `int_parent_arr_local_monthly` | 6 | [ARR](definition.md#arr) |
 | [`int_stripe_customer_spine`](../models/intermediate/int_stripe_customer_spine.sql) | view | `account_overrides`, `int_hubspot_canonical_company`, `stg_stripe__customers` | `dim_parent_account`, `fct_revenue_monthly`, `int_dunning_carries`, `int_revenue_lines`, `int_stripe_workspace_map`, `int_usage_rated_monthly` | 7 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account) |
-| [`int_stripe_workspace_map`](../models/intermediate/int_stripe_workspace_map.sql) | view | `int_stripe_customer_spine`, `stg_stripe__customers` | `int_usage_rated_monthly` | 6 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [ARR](definition.md#arr) |
+| [`int_stripe_workspace_map`](../models/intermediate/int_stripe_workspace_map.sql) | view | `int_stripe_customer_spine`, `stg_stripe__customers` | `int_reseller_workspace_map`, `int_usage_rated_monthly` | 6 | [Who the customer is: the parent account](definition.md#who-the-customer-is-the-parent-account), [ARR](definition.md#arr) |
 | [`int_subscription_arr_monthly`](../models/intermediate/int_subscription_arr_monthly.sql) | view | `stg_stripe__coupons`, `stg_stripe__customers`, `stg_stripe__prices`, `stg_stripe__subscription_items`, `stg_stripe__subscriptions` | `fct_arr_naive_monthly`, `int_bridge_arr_monthly`, `int_revenue_lines` | 1 | [ARR](definition.md#arr) |
 | [`int_usage_rated_monthly`](../models/intermediate/int_usage_rated_monthly.sql) | view | `int_stripe_customer_spine`, `int_stripe_workspace_map`, `plan_catalog`, `stg_stripe__subscription_items`, `stg_stripe__subscriptions`, `stg_usage_daily` | `int_revenue_lines` | 1 | [ARR](definition.md#arr), [Decided after the November drift](definition.md#decided-after-the-november-drift) |
 

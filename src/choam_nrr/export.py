@@ -5,7 +5,8 @@ Three CSV files, each row stamped with the commit they were exported from (``sou
 * ``nrr_revenue_monthly.csv``: one row per parent account x month, monthly billed revenue
   (``fct_revenue_monthly``) with the parent's attributes and its trailing-12-month NRR class.
 * ``nrr_workspace_map.csv``: one row per usage workspace and validity window, the workspace's
-  Stripe customer and parent account (after a reviewed acquisition, the acquirer's).
+  Stripe customer (empty for a reseller's workspace) and parent account (after a reviewed
+  acquisition, the acquirer's).
 * ``nrr_stripe_invoiced_monthly.csv``: one row per month, the Stripe invoice totals the naive
   gross margin over there divides by. Deliberately not governed: it is the naive basis.
 
@@ -87,14 +88,23 @@ where r.month_index between {first} and {last}
 order by r.month_start, r.parent_account_id
 """
 
-# Why ad hoc: the workspace map is a lookup, not a metric. A reviewed acquisition moves the
-# acquired parent's workspaces to the acquirer from the month it rolls up (int_parent_acquisitions),
-# so each workspace has one row per validity window: valid_from inclusive, valid_to exclusive.
+# Why ad hoc: the workspace map is a lookup, not a metric. It holds the workspaces of spine Stripe
+# customers and the resellers' registered workspaces no Stripe customer lists (BR-12, with an
+# empty stripe_customer_id). A reviewed acquisition moves the acquired parent's workspaces to the
+# acquirer from the month it rolls up (int_parent_acquisitions), so each workspace has one row
+# per validity window: valid_from inclusive, valid_to exclusive.
 WORKSPACES = """
-with ws as (
+with mapped as (
+    select workspace_id, stripe_customer_id, parent_account_id
+    from main.int_stripe_workspace_map
+    union all
+    select workspace_id, null, parent_account_id
+    from main.int_reseller_workspace_map
+),
+ws as (
     select w.workspace_id, w.stripe_customer_id, w.parent_account_id,
            a.acquirer_parent_account_id, a.rollup_month_start
-    from main.int_stripe_workspace_map as w
+    from mapped as w
     left join main.int_parent_acquisitions as a using (parent_account_id)
 )
 select workspace_id, stripe_customer_id, parent_account_id,

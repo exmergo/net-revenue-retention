@@ -30,10 +30,12 @@ from .policy import (
     month_average_rates_micro,
     month_end_rates,
     normalize_segment,
+    normalize_workspace,
     rate_usage,
     revenue_cents,
     subscription_arr_micro,
     to_usd,
+    workspaces_of,
 )
 
 N = clock.N_MONTHS
@@ -302,6 +304,24 @@ def derive_motion(world: World, led: Ledger, parent: str, first_paid: int) -> st
     return "direct"
 
 
+def _reseller_workspace_truth(world: World, led) -> dict[str, dict]:
+    """Each workspace on a partner's register that no Stripe customer claims, and its parent.
+
+    The end customer resolves exactly as the partner's statement lines do (by name, then a
+    reviewed override, else the reseller's placeholder), so cost lands where revenue does. A
+    workspace a Stripe customer also lists keeps the Stripe mapping."""
+    stripe = {ws for c in world.customers for ws in workspaces_of(c.metadata)}
+    out: dict[str, dict] = {}
+    for reseller, raw, ws_raw in world.reseller_workspaces:
+        ws = normalize_workspace(ws_raw)
+        if ws in stripe:
+            continue
+        parent = led.spine.parent_of_reseller_name(reseller, raw)
+        assert out.get(ws, {}).get("parent_account_id", parent) == parent, ws
+        out[ws] = {"reseller": reseller, "end_customer": raw, "parent_account_id": parent}
+    return dict(sorted(out.items()))
+
+
 def build_truth(world: World) -> dict:
     led = Ledger(world)
     view = led.view("governed")
@@ -542,6 +562,7 @@ def build_truth(world: World) -> dict:
 
     return {
         "parents": dict(sorted(parents_out.items())),
+        "reseller_workspace_map": _reseller_workspace_truth(world, led),
         "revenue_monthly": revenue_monthly,
         "revenue_monthly_total": revenue_totals,
         "series": series,

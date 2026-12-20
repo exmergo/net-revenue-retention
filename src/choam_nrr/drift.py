@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from decimal import Decimal
 from pathlib import Path
 
 from choam_nrr import dex
@@ -444,3 +445,117 @@ def run(
         )
     write_record(root, "drift", record)
     return record
+
+
+# ---------------------------------------------------------------- table view ---------------
+
+_HEADLINE_ROWS = (
+    ("NRR", "nrr", "pct"),
+    ("NRR, committed only", "nrr_committed", "pct"),
+    ("GRR", "grr", "pct"),
+    ("NRR, naive billing-only calculation", "nrr_naive", "pct"),
+    ("Logo retention", "logo_retention", "pct"),
+    ("Parents in the NRR base", "eligible_parents", "int"),
+    ("Paying parent accounts", "parent_accounts", "int"),
+    ("ARR", "arr", "usd"),
+    ("ARR (reported currency)", "arr_reported_currency", "usd"),
+)
+
+
+def _cell(kind: str, value) -> str:
+    if value is None:
+        return "-"
+    if kind == "pct":
+        return f"{float(value) * 100:.1f}%"
+    if kind == "usd":
+        return f"${float(value):,.2f}"
+    return str(value)
+
+
+def _grid(title: str, header: list[str], rows: list[list[str]], numeric: bool = True) -> list[str]:
+    widths = [max(len(r[i]) for r in [header, *rows]) for i in range(len(header))]
+
+    def line(values: list[str]) -> str:
+        first = values[0].ljust(widths[0])
+        rest = (v.rjust(w) if numeric else v.ljust(w) for v, w in zip(values[1:], widths[1:]))
+        return "  ".join([first, *rest]).rstrip()
+
+    return ["", title, line(header), "  ".join("-" * w for w in widths), *map(line, rows)]
+
+
+def render_summary(summary: dict) -> str:
+    """The human view of a ``run`` summary: what Dex found, then (``--resolve``) the last
+    month before and after the reviews, and whether the closed months held."""
+    none = "none"
+    rec = summary["reconcile"]
+    out = [f"choam-nrr drift: {summary['month']} lands over the accepted baseline"]
+    out += _grid(
+        "What Dex found",
+        ["Item", "Value"],
+        [
+            ["Findings", str(summary["findings"])],
+            ["Planted drifts reported", ", ".join(summary["planted_reported"]) or none],
+            ["Planted drifts missed", ", ".join(summary["missing"]) or none],
+            ["Unexplained findings", ", ".join(summary["unexplained"]) or none],
+            ["Known consequences", str(len(summary["consequences"]))],
+            ["Recurring, set aside", str(len(summary["recurring"]))],
+            ["Standing, set aside", str(len(summary["standing"]))],
+            [
+                "Reconcile proposals",
+                (
+                    f"{rec.get('mechanical_count') or 0} mechanical, "
+                    f"{rec.get('advisory_count') or 0} advisory"
+                ),
+            ],
+        ],
+        numeric=False,
+    )
+    res = summary.get("resolution")
+    if res is None:
+        out += [
+            "",
+            "Add --resolve to build the month as landed and again after finance's review.",
+        ]
+    else:
+        published, landed, reviewed = (
+            res["baseline_headline"],
+            res["landed"]["headline"] or {},
+            res["reviewed"]["headline"] or {},
+        )
+        rows = [
+            [label, *(_cell(kind, h.get(key)) for h in (published, landed, reviewed))]
+            for label, key, kind in _HEADLINE_ROWS
+        ]
+        rows.append(
+            [
+                "Build warnings (besides Standing Violations)",
+                "-",
+                str(len(res["landed"]["coverage_warnings"])),
+                str(len(res["reviewed"]["coverage_warnings"])),
+            ]
+        )
+        out += _grid(
+            f"{published.get('month')}, before and after finance's review",
+            ["Metric", "Published", "As landed", "Reviewed"],
+            rows,
+        )
+        closed = res["closed_months"]
+        span = "..".join(closed["closed"]) or none
+        if closed["unchanged"]:
+            out += ["", f"Closed months {span}: unchanged, to the cent."]
+        else:
+            out += ["", f"Closed months {span}: MOVED: {', '.join(closed['moved'])}."]
+        for month, arr in closed.get("open_at_landing", {}).items():
+            before, after = Decimal(arr["baseline"]["arr"]), Decimal(arr["reviewed"]["arr"])
+            out += [
+                f"{month} was still open when {summary['month']} landed, so it took its own late",
+                (
+                    f"rows: ARR {_cell('usd', before)} -> {_cell('usd', after)} "
+                    f"({'+' if after >= before else '-'}${abs(after - before):,.2f})."
+                ),
+            ]
+    out += [
+        "",
+        (f"Held: {'yes' if summary['held'] else 'NO'}. The full record: --format json."),
+    ]
+    return "\n".join(out)

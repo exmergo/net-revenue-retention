@@ -153,6 +153,9 @@ anything landed. Replay it yourself:
 uv run --frozen choam-nrr drift --resolve
 ```
 
+It prints what Dex found, then October side by side: as published, as November landed, and
+after finance's review.
+
 Before anyone reviews November, October reads 119.9% and the build warns twice. Once finance has
 reviewed the price and the two acquisitions, it reads 117.0%. Every month that had already closed
 matches what was published, to the cent.
@@ -190,7 +193,7 @@ work:
 
 ```bash
 bash scripts/bootstrap.sh
-uv run --frozen pytest -q                # about two minutes, all local
+uv run --frozen pytest -q                # about three minutes, all local
 uv run --frozen ruff check . && uv run --frozen ruff format --check .
 uv run --frozen choam-nrr trail          # every file traces to a plan
 ```

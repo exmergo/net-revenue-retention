@@ -1,0 +1,505 @@
+{
+  "status": "ok",
+  "data": {
+    "plan_id": "p25c7de8ed2",
+    "intent": "BR-12: the resellers' workspace register, resolved to parents through the reseller customer map, for the cost-to-serve export",
+    "edit_count": 5,
+    "paths": [
+      "models/staging/_sources.yml",
+      "models/staging/resellers/stg_reseller__workspaces.sql",
+      "models/staging/resellers/stg_reseller__workspaces.yml",
+      "models/intermediate/int_reseller_workspace_map.sql",
+      "models/intermediate/int_reseller_workspace_map.yml"
+    ],
+    "plan_path": ".dex/plans/p25c7de8ed2.json",
+    "identifier_conversions": [
+      {
+        "model": "stg_reseller__workspaces",
+        "scope": "(final select)",
+        "site": "projection",
+        "column": "workspace_id",
+        "output_column": "workspace_id",
+        "steps": [
+          "lower",
+          "trim"
+        ],
+        "authored": "LOWER(TRIM(workspace_id))",
+        "key_basis": "declared",
+        "status": "declared",
+        "denominator": "rows reaching the conversion in `(final select)`, with the scope's filters applied",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "measured": {
+          "input_rows": 63,
+          "null_key_rows": 0,
+          "input_entities": 63,
+          "failed_rows": 0,
+          "failed_entities": 0,
+          "retained_entities": 63,
+          "converted_entities": 63,
+          "representation_changed_entities": 7,
+          "collided_keys": 0,
+          "colliding_source_entities": 0
+        },
+        "identity_reason_code": "new_model",
+        "identity_reason": "the model is new, so there is no prior identity set",
+        "assumption": {
+          "decision": "Workspace id spelling",
+          "chosen": "trimmed, lowercased, '-' -> '_'",
+          "evidence": "precedent",
+          "column": "workspace_id"
+        },
+        "evidence": []
+      },
+      {
+        "model": "int_reseller_workspace_map",
+        "scope": "(final select)",
+        "site": "projection",
+        "column": "reseller",
+        "output_column": "parent_account_id",
+        "steps": [
+          "upper"
+        ],
+        "authored": "UPPER(register.reseller)",
+        "key_basis": "declared",
+        "status": "declared",
+        "denominator": "rows reaching the conversion in `(final select)`, with the scope's filters applied",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "measured": {
+          "input_rows": 58,
+          "null_key_rows": 0,
+          "input_entities": 3,
+          "failed_rows": 0,
+          "failed_entities": 0,
+          "retained_entities": 3,
+          "converted_entities": 3,
+          "representation_changed_entities": 3,
+          "collided_keys": 0,
+          "colliding_source_entities": 0
+        },
+        "identity_reason_code": "new_model",
+        "identity_reason": "the model is new, so there is no prior identity set",
+        "assumption": {
+          "decision": "A register name the statements never carried",
+          "chosen": "the reseller's placeholder parent UNMAPPED-<RESELLER>",
+          "evidence": "contract",
+          "column": "parent_account_id"
+        },
+        "evidence": []
+      },
+      {
+        "model": "int_reseller_workspace_map",
+        "scope": "(final select)",
+        "site": "projection",
+        "column": "parent_account_id",
+        "output_column": "parent_account_id",
+        "steps": [],
+        "authored": "COALESCE(names.parent_account_id, 'UNMAPPED-' || UPPER(register.reseller))",
+        "key_basis": "declared",
+        "status": "unchecked",
+        "reason_code": "unsupported_expression",
+        "reason": "the identifier is rewritten by an expression dex does not measure; only casts and lower, upper and trim are",
+        "partner_filters": [],
+        "own_filters": [],
+        "scope_filters_not_applied": [],
+        "later_filters_applied": [],
+        "later_filters_not_applied": [],
+        "evidence": []
+      }
+    ],
+    "decisions": [
+      {
+        "model": "int_reseller_workspace_map",
+        "decision": "A workspace both a Stripe customer and the register list",
+        "chosen": "the Stripe mapping wins; the register row is left out",
+        "evidence": "request",
+        "column": "workspace_id",
+        "detail": "BR-12: the register adds only workspaces no Stripe customer claims (a reseller customer that moved to direct keeps its workspace)."
+      },
+      {
+        "model": "int_reseller_workspace_map",
+        "decision": "A register name the statements never carried",
+        "chosen": "the reseller's placeholder parent UNMAPPED-<RESELLER>",
+        "evidence": "contract",
+        "column": "parent_account_id",
+        "detail": "Locked in #1 (Resellers): unmatched reseller names go to a per-reseller placeholder, counted and reported."
+      },
+      {
+        "model": "stg_reseller__workspaces",
+        "decision": "Workspace id spelling",
+        "chosen": "trimmed, lowercased, '-' -> '_'",
+        "evidence": "precedent",
+        "column": "workspace_id",
+        "detail": "stg_usage_daily and stg_stripe__customers normalize workspace ids the same way."
+      },
+      {
+        "model": "stg_reseller__workspaces",
+        "decision": "End customer name",
+        "chosen": "kept as written",
+        "evidence": "request",
+        "column": "end_customer_name",
+        "detail": "BR-12: resolved exactly as the partner's statement lines are, through int_reseller_customer_map."
+      },
+      {
+        "model": "stg_reseller__workspaces",
+        "decision": "Population",
+        "chosen": "every row of the partners' register as found; no other model is its parent",
+        "evidence": "request",
+        "column": "workspace_id",
+        "detail": "BR-12: the register is a raw source of its own, as each reseller's statements are (stg_reseller__*)."
+      }
+    ],
+    "declarations": {
+      "int_reseller_workspace_map": {
+        "drafted": {
+          "grain": {
+            "value": [
+              "workspace_id"
+            ],
+            "evidence": "end_customer_name + workspace_id are proven unique keys of stg_reseller__workspaces, carried through unchanged"
+          },
+          "columns": {
+            "workspace_id": {
+              "from": "stg_reseller__workspaces.workspace_id",
+              "role": {
+                "value": "key",
+                "evidence": "the model's drafted grain: end_customer_name + workspace_id are proven unique keys of stg_reseller__workspaces, carried through unchanged"
+              },
+              "nullable": {
+                "value": false,
+                "evidence": "stg_reseller__workspaces.workspace_id held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            },
+            "reseller": {
+              "from": "stg_reseller__workspaces.reseller",
+              "nullable": {
+                "value": false,
+                "evidence": "stg_reseller__workspaces.reseller held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "domains": [
+            {
+              "column": "stg_reseller__workspaces.workspace_id",
+              "used_in": [
+                "where"
+              ],
+              "values": null,
+              "withheld": "the profile recorded no value domain for it (too many distinct values, or a profile that kept none)"
+            }
+          ],
+          "inputs": [
+            {
+              "relation": "stg_reseller__workspaces",
+              "profiled": true,
+              "identifier": "analytics.main.stg_reseller__workspaces"
+            },
+            {
+              "relation": "int_stripe_workspace_map",
+              "profiled": true,
+              "identifier": "analytics.main.int_stripe_workspace_map"
+            },
+            {
+              "relation": "int_reseller_customer_map",
+              "profiled": true,
+              "identifier": "analytics.main.int_reseller_customer_map"
+            }
+          ],
+          "precedent": [
+            {
+              "column": "stg_reseller__workspaces.workspace_id",
+              "this_model": [
+                {
+                  "usage": "where",
+                  "expression": "NOT workspace_id IN (SELECT workspace_id FROM stripe)"
+                }
+              ],
+              "readers": 0,
+              "groups": [],
+              "elided_groups": 0,
+              "completeness": "complete",
+              "limits": []
+            }
+          ],
+          "population_parent": {
+            "value": {
+              "model": "stg_reseller__workspaces",
+              "key": {
+                "workspace_id": "workspace_id"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key",
+              "driving"
+            ],
+            "detail": "workspace_id is unique on stg_reseller__workspaces (its declared grain); the model is driven from stg_reseller__workspaces and carries workspace_id from it unchanged (grain: declared)",
+            "drafted": true,
+            "alternatives": [
+              {
+                "model": "int_stripe_workspace_map",
+                "evidence": "unique_key"
+              }
+            ],
+            "driving_relation": "stg_reseller__workspaces",
+            "drives_from_parent": true
+          }
+        },
+        "declared": {
+          "description": "Reseller workspaces no Stripe customer lists, each resolved to a parent.",
+          "grain": [
+            "workspace_id"
+          ],
+          "population": {
+            "rule": "Register workspaces that no non-test Stripe customer lists: a subset of stg_reseller__workspaces, by design."
+          },
+          "assumptions": [
+            {
+              "decision": "A workspace both a Stripe customer and the register list",
+              "chosen": "the Stripe mapping wins; the register row is left out",
+              "evidence": "request",
+              "detail": "BR-12: the register adds only workspaces no Stripe customer claims (a reseller customer that moved to direct keeps its workspace).",
+              "column": "workspace_id"
+            },
+            {
+              "decision": "A register name the statements never carried",
+              "chosen": "the reseller's placeholder parent UNMAPPED-<RESELLER>",
+              "evidence": "contract",
+              "detail": "Locked in #1 (Resellers): unmatched reseller names go to a per-reseller placeholder, counted and reported.",
+              "column": "parent_account_id"
+            }
+          ],
+          "columns": {
+            "workspace_id": {
+              "description": "Workspace id, normalized.",
+              "role": "key"
+            },
+            "reseller": {
+              "description": "fremen, guild or spacing.",
+              "role": "dimension"
+            },
+            "resolved_by": {
+              "description": "name, override or placeholder, as in int_reseller_customer_map.",
+              "role": "dimension"
+            },
+            "parent_account_id": {
+              "description": "Parent account: the top HubSpot company Record ID, or UNMAPPED-<RESELLER>.",
+              "role": "foreign_key",
+              "null_rule": "never",
+              "references": "dim_parent_account.parent_account_id"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose"
+      },
+      "stg_reseller__workspaces": {
+        "drafted": {
+          "grain": {
+            "value": [
+              "end_customer_name"
+            ],
+            "evidence": "end_customer + workspace_id are proven unique keys of reseller_workspaces, carried through unchanged"
+          },
+          "columns": {
+            "end_customer_name": {
+              "from": "reseller_workspaces.end_customer",
+              "role": {
+                "value": "key",
+                "evidence": "the model's drafted grain: end_customer + workspace_id are proven unique keys of reseller_workspaces, carried through unchanged"
+              },
+              "nullable": {
+                "value": false,
+                "evidence": "reseller_workspaces.end_customer held no NULL when profiled, and no outer join sits between it and this column"
+              }
+            }
+          },
+          "inputs": [
+            {
+              "relation": "reseller_workspaces",
+              "profiled": true,
+              "identifier": "analytics.raw.reseller_workspaces"
+            }
+          ],
+          "population_parent": {
+            "value": {
+              "model": "int_stripe_workspace_map",
+              "key": {
+                "workspace_id": "workspace_id"
+              }
+            },
+            "evidence": "unique_key",
+            "supported_by": [
+              "unique_key",
+              "description"
+            ],
+            "detail": "workspace_id is unique on int_stripe_workspace_map (its declared grain); the description says one row per workspace (grain: declared)",
+            "drafted": true,
+            "driving_relation": "reseller_workspaces",
+            "drives_from_parent": false
+          }
+        },
+        "declared": {
+          "description": "The resellers' workspace register, one row per workspace.",
+          "grain": [
+            "workspace_id"
+          ],
+          "population": {
+            "rule": "Every row of the partners' register as found."
+          },
+          "assumptions": [
+            {
+              "decision": "Workspace id spelling",
+              "chosen": "trimmed, lowercased, '-' -> '_'",
+              "evidence": "precedent",
+              "detail": "stg_usage_daily and stg_stripe__customers normalize workspace ids the same way.",
+              "column": "workspace_id"
+            },
+            {
+              "decision": "End customer name",
+              "chosen": "kept as written",
+              "evidence": "request",
+              "detail": "BR-12: resolved exactly as the partner's statement lines are, through int_reseller_customer_map.",
+              "column": "end_customer_name"
+            },
+            {
+              "decision": "Population",
+              "chosen": "every row of the partners' register as found; no other model is its parent",
+              "evidence": "request",
+              "detail": "BR-12: the register is a raw source of its own, as each reseller's statements are (stg_reseller__*).",
+              "column": "workspace_id"
+            }
+          ],
+          "columns": {
+            "reseller": {
+              "description": "Reseller key: fremen, guild or spacing.",
+              "role": "dimension"
+            },
+            "end_customer_name": {
+              "description": "End customer name as the partner wrote it (resolved in int_reseller_customer_map).",
+              "role": "attribute"
+            },
+            "workspace_id": {
+              "description": "Workspace id, normalized.",
+              "role": "key"
+            }
+          }
+        },
+        "missing": [],
+        "population_contract": "prose"
+      }
+    },
+    "pii_metadata": {
+      "models": {
+        "int_reseller_workspace_map": {
+          "created": true,
+          "columns": {
+            "workspace_id": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "stg_reseller__workspaces.workspace_id"
+            },
+            "reseller": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "stg_reseller__workspaces.reseller"
+            },
+            "parent_account_id": {
+              "status": "unchecked",
+              "reason_code": "unprofiled_input",
+              "from": "stg_reseller__workspaces.reseller"
+            }
+          }
+        }
+      }
+    },
+    "generated_tests": {
+      "render_tests": false,
+      "counts": {
+        "not_rendered": 1
+      },
+      "tests": [
+        {
+          "model": "dim_parent_account",
+          "column": "parent_account_id",
+          "test": "dex_referenced_key",
+          "cadence": "dex_every_run",
+          "claim": "e267ec842c72587e",
+          "status": "not_rendered",
+          "reason": "covered_by_builtin",
+          "referenced_by": [
+            "int_reseller_workspace_map.parent_account_id"
+          ]
+        }
+      ]
+    },
+    "next": "review the diffs, then `transform apply p25c7de8ed2`"
+  },
+  "connection": {
+    "connector": "duckdb",
+    "target": {
+      "path": "warehouse/analytics.duckdb"
+    },
+    "source": ".dex/config.yml"
+  },
+  "cost": {
+    "paradigm": "free_local",
+    "estimate": null,
+    "ceiling": null,
+    "estimate_quality": null,
+    "unit": null,
+    "unpriced": null
+  },
+  "warnings": [
+    "'int_reseller_workspace_map' declares no population.parent; dex drafts stg_reseller__workspaces (workspace_id -> stg_reseller__workspaces.workspace_id) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption",
+    "'stg_reseller__workspaces' declares grain [workspace_id] and dex drafted [end_customer_name] from the SQL and the cache; one of them is wrong",
+    "'stg_reseller__workspaces' declares no population.parent; dex drafts int_stripe_workspace_map (workspace_id -> int_stripe_workspace_map.workspace_id) from unique_key evidence. `transform build --verify` measures the model against it (orphan keys, missing parents, parents with no children); declare the parent, or record the population you intend as an assumption. Its rows are driven from reseller_workspaces, outside int_stripe_workspace_map's lineage, so its keys are whatever that relation holds",
+    "3 column(s) of 'int_reseller_workspace_map' read inputs that no profile and no stamp covers (stg_reseller__workspaces), so whether they are PII was not checked and they were not stamped: profile those inputs (`explore profile`, with `--target dev` for a model built on dev), then plan again"
+  ],
+  "diffs": [
+    {
+      "path": "models/staging/_sources.yml",
+      "op": "update",
+      "unified": "--- a/models/staging/_sources.yml\n+++ b/models/staging/_sources.yml\n@@ -20,6 +20,7 @@\n       - name: reseller_fremen\n       - name: reseller_guild\n       - name: reseller_spacing\n+      - name: reseller_workspaces\n       - name: design_partner_agreements\n       - name: usage_daily\n       - name: fx_rates\n",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__workspaces.sql",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/staging/resellers/stg_reseller__workspaces.sql\n@@ -0,0 +1,13 @@\n+-- The resellers' workspace register (BR-12): one row per workspace a partner serves, with the\n+-- end customer named as on the partner's statements. Workspace ids are normalized as usage\n+-- metering's are (trimmed, lowercased, '-' -> '_'); the end-customer name is kept as written,\n+-- because int_reseller_customer_map resolves names exactly as the statements wrote them.\n+with source as (\n+    select * from {{ source('raw', 'reseller_workspaces') }}\n+)\n+\n+select\n+    lower(trim(reseller)) as reseller,\n+    end_customer as end_customer_name,\n+    replace(lower(trim(workspace_id)), '-', '_') as workspace_id\n+from source\n",
+      "additions": 13,
+      "deletions": 0
+    },
+    {
+      "path": "models/staging/resellers/stg_reseller__workspaces.yml",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/staging/resellers/stg_reseller__workspaces.yml\n@@ -0,0 +1,57 @@\n+version: 2\n+\n+models:\n+  - name: stg_reseller__workspaces\n+    description: The resellers' workspace register, one row per workspace.\n+    config:\n+      meta:\n+        dex:\n+          grain:\n+            - workspace_id\n+          population:\n+            rule: Every row of the partners' register as found.\n+          assumptions:\n+            - decision: Workspace id spelling\n+              chosen: trimmed, lowercased, '-' -> '_'\n+              evidence: precedent\n+              detail: stg_usage_daily and stg_stripe__customers normalize workspace ids the same way.\n+              column: workspace_id\n+            - decision: End customer name\n+              chosen: kept as written\n+              evidence: request\n+              detail: 'BR-12: resolved exactly as the partner''s statement lines are, through int_reseller_customer_map.'\n+              column: end_customer_name\n+            - decision: Population\n+              chosen: every row of the partners' register as found; no other model is its parent\n+              evidence: request\n+              detail: 'BR-12: the register is a raw source of its own, as each reseller''s statements are (stg_reseller__*).'\n+              column: workspace_id\n+    columns:\n+      - name: reseller\n+        description: 'Reseller key: fremen, guild or spacing.'\n+        data_tests:\n+          - not_null\n+          - accepted_values:\n+              arguments:\n+                values: ['fremen', 'guild', 'spacing']\n+        config:\n+          meta:\n+            dex:\n+              role: dimension\n+      - name: end_customer_name\n+        description: End customer name as the partner wrote it (resolved in int_reseller_customer_map).\n+        data_tests:\n+          - not_null\n+        config:\n+          meta:\n+            dex:\n+              role: attribute\n+      - name: workspace_id\n+        description: Workspace id, normalized.\n+        data_tests:\n+          - unique\n+          - not_null\n+        config:\n+          meta:\n+            dex:\n+              role: key\n",
+      "additions": 57,
+      "deletions": 0
+    },
+    {
+      "path": "models/intermediate/int_reseller_workspace_map.sql",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/intermediate/int_reseller_workspace_map.sql\n@@ -0,0 +1,28 @@\n+-- One row per workspace on the resellers' register that no Stripe customer lists (BR-12), resolved\n+-- to a parent through int_reseller_customer_map: the end customer as the partner names it, so a\n+-- workspace's usage lands on the parent its statement lines land on. A name the statements never\n+-- carried goes to the reseller's placeholder parent, as an unmatched statement name does. A\n+-- workspace a Stripe customer also lists keeps that mapping (int_stripe_workspace_map).\n+with register as (\n+    select * from {{ ref('stg_reseller__workspaces') }}\n+),\n+\n+stripe as (\n+    select workspace_id from {{ ref('int_stripe_workspace_map') }}\n+),\n+\n+names as (\n+    select reseller, end_customer_name, parent_account_id, resolved_by\n+    from {{ ref('int_reseller_customer_map') }}\n+)\n+\n+select\n+    register.workspace_id,\n+    register.reseller,\n+    coalesce(names.resolved_by, 'placeholder') as resolved_by,\n+    coalesce(names.parent_account_id, 'UNMAPPED-' || upper(register.reseller)) as parent_account_id\n+from register\n+left join names\n+    on names.reseller = register.reseller\n+    and names.end_customer_name = register.end_customer_name\n+where register.workspace_id not in (select workspace_id from stripe)\n",
+      "additions": 28,
+      "deletions": 0
+    },
+    {
+      "path": "models/intermediate/int_reseller_workspace_map.yml",
+      "op": "create",
+      "unified": "--- /dev/null\n+++ b/models/intermediate/int_reseller_workspace_map.yml\n@@ -0,0 +1,65 @@\n+version: 2\n+\n+models:\n+  - name: int_reseller_workspace_map\n+    description: Reseller workspaces no Stripe customer lists, each resolved to a parent.\n+    config:\n+      meta:\n+        dex:\n+          grain:\n+            - workspace_id\n+          population:\n+            rule: 'Register workspaces that no non-test Stripe customer lists: a subset of stg_reseller__workspaces, by design.'\n+          assumptions:\n+            - decision: A workspace both a Stripe customer and the register list\n+              chosen: the Stripe mapping wins; the register row is left out\n+              evidence: request\n+              detail: 'BR-12: the register adds only workspaces no Stripe customer claims (a reseller customer that moved to direct keeps its workspace).'\n+              column: workspace_id\n+            - decision: A register name the statements never carried\n+              chosen: the reseller's placeholder parent UNMAPPED-<RESELLER>\n+              evidence: contract\n+              detail: 'Locked in #1 (Resellers): unmatched reseller names go to a per-reseller placeholder, counted and reported.'\n+              column: parent_account_id\n+    columns:\n+      - name: workspace_id\n+        description: Workspace id, normalized.\n+        data_tests:\n+          - unique\n+          - not_null\n+        config:\n+          meta:\n+            dex:\n+              role: key\n+      - name: reseller\n+        description: 'fremen, guild or spacing.'\n+        data_tests:\n+          - not_null\n+        config:\n+          meta:\n+            dex:\n+              role: dimension\n+      - name: resolved_by\n+        description: name, override or placeholder, as in int_reseller_customer_map.\n+        data_tests:\n+          - accepted_values:\n+              arguments:\n+                values: ['name', 'override', 'placeholder']\n+        config:\n+          meta:\n+            dex:\n+              role: dimension\n+      - name: parent_account_id\n+        description: 'Parent account: the top HubSpot company Record ID, or UNMAPPED-<RESELLER>.'\n+        data_tests:\n+          - not_null\n+          - relationships:\n+              arguments:\n+                to: ref('dim_parent_account')\n+                field: parent_account_id\n+        config:\n+          meta:\n+            dex:\n+              role: foreign_key\n+              null_rule: never\n+              references: dim_parent_account.parent_account_id\n",
+      "additions": 65,
+      "deletions": 0
+    }
+  ],
+  "errors": [],
+  "reason": null
+}

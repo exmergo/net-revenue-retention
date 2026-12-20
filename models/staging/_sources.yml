@@ -20,6 +20,7 @@ sources:
       - name: reseller_fremen
       - name: reseller_guild
       - name: reseller_spacing
+      - name: reseller_workspaces
       - name: design_partner_agreements
       - name: usage_daily
       - name: fx_rates

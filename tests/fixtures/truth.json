@@ -9201,6 +9201,7 @@
    "reseller_fremen": 937,
    "reseller_guild": 652,
    "reseller_spacing": 548,
+   "reseller_workspaces": 63,
    "seed_account_overrides": 63,
    "seed_plan_catalog": 41,
    "seed_reviewed_acquisitions": 0,
@@ -56105,6 +56106,298 @@
    "reseller": "spacing",
    "segment": "Unknown",
    "stripe_customers": []
+  }
+ },
+ "reseller_workspace_map": {
+  "ws_101932": {
+   "end_customer": "Novebruns Energy GmbH",
+   "parent_account_id": "7410049046",
+   "reseller": "fremen"
+  },
+  "ws_101939": {
+   "end_customer": "Parmentier Health Gmbh",
+   "parent_account_id": "7410049183",
+   "reseller": "fremen"
+  },
+  "ws_101946": {
+   "end_customer": "Yorba Robotics",
+   "parent_account_id": "7410049320",
+   "reseller": "fremen"
+  },
+  "ws_101953": {
+   "end_customer": "Naraj Analytics",
+   "parent_account_id": "7410049457",
+   "reseller": "fremen"
+  },
+  "ws_101960": {
+   "end_customer": "Novebruns oSftware GmbH",
+   "parent_account_id": "7410049594",
+   "reseller": "fremen"
+  },
+  "ws_101967": {
+   "end_customer": "ROMO AI GMBH",
+   "parent_account_id": "7410049731",
+   "reseller": "fremen"
+  },
+  "ws_101974": {
+   "end_customer": "Anbus Analytics",
+   "parent_account_id": "7410049868",
+   "reseller": "fremen"
+  },
+  "ws_101981": {
+   "end_customer": "Faldor Media GmbH",
+   "parent_account_id": "7410050005",
+   "reseller": "fremen"
+  },
+  "ws_101988": {
+   "end_customer": "Gansireed Foundry",
+   "parent_account_id": "7410050142",
+   "reseller": "fremen"
+  },
+  "ws_101995": {
+   "end_customer": "Rhisso Dynamics Ag",
+   "parent_account_id": "7410050279",
+   "reseller": "fremen"
+  },
+  "ws_102002": {
+   "end_customer": "Chusuk Logistics AG",
+   "parent_account_id": "7410050416",
+   "reseller": "fremen"
+  },
+  "ws_102009": {
+   "end_customer": "Quaal Labs GmbH",
+   "parent_account_id": "7410050553",
+   "reseller": "fremen"
+  },
+  "ws_102016": {
+   "end_customer": "Sansin Software GMBH",
+   "parent_account_id": "7410050690",
+   "reseller": "fremen"
+  },
+  "ws_102023": {
+   "end_customer": "Sikun Devices",
+   "parent_account_id": "7410050827",
+   "reseller": "fremen"
+  },
+  "ws_102030": {
+   "end_customer": "Pilargo Works GmbH",
+   "parent_account_id": "7410050964",
+   "reseller": "fremen"
+  },
+  "ws_102037": {
+   "end_customer": "Anbus Foundry Ag",
+   "parent_account_id": "7410051101",
+   "reseller": "fremen"
+  },
+  "ws_102044": {
+   "end_customer": "Jenning Mobiltiy GmbH",
+   "parent_account_id": "7410051238",
+   "reseller": "fremen"
+  },
+  "ws_102051": {
+   "end_customer": "Novebruns Systems GmbH",
+   "parent_account_id": "7410051375",
+   "reseller": "fremen"
+  },
+  "ws_102058": {
+   "end_customer": "Orvak aLbs GmbH",
+   "parent_account_id": "7410051512",
+   "reseller": "fremen"
+  },
+  "ws_102065": {
+   "end_customer": "Cedran Software Gmbh",
+   "parent_account_id": "7410051649",
+   "reseller": "fremen"
+  },
+  "ws_102072": {
+   "end_customer": "ARRAKIS ENERGY GMBH",
+   "parent_account_id": "7410051786",
+   "reseller": "fremen"
+  },
+  "ws_102079": {
+   "end_customer": "Dur Heath AG - EU",
+   "parent_account_id": "UNMAPPED-FREMEN",
+   "reseller": "fremen"
+  },
+  "ws_102086": {
+   "end_customer": "Yorbba Security GmbH",
+   "parent_account_id": "UNMAPPED-FREMEN",
+   "reseller": "fremen"
+  },
+  "ws_102093": {
+   "end_customer": "Naraj Networks Ltd",
+   "parent_account_id": "7410052197",
+   "reseller": "guild"
+  },
+  "ws_102100": {
+   "end_customer": "Rossak Robotics Limited",
+   "parent_account_id": "7410052334",
+   "reseller": "guild"
+  },
+  "ws_102107": {
+   "end_customer": "Elacca Aerospace Limited",
+   "parent_account_id": "7410052471",
+   "reseller": "guild"
+  },
+  "ws_102114": {
+   "end_customer": "Tleilaxu Foundry Plc",
+   "parent_account_id": "7410052608",
+   "reseller": "guild"
+  },
+  "ws_102121": {
+   "end_customer": "Ishiia Analytics Ltd",
+   "parent_account_id": "7410052745",
+   "reseller": "guild"
+  },
+  "ws_102128": {
+   "end_customer": "Corrin Devices",
+   "parent_account_id": "7410052882",
+   "reseller": "guild"
+  },
+  "ws_102135": {
+   "end_customer": "Rossak Works Liimted",
+   "parent_account_id": "7410053019",
+   "reseller": "guild"
+  },
+  "ws_102142": {
+   "end_customer": "Pilargo Mobility",
+   "parent_account_id": "7410053156",
+   "reseller": "guild"
+  },
+  "ws_102149": {
+   "end_customer": "Lampadas Media",
+   "parent_account_id": "7410053293",
+   "reseller": "guild"
+  },
+  "ws_102156": {
+   "end_customer": "BELLOS MEDIA LTD",
+   "parent_account_id": "7410053430",
+   "reseller": "guild"
+  },
+  "ws_102163": {
+   "end_customer": "Jongleur Aerospace Ltd",
+   "parent_account_id": "7410053567",
+   "reseller": "guild"
+  },
+  "ws_102170": {
+   "end_customer": "Delambre Energy Limited",
+   "parent_account_id": "7410053704",
+   "reseller": "guild"
+  },
+  "ws_102177": {
+   "end_customer": "Tleilaxu Devices",
+   "parent_account_id": "7410053841",
+   "reseller": "guild"
+  },
+  "ws_102184": {
+   "end_customer": "Mordan Robotics plc",
+   "parent_account_id": "7410053978",
+   "reseller": "guild"
+  },
+  "ws_102191": {
+   "end_customer": "Chuuk Devices plc",
+   "parent_account_id": "7410054115",
+   "reseller": "guild"
+  },
+  "ws_102198": {
+   "end_customer": "Lampadas Material sLtd",
+   "parent_account_id": "7410054252",
+   "reseller": "guild"
+  },
+  "ws_102205": {
+   "end_customer": "Ecaz Media Ltd",
+   "parent_account_id": "7410054389",
+   "reseller": "guild"
+  },
+  "ws_102212": {
+   "end_customer": "Corrin Energy Ltd",
+   "parent_account_id": "7410054526",
+   "reseller": "guild"
+  },
+  "ws_102219": {
+   "end_customer": "Wallach A ILtd",
+   "parent_account_id": "UNMAPPED-GUILD",
+   "reseller": "guild"
+  },
+  "ws_102226": {
+   "end_customer": "Kaitain Aerospace Llc",
+   "parent_account_id": "7410054800",
+   "reseller": "spacing"
+  },
+  "ws_102233": {
+   "end_customer": "Arrakis Labs Corp",
+   "parent_account_id": "7410054937",
+   "reseller": "spacing"
+  },
+  "ws_102240": {
+   "end_customer": "Balut Health LLC",
+   "parent_account_id": "7410055074",
+   "reseller": "spacing"
+  },
+  "ws_102247": {
+   "end_customer": "Kirana Software Corp.",
+   "parent_account_id": "7410055211",
+   "reseller": "spacing"
+  },
+  "ws_102254": {
+   "end_customer": "Zanovar Security Inc.",
+   "parent_account_id": "7410055348",
+   "reseller": "spacing"
+  },
+  "ws_102261": {
+   "end_customer": "Hagal Devices LLC",
+   "parent_account_id": "7410055485",
+   "reseller": "spacing"
+  },
+  "ws_102268": {
+   "end_customer": "Quaal Software llc",
+   "parent_account_id": "7410055622",
+   "reseller": "spacing"
+  },
+  "ws_102275": {
+   "end_customer": "Mordan Systems inc.",
+   "parent_account_id": "7410055759",
+   "reseller": "spacing"
+  },
+  "ws_102282": {
+   "end_customer": "Rhisso Health LLC",
+   "parent_account_id": "7410055896",
+   "reseller": "spacing"
+  },
+  "ws_102289": {
+   "end_customer": "Ecaz Works llc",
+   "parent_account_id": "7410056033",
+   "reseller": "spacing"
+  },
+  "ws_102296": {
+   "end_customer": "Quaal Health Incorporated",
+   "parent_account_id": "7410056170",
+   "reseller": "spacing"
+  },
+  "ws_102303": {
+   "end_customer": "ISHIA NETWORKS CORP.",
+   "parent_account_id": "7410056307",
+   "reseller": "spacing"
+  },
+  "ws_102310": {
+   "end_customer": "Elacca Software Inc.",
+   "parent_account_id": "7410056444",
+   "reseller": "spacing"
+  },
+  "ws_102317": {
+   "end_customer": "Vertree Cloud LLC",
+   "parent_account_id": "7410056581",
+   "reseller": "spacing"
+  },
+  "ws_102324": {
+   "end_customer": "Balut Fintech LLC",
+   "parent_account_id": "7410056718",
+   "reseller": "spacing"
+  },
+  "ws_102331": {
+   "end_customer": "Bellos Health Inc. (Neukunde)",
+   "parent_account_id": "UNMAPPED-SPACING",
+   "reseller": "spacing"
   }
  },
  "resellers": {

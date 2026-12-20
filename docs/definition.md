@@ -96,6 +96,13 @@ new logo. Why placeholders count: dropping unmapped lines would understate ARR; 
 would misattribute it. Four names are unmapped today; the data test that counts them warns at 4
 and fails above (a *Standing Violation*, reported in every build until the seed maps them).
 
+**A reseller's workspaces belong to the parent its statements name** (BR-12, for the
+cost-to-serve export). The partners keep a register of the workspaces they serve, each with the
+end customer as their statements name it (`raw/resellers/workspaces.csv`). The name resolves
+through the same reseller customer map as the statement lines, so a workspace's usage lands on the
+parent its revenue lands on, a placeholder included. A workspace a Stripe customer also lists
+keeps the Stripe mapping. Test customers' workspaces stay unmapped.
+
 ## Dunning
 
 **A cancel followed by a re-subscribe of the same Stripe customer within 30 days is continuous:**

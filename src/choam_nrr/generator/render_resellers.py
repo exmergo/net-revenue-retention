@@ -103,4 +103,11 @@ def render(world: World, root: Path, seed: int) -> dict[str, int]:
                 rows,
             )
         counts[f"reseller_{reseller}"] += n
+    # The partners' workspace register: which workspace serves which end customer, named as on
+    # the partner's statements. Workspaces are written as each partner wrote them (case, dashes).
+    counts["reseller_workspaces"] = write_csv(
+        out / "workspaces.csv",
+        ["reseller", "end_customer", "workspace_id"],
+        [list(r) for r in world.reseller_workspaces],
+    )
     return dict(counts)

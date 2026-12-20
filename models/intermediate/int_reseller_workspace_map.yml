@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: int_reseller_workspace_map
+    description: Reseller workspaces no Stripe customer lists, each resolved to a parent.
+    config:
+      meta:
+        dex:
+          grain:
+            - workspace_id
+          population:
+            rule: 'Register workspaces that no non-test Stripe customer lists: a subset of stg_reseller__workspaces, by design.'
+          assumptions:
+            - decision: A workspace both a Stripe customer and the register list
+              chosen: the Stripe mapping wins; the register row is left out
+              evidence: request
+              detail: 'BR-12: the register adds only workspaces no Stripe customer claims (a reseller customer that moved to direct keeps its workspace).'
+              column: workspace_id
+            - decision: A register name the statements never carried
+              chosen: the reseller's placeholder parent UNMAPPED-<RESELLER>
+              evidence: contract
+              detail: 'Locked in #1 (Resellers): unmatched reseller names go to a per-reseller placeholder, counted and reported.'
+              column: parent_account_id
+    columns:
+      - name: workspace_id
+        description: Workspace id, normalized.
+        data_tests:
+          - unique
+          - not_null
+        config:
+          meta:
+            dex:
+              role: key
+      - name: reseller
+        description: 'fremen, guild or spacing.'
+        data_tests:
+          - not_null
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: resolved_by
+        description: name, override or placeholder, as in int_reseller_customer_map.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['name', 'override', 'placeholder']
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: parent_account_id
+        description: 'Parent account: the top HubSpot company Record ID, or UNMAPPED-<RESELLER>.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_parent_account')
+                field: parent_account_id
+        config:
+          meta:
+            dex:
+              role: foreign_key
+              null_rule: never
+              references: dim_parent_account.parent_account_id

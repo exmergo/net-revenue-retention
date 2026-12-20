@@ -99,10 +99,15 @@ def test_every_paying_customer_workspace_maps_to_its_truth_parent(exported, trut
     ws = rows(exported["a"] / "nrr_workspace_map.csv")
     assert len({r["workspace_id"] for r in ws}) == len(ws)  # no acquisition before November
     parent_of_customer = {c: k for k, p in truth["parents"].items() for c in p["stripe_customers"]}
+    resellers = truth["reseller_workspace_map"]
     for r in ws:
         if r["stripe_customer_id"] in parent_of_customer:
             assert r["parent_account_id"] == parent_of_customer[r["stripe_customer_id"]]
         assert r["valid_from"] == "2024-06-01" and r["valid_to"] == ""
+    # BR-12: the resellers' registered workspaces, no Stripe customer, on the truth parent
+    got = {r["workspace_id"]: r["parent_account_id"] for r in ws if r["stripe_customer_id"] == ""}
+    assert got == {w: r["parent_account_id"] for w, r in resellers.items()}
+    assert len(got) == 58
 
 
 def test_stripe_invoiced_covers_every_month(exported, truth):

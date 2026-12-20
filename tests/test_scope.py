@@ -29,6 +29,9 @@ from choam_nrr.scope.session import (
 from .conftest import REPO
 
 REVIEW = REPO / ".dex" / "review"
+# Raw sources added after the Phase 2 session, which the replay leaves out: the session's
+# evidence records what it scoped then (BR-12's reseller workspace register, docs/requests/016).
+LATER_SOURCES = ("reseller_workspaces",)
 DOCS = [
     REPO / "docs" / "data-quality.md",
     REPO / "docs" / "requests" / "000-scope-nrr.md",
@@ -42,6 +45,9 @@ def scoped(generated):
         shutil.copy(REPO / name, generated / name)
     db = generated / "warehouse" / "analytics.duckdb"
     load(generated, str(db))
+    with duckdb.connect(str(db)) as c:
+        for table in LATER_SOURCES:
+            c.execute(f"DROP TABLE raw.{table}")
     plan = run_session(generated, str(db))
     con = duckdb.connect(str(db), read_only=True)
     con.execute("SET TimeZone = 'UTC'")
@@ -89,7 +95,11 @@ def test_every_envelope_is_ok_and_no_statement_is_refused(plan):
 def test_inventory_and_profiles_cover_every_raw_and_seed_table(plan, truth):
     inventory = next(s for s in plan if s.stem.endswith("-inventory")).envelope["data"]
     names = {o["identifier"].split(".", 1)[1] for o in inventory["objects"]}
-    expected = {f"raw.{t}" for t in truth["meta"]["row_counts"] if not t.startswith("seed_")}
+    expected = {
+        f"raw.{t}"
+        for t in truth["meta"]["row_counts"]
+        if not t.startswith("seed_") and t not in LATER_SOURCES
+    }
     expected |= {"seeds.account_overrides", "seeds.plan_catalog"}
     assert names == expected
     profiled = {

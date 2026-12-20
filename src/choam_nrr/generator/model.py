@@ -166,3 +166,5 @@ class World:
     overrides: list[dict]
     fx: dict[str, dict]  # currency -> {date_iso: rate}
     workspace_owner: dict[str, str | None]  # workspace -> intended Stripe customer (None: reseller)
+    # (reseller, end customer as on its statements, workspace as the partner writes it)
+    reseller_workspaces: list[tuple[str, str, str]] = field(default_factory=list)

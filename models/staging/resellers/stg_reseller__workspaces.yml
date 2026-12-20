@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_reseller__workspaces
+    description: The resellers' workspace register, one row per workspace.
+    config:
+      meta:
+        dex:
+          grain:
+            - workspace_id
+          population:
+            rule: Every row of the partners' register as found.
+          assumptions:
+            - decision: Workspace id spelling
+              chosen: trimmed, lowercased, '-' -> '_'
+              evidence: precedent
+              detail: stg_usage_daily and stg_stripe__customers normalize workspace ids the same way.
+              column: workspace_id
+            - decision: End customer name
+              chosen: kept as written
+              evidence: request
+              detail: 'BR-12: resolved exactly as the partner''s statement lines are, through int_reseller_customer_map.'
+              column: end_customer_name
+            - decision: Population
+              chosen: every row of the partners' register as found; no other model is its parent
+              evidence: request
+              detail: 'BR-12: the register is a raw source of its own, as each reseller''s statements are (stg_reseller__*).'
+              column: workspace_id
+    columns:
+      - name: reseller
+        description: 'Reseller key: fremen, guild or spacing.'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fremen', 'guild', 'spacing']
+        config:
+          meta:
+            dex:
+              role: dimension
+      - name: end_customer_name
+        description: End customer name as the partner wrote it (resolved in int_reseller_customer_map).
+        data_tests:
+          - not_null
+        config:
+          meta:
+            dex:
+              role: attribute
+      - name: workspace_id
+        description: Workspace id, normalized.
+        data_tests:
+          - unique
+          - not_null
+        config:
+          meta:
+            dex:
+              role: key
